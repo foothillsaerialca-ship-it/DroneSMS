@@ -1,0 +1,3337 @@
+{
+ "description": "Inside Sacramento Executive (SAC) Class D with a 400 ft LAANC grid.",
+ "recordedAt": "2026-12-04T20:44:51.933Z",
+ "request": {
+  "latitude": 38.545,
+  "longitude": -121.44
+ },
+ "responses": {
+  "kp": [
+   {
+    "time_tag": "2026-11-27T00:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T03:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T06:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T09:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T12:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T15:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T18:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T21:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T00:00:00",
+    "kp": 4,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T03:00:00",
+    "kp": 2.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T06:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T09:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T12:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T15:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T18:00:00",
+    "kp": 4.67,
+    "observed": "observed",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-11-28T21:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T00:00:00",
+    "kp": 3,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T03:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T06:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T09:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T12:00:00",
+    "kp": 3,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T15:00:00",
+    "kp": 2.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T18:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T21:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T00:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T03:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T06:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T09:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T12:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T15:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T18:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T21:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T00:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T03:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T06:00:00",
+    "kp": 0,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T09:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T12:00:00",
+    "kp": 0,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T18:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T21:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T00:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T03:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T06:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T09:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T12:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T18:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T21:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T00:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T03:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T06:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T09:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T12:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T18:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T21:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T00:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T03:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T06:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T09:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T12:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T15:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T18:00:00",
+    "kp": 4,
+    "observed": "estimated",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T21:00:00",
+    "kp": 4.67,
+    "observed": "estimated",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-12-05T00:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T03:00:00",
+    "kp": 4.67,
+    "observed": "predicted",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-12-05T06:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T09:00:00",
+    "kp": 3.33,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T12:00:00",
+    "kp": 3.33,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T15:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T18:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T21:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T00:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T03:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T06:00:00",
+    "kp": 3,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T09:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T12:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T15:00:00",
+    "kp": 2,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T18:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T21:00:00",
+    "kp": 3,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-07T00:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   }
+  ],
+  "faa:FAA_UAS_FacilityMap_Data": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPolygon",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "CEILING",
+     "type": "esriFieldTypeInteger",
+     "alias": "CEILING",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "MAP_EFF",
+     "type": "esriFieldTypeString",
+     "alias": "MAP_EFF",
+     "sqlType": "sqlTypeOther",
+     "length": 50,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "APT1_FAAID",
+     "type": "esriFieldTypeString",
+     "alias": "APT1_FAAID",
+     "sqlType": "sqlTypeOther",
+     "length": 50,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "APT1_NAME",
+     "type": "esriFieldTypeString",
+     "alias": "APT1_NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 255,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "APT1_LAANC",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "APT1_LAANC",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "APT1_Enabled",
+     "type": "esriFieldTypeString",
+     "alias": "APT1_Enabled",
+     "sqlType": "sqlTypeOther",
+     "length": 120,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "AIRSPACE_1",
+     "type": "esriFieldTypeString",
+     "alias": "AIRSPACE_1",
+     "sqlType": "sqlTypeOther",
+     "length": 50,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "CEILING": 400,
+      "MAP_EFF": "11/26/2026",
+      "APT1_FAAID": "SAC",
+      "APT1_NAME": "Sacramento Exec",
+      "APT1_LAANC": 1,
+      "APT1_Enabled": "107-AA,107-FC,44809-AA",
+      "AIRSPACE_1": "D"
+     }
+    }
+   ]
+  },
+  "faa:Class_Airspace": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPolygon",
+   "spatialReference": {
+    "wkid": 4269,
+    "latestWkid": 4269
+   },
+   "fields": [
+    {
+     "name": "CLASS",
+     "type": "esriFieldTypeString",
+     "alias": "CLASS",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOCAL_TYPE",
+     "type": "esriFieldTypeString",
+     "alias": "LOCAL_TYPE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "IDENT",
+     "type": "esriFieldTypeString",
+     "alias": "IDENT",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_VAL",
+     "type": "esriFieldTypeDouble",
+     "alias": "LOWER_VAL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "LOWER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_VAL",
+     "type": "esriFieldTypeDouble",
+     "alias": "UPPER_VAL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "UPPER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "CLASS": "E",
+      "LOCAL_TYPE": "CLASS_E2",
+      "NAME": "SACRAMENTO EXECUTIVE AIRPORT CLASS E2",
+      "IDENT": "SAC",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": -9998,
+      "UPPER_CODE": null
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "E",
+      "LOCAL_TYPE": "CLASS_E5",
+      "NAME": "SACRAMENTO CLASS E5",
+      "IDENT": null,
+      "LOWER_VAL": 1200,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": -9998,
+      "UPPER_CODE": null
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "A",
+      "LOCAL_TYPE": "CLASS_A",
+      "NAME": "CONTIGUOUS UNITED STATES CLASS A",
+      "IDENT": null,
+      "LOWER_VAL": 18000,
+      "LOWER_CODE": "MSL",
+      "UPPER_VAL": 600,
+      "UPPER_CODE": "STD"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "E",
+      "LOCAL_TYPE": "CLASS_E6",
+      "NAME": "SACRAMENTO CLASS E6",
+      "IDENT": null,
+      "LOWER_VAL": 1200,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": -9998,
+      "UPPER_CODE": null
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "D",
+      "LOCAL_TYPE": "CLASS_D",
+      "NAME": "SACRAMENTO EXECUTIVE AIRPORT CLASS D",
+      "IDENT": "SAC",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 2500,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "E",
+      "LOCAL_TYPE": "CLASS_E5",
+      "NAME": "SACRAMENTO CLASS E5",
+      "IDENT": null,
+      "LOWER_VAL": 700,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": -9998,
+      "UPPER_CODE": null
+     }
+    }
+   ]
+  },
+  "faa:Digital_Obstacle_File": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPoint",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "OAS_Number",
+     "type": "esriFieldTypeString",
+     "alias": "OAS_Number",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Verified",
+     "type": "esriFieldTypeString",
+     "alias": "Verified",
+     "sqlType": "sqlTypeOther",
+     "length": 5,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Type_Code",
+     "type": "esriFieldTypeString",
+     "alias": "Type_Code",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Quantity",
+     "type": "esriFieldTypeString",
+     "alias": "Quantity",
+     "sqlType": "sqlTypeOther",
+     "length": 5,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "AGL",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "AGL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "AMSL",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "AMSL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Lighting",
+     "type": "esriFieldTypeString",
+     "alias": "Lighting",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Marking",
+     "type": "esriFieldTypeString",
+     "alias": "Marking",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "OAS_Number": "06-323110",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 270,
+      "AMSL": 302,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45351593924065,
+      "y": 38.55366341377202
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323121",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 245,
+      "AMSL": 277,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45329649434893,
+      "y": 38.55482174788578
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323115",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 298,
+      "AMSL": 330,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45377149439173,
+      "y": 38.55457174782886
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-241941",
+      "Verified": "U",
+      "Type_Code": "TANK              ",
+      "Quantity": "1",
+      "AGL": 120,
+      "AMSL": 154,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45247705022895,
+      "y": 38.554877302952484
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323117",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 298,
+      "AMSL": 330,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45355760534368,
+      "y": 38.55444952483481
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-325175",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 83,
+      "AMSL": 115,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.44920760451339,
+      "y": 38.55317174805709
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323118",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 298,
+      "AMSL": 330,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45379371738498,
+      "y": 38.55448841382018
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323109",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 270,
+      "AMSL": 302,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45339371737015,
+      "y": 38.55487174788261
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-002685",
+      "Verified": "O",
+      "Type_Code": "TOWER             ",
+      "Quantity": "1",
+      "AGL": 300,
+      "AMSL": 343,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.42044371107563,
+      "y": 38.54516063856264
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323120",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 245,
+      "AMSL": 277,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45394649431512,
+      "y": 38.55372730274477
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-306380",
+      "Verified": "O",
+      "Type_Code": "TOWER             ",
+      "Quantity": "1",
+      "AGL": 104,
+      "AMSL": 141,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.44535482519812,
+      "y": 38.539168969174135
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323119",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 245,
+      "AMSL": 277,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45394649434994,
+      "y": 38.55401063676854
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-235247",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 78,
+      "AMSL": 112,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.4494964934531,
+      "y": 38.55231619196348
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323111",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 270,
+      "AMSL": 302,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45383816129055,
+      "y": 38.55366341374763
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323116",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 298,
+      "AMSL": 330,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45353538335078,
+      "y": 38.554535636843674
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "06-323108",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 270,
+      "AMSL": 302,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -121.45370760542554,
+      "y": 38.554927302863504
+     }
+    }
+   ]
+  },
+  "nws:points": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     }
+    }
+   ],
+   "id": "https://api.weather.gov/points/38.545,-121.44",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -121.44,
+     38.545
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/points/38.545,-121.44",
+    "@type": "wx:Point",
+    "cwa": "STO",
+    "type": "land",
+    "forecastOffice": "https://api.weather.gov/offices/STO",
+    "gridId": "STO",
+    "gridX": 43,
+    "gridY": 66,
+    "forecast": "https://api.weather.gov/gridpoints/STO/43,66/forecast",
+    "forecastHourly": "https://api.weather.gov/gridpoints/STO/43,66/forecast/hourly",
+    "forecastGridData": "https://api.weather.gov/gridpoints/STO/43,66",
+    "observationStations": "https://api.weather.gov/gridpoints/STO/43,66/stations",
+    "relativeLocation": {
+     "type": "Feature",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       -121.4681605,
+       38.5676936
+      ]
+     },
+     "properties": {
+      "city": "Sacramento",
+      "state": "CA",
+      "distance": {
+       "unitCode": "wmoUnit:m",
+       "value": 0
+      },
+      "bearing": {
+       "unitCode": "wmoUnit:degree_(angle)",
+       "value": 0
+      }
+     }
+    },
+    "forecastZone": "https://api.weather.gov/zones/forecast/CAZ154",
+    "county": "https://api.weather.gov/zones/county/CAC067",
+    "fireWeatherZone": "https://api.weather.gov/zones/fire/CAZ154",
+    "timeZone": "America/Los_Angeles",
+    "radarStation": "KDAX",
+    "astronomicalData": {
+     "sunrise": "2026-12-04T07:07:27-08:00",
+     "sunset": "2026-12-04T16:44:42-08:00",
+     "transit": "2026-12-04T11:56:05-08:00",
+     "civilTwilightBegin": "2026-12-04T06:38:09-08:00",
+     "civilTwilightEnd": "2026-12-04T17:14:00-08:00",
+     "nauticalTwilightBegin": "2026-12-04T06:05:10-08:00",
+     "nauticalTwilightEnd": "2026-12-04T17:46:59-08:00",
+     "astronomicalTwilightBegin": "2026-12-04T05:33:06-08:00",
+     "astronomicalTwilightEnd": "2026-12-04T18:19:03-08:00"
+    },
+    "nwr": {
+     "transmitter": "KEC57",
+     "sameCode": "006067",
+     "areaBroadcast": "https://api.weather.gov/radio/KEC57/broadcast",
+     "pointBroadcast": "https://api.weather.gov/points/38.545,-121.44/radio"
+    }
+   }
+  },
+  "faa:Special_Use_Airspace": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "faa:National_Defense_Airspace_TFR_Areas": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "nws:hourly": {
+   "properties": {
+    "units": "us",
+    "forecastGenerator": "HourlyForecastGenerator",
+    "generatedAt": "2026-12-04T20:43:22+00:00",
+    "updateTime": "2026-12-04T18:31:26+00:00",
+    "validTimes": "2026-12-04T12:00:00+00:00/P7DT13H",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 10.9728
+    },
+    "periods": [
+     {
+      "number": 1,
+      "name": "",
+      "startTime": "2026-12-04T12:00:00-08:00",
+      "endTime": "2026-12-04T13:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 51,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 90
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 2,
+      "name": "",
+      "startTime": "2026-12-04T13:00:00-08:00",
+      "endTime": "2026-12-04T14:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 52,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 85
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 3,
+      "name": "",
+      "startTime": "2026-12-04T14:00:00-08:00",
+      "endTime": "2026-12-04T15:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 53,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 83
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 4,
+      "name": "",
+      "startTime": "2026-12-04T15:00:00-08:00",
+      "endTime": "2026-12-04T16:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 53,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 82
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/skc?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 5,
+      "name": "",
+      "startTime": "2026-12-04T16:00:00-08:00",
+      "endTime": "2026-12-04T17:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 52,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 85
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/skc?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 6,
+      "name": "",
+      "startTime": "2026-12-04T17:00:00-08:00",
+      "endTime": "2026-12-04T18:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 50,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/skc?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 7,
+      "name": "",
+      "startTime": "2026-12-04T18:00:00-08:00",
+      "endTime": "2026-12-04T19:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 48,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 8,
+      "name": "",
+      "startTime": "2026-12-04T19:00:00-08:00",
+      "endTime": "2026-12-04T20:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 45,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 99
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 9,
+      "name": "",
+      "startTime": "2026-12-04T20:00:00-08:00",
+      "endTime": "2026-12-04T21:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 45,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 99
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 10,
+      "name": "",
+      "startTime": "2026-12-04T21:00:00-08:00",
+      "endTime": "2026-12-04T22:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 44,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 98
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 11,
+      "name": "",
+      "startTime": "2026-12-04T22:00:00-08:00",
+      "endTime": "2026-12-04T23:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 43,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 100
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 12,
+      "name": "",
+      "startTime": "2026-12-04T23:00:00-08:00",
+      "endTime": "2026-12-05T00:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 42,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 100
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/skc?size=small",
+      "shortForecast": "Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 13,
+      "name": "",
+      "startTime": "2026-12-05T00:00:00-08:00",
+      "endTime": "2026-12-05T01:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 99
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/few?size=small",
+      "shortForecast": "Mostly Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 14,
+      "name": "",
+      "startTime": "2026-12-05T01:00:00-08:00",
+      "endTime": "2026-12-05T02:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 99
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/few?size=small",
+      "shortForecast": "Mostly Clear",
+      "detailedForecast": ""
+     },
+     {
+      "number": 15,
+      "name": "",
+      "startTime": "2026-12-05T02:00:00-08:00",
+      "endTime": "2026-12-05T03:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 40,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.888888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 16,
+      "name": "",
+      "startTime": "2026-12-05T03:00:00-08:00",
+      "endTime": "2026-12-05T04:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 40,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.888888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 17,
+      "name": "",
+      "startTime": "2026-12-05T04:00:00-08:00",
+      "endTime": "2026-12-05T05:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 40,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.888888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 96
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 18,
+      "name": "",
+      "startTime": "2026-12-05T05:00:00-08:00",
+      "endTime": "2026-12-05T06:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 39,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.3333333333333335
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Widespread Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 19,
+      "name": "",
+      "startTime": "2026-12-05T06:00:00-08:00",
+      "endTime": "2026-12-05T07:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 38,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 2.2222222222222223
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 94
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNE",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Widespread Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 20,
+      "name": "",
+      "startTime": "2026-12-05T07:00:00-08:00",
+      "endTime": "2026-12-05T08:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 38,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 2.7777777777777777
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "ENE",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Widespread Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 21,
+      "name": "",
+      "startTime": "2026-12-05T08:00:00-08:00",
+      "endTime": "2026-12-05T09:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 39,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.888888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 99
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "ENE",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Widespread Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 22,
+      "name": "",
+      "startTime": "2026-12-05T09:00:00-08:00",
+      "endTime": "2026-12-05T10:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 42,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 23,
+      "name": "",
+      "startTime": "2026-12-05T10:00:00-08:00",
+      "endTime": "2026-12-05T11:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 44,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNE",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 24,
+      "name": "",
+      "startTime": "2026-12-05T11:00:00-08:00",
+      "endTime": "2026-12-05T12:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 46,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 88
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 25,
+      "name": "",
+      "startTime": "2026-12-05T12:00:00-08:00",
+      "endTime": "2026-12-05T13:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 49,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.666666666666667
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 84
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "WNW",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 26,
+      "name": "",
+      "startTime": "2026-12-05T13:00:00-08:00",
+      "endTime": "2026-12-05T14:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 51,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 79
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "WNW",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 27,
+      "name": "",
+      "startTime": "2026-12-05T14:00:00-08:00",
+      "endTime": "2026-12-05T15:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 51,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.666666666666667
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 77
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "WNW",
+      "icon": "https://api.weather.gov/icons/land/day/few?size=small",
+      "shortForecast": "Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 28,
+      "name": "",
+      "startTime": "2026-12-05T15:00:00-08:00",
+      "endTime": "2026-12-05T16:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 52,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 77
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 29,
+      "name": "",
+      "startTime": "2026-12-05T16:00:00-08:00",
+      "endTime": "2026-12-05T17:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 50,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 82
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "SSE",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 30,
+      "name": "",
+      "startTime": "2026-12-05T17:00:00-08:00",
+      "endTime": "2026-12-05T18:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 48,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.777777777777778
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 91
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "SSE",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 31,
+      "name": "",
+      "startTime": "2026-12-05T18:00:00-08:00",
+      "endTime": "2026-12-05T19:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 46,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "SSE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 32,
+      "name": "",
+      "startTime": "2026-12-05T19:00:00-08:00",
+      "endTime": "2026-12-05T20:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 44,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 33,
+      "name": "",
+      "startTime": "2026-12-05T20:00:00-08:00",
+      "endTime": "2026-12-05T21:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 44,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 97
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 34,
+      "name": "",
+      "startTime": "2026-12-05T21:00:00-08:00",
+      "endTime": "2026-12-05T22:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 44,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.111111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 35,
+      "name": "",
+      "startTime": "2026-12-05T22:00:00-08:00",
+      "endTime": "2026-12-05T23:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 43,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 36,
+      "name": "",
+      "startTime": "2026-12-05T23:00:00-08:00",
+      "endTime": "2026-12-06T00:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 43,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 96
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 37,
+      "name": "",
+      "startTime": "2026-12-06T00:00:00-08:00",
+      "endTime": "2026-12-06T01:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 42,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 38,
+      "name": "",
+      "startTime": "2026-12-06T01:00:00-08:00",
+      "endTime": "2026-12-06T02:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 42,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 39,
+      "name": "",
+      "startTime": "2026-12-06T02:00:00-08:00",
+      "endTime": "2026-12-06T03:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 4.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 40,
+      "name": "",
+      "startTime": "2026-12-06T03:00:00-08:00",
+      "endTime": "2026-12-06T04:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 4.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "ESE",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 41,
+      "name": "",
+      "startTime": "2026-12-06T04:00:00-08:00",
+      "endTime": "2026-12-06T05:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 4.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "1 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 42,
+      "name": "",
+      "startTime": "2026-12-06T05:00:00-08:00",
+      "endTime": "2026-12-06T06:00:00-08:00",
+      "isDaytime": false,
+      "temperature": 40,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.888888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "1 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 43,
+      "name": "",
+      "startTime": "2026-12-06T06:00:00-08:00",
+      "endTime": "2026-12-06T07:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 39,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.3333333333333335
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "1 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 44,
+      "name": "",
+      "startTime": "2026-12-06T07:00:00-08:00",
+      "endTime": "2026-12-06T08:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 39,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 3.3333333333333335
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNE",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 45,
+      "name": "",
+      "startTime": "2026-12-06T08:00:00-08:00",
+      "endTime": "2026-12-06T09:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 41,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 4.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 96
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNE",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 46,
+      "name": "",
+      "startTime": "2026-12-06T09:00:00-08:00",
+      "endTime": "2026-12-06T10:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 43,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 5.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 96
+      },
+      "windSpeed": "2 mph",
+      "windDirection": "NNE",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 47,
+      "name": "",
+      "startTime": "2026-12-06T10:00:00-08:00",
+      "endTime": "2026-12-06T11:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 45,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 6.666666666666667
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 95
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 48,
+      "name": "",
+      "startTime": "2026-12-06T11:00:00-08:00",
+      "endTime": "2026-12-06T12:00:00-08:00",
+      "isDaytime": true,
+      "temperature": 47,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 91
+      },
+      "windSpeed": "3 mph",
+      "windDirection": "NNW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     }
+    ]
+   }
+  },
+  "faa:Part_Time_National_Security_UAS_Flight_Restrictions": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "faa:US_Airport": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPoint",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "IDENT",
+     "type": "esriFieldTypeString",
+     "alias": "IDENT",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "ICAO_ID",
+     "type": "esriFieldTypeString",
+     "alias": "ICAO_ID",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "TYPE_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "TYPE_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "PRIVATEUSE",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "PRIVATEUSE",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "OPERSTATUS",
+     "type": "esriFieldTypeString",
+     "alias": "OPERSTATUS",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "ELEVATION",
+     "type": "esriFieldTypeDouble",
+     "alias": "ELEVATION",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "IDENT": "1CL6",
+      "ICAO_ID": null,
+      "NAME": "Lake Park Helistop",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 45
+     },
+     "geometry": {
+      "x": -121.37719648167909,
+      "y": 38.54767175304717
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "61CN",
+      "ICAO_ID": null,
+      "NAME": "California Highway Patrol Hq",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 198
+     },
+     "geometry": {
+      "x": -121.48824372808272,
+      "y": 38.598110637858895
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "4CL5",
+      "ICAO_ID": null,
+      "NAME": "Mercy San Juan Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 169
+     },
+     "geometry": {
+      "x": -121.31439926490339,
+      "y": 38.66915787903121
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "MCC",
+      "ICAO_ID": "KMCC",
+      "NAME": "Mc Clellan Airfield",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 76.8
+     },
+     "geometry": {
+      "x": -121.40062427810862,
+      "y": 38.66764398333795
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "6CN6",
+      "ICAO_ID": null,
+      "NAME": "Kaiser Permanente South Sacramento",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 28
+     },
+     "geometry": {
+      "x": -121.42072703490285,
+      "y": 38.469835632205466
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "L36",
+      "ICAO_ID": null,
+      "NAME": "Rio Linda",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 46
+     },
+     "geometry": {
+      "x": -121.4454576189703,
+      "y": 38.675005091537436
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "MHR",
+      "ICAO_ID": "KMHR",
+      "NAME": "Sacramento Mather",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 98.3
+     },
+     "geometry": {
+      "x": -121.29722452619424,
+      "y": 38.55531592574422
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "3CL0",
+      "ICAO_ID": null,
+      "NAME": "Uc Davis Medical Center Tower Ii",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 236
+     },
+     "geometry": {
+      "x": -121.45544927268874,
+      "y": 38.554875358727216
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "CN13",
+      "ICAO_ID": null,
+      "NAME": "Borges - Clarksburg",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 12
+     },
+     "geometry": {
+      "x": -121.50887426729412,
+      "y": 38.44325506732715
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "SAC",
+      "ICAO_ID": "KSAC",
+      "NAME": "Sacramento Exec",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 23.400000000000002
+     },
+     "geometry": {
+      "x": -121.49331427339183,
+      "y": 38.512866463340686
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "60CL",
+      "ICAO_ID": null,
+      "NAME": "Chp Academy",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 20
+     },
+     "geometry": {
+      "x": -121.56052512733089,
+      "y": 38.59879896542658
+     }
+    }
+   ]
+  },
+  "faa:Stadiums": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "nws:stations": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     },
+     "observationStations": {
+      "@container": "@list",
+      "@type": "@id"
+     }
+    }
+   ],
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "id": "https://api.weather.gov/stations/KSAC",
+     "type": "Feature",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       -121.49597,
+       38.50674
+      ]
+     },
+     "properties": {
+      "@id": "https://api.weather.gov/stations/KSAC",
+      "@type": "wx:ObservationStation",
+      "elevation": {
+       "unitCode": "wmoUnit:m",
+       "value": 4.8768
+      },
+      "stationIdentifier": "KSAC",
+      "name": "Sacramento Executive Airport",
+      "timeZone": "America/Los_Angeles",
+      "provider": "ASOS-HFM",
+      "subProvider": "",
+      "distance": {
+       "unitCode": "wmoUnit:m",
+       "value": 7243.9146823069
+      },
+      "bearing": {
+       "unitCode": "wmoUnit:degree_(angle)",
+       "value": 239
+      },
+      "forecast": "https://api.weather.gov/zones/forecast/CAZ154",
+      "county": "https://api.weather.gov/zones/county/CAC067",
+      "fireWeatherZone": "https://api.weather.gov/zones/fire/CAZ154"
+     }
+    }
+   ],
+   "observationStations": [
+    "https://api.weather.gov/stations/KSAC"
+   ],
+   "pagination": {
+    "next": "https://api.weather.gov/stations?id%5B0%5D=BDMC1&id%5B1%5D=BENC1&id%5B2%5D=BKSC1&id%5B3%5D=BNGC1&id%5B4%5D=CDEC1&id%5B5%5D=CESC1&id%5B6%5D=CHAC1&id%5B7%5D=CISC1&id%5B8%5D=CMAC1&id%5B9%5D=COWC1&id%5B10%5D=CRGC1&id%5B11%5D=CSTC1&id%5B12%5D=DBLC1&id%5B13%5D=ECKC1&id%5B14%5D=EPKC1&id%5B15%5D=ESPC1&id%5B16%5D=FSHC1&id%5B17%5D=GNSC1&id%5B18%5D=HGLC1&id%5B19%5D=HLLC1&id%5B20%5D=JBGC1&id%5B21%5D=KAUN&id%5B22%5D=KBLU&id%5B23%5D=KCIC&id%5B24%5D=KEDU&id%5B25%5D=KELC1&id%5B26%5D=KGOO&id%5B27%5D=KLHM&id%5B28%5D=KMHR&id%5B29%5D=KMOD&id%5B30%5D=KMYV&id%5B31%5D=KOVE&id%5B32%5D=KRBL&id%5B33%5D=KRDD&id%5B34%5D=KSAC&id%5B35%5D=KSCK&id%5B36%5D=KSMF&id%5B37%5D=KSUU&id%5B38%5D=KVCB&id%5B39%5D=LSNC1&id%5B40%5D=MOUC1&id%5B41%5D=MTZC1&id%5B42%5D=NWRC1&id%5B43%5D=OBRC1&id%5B44%5D=OMTC1&id%5B45%5D=OWNC1&id%5B46%5D=PKCC1&id%5B47%5D=PLIC1&id%5B48%5D=PLTC1&id%5B49%5D=PMCC1&id%5B50%5D=QYRC1&id%5B51%5D=RRRC1&id%5B52%5D=SDRC1&id%5B53%5D=SETC1&id%5B54%5D=SLEC1&id%5B55%5D=SLFC1&id%5B56%5D=SMSC1&id%5B57%5D=SOAC1&id%5B58%5D=STUC1&id%5B59%5D=SYWC1&id%5B60%5D=TCKC1&id%5B61%5D=VIOC1&id%5B62%5D=WITC1&cursor=eyJzIjo1MDB9"
+   }
+  },
+  "nws:grid": {
+   "properties": {
+    "updateTime": "2026-12-04T18:31:26+00:00",
+    "windGust": {
+     "uom": "wmoUnit:km_h-1",
+     "values": [
+      {
+       "validTime": "2026-12-04T12:00:00+00:00/PT5H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-04T17:00:00+00:00/PT1H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-04T18:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-04T19:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-04T20:00:00+00:00/PT1H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-04T21:00:00+00:00/PT1H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-04T22:00:00+00:00/PT2H",
+       "value": 22.224
+      },
+      {
+       "validTime": "2026-12-05T00:00:00+00:00/PT1H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-05T01:00:00+00:00/PT1H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-05T02:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T03:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-05T04:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-05T05:00:00+00:00/PT1H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-05T06:00:00+00:00/PT2H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-05T08:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-05T09:00:00+00:00/PT5H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T14:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-05T15:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-05T16:00:00+00:00/PT4H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-05T20:00:00+00:00/PT3H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-05T23:00:00+00:00/PT1H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-06T00:00:00+00:00/PT6H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-06T06:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-06T09:00:00+00:00/PT3H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-06T12:00:00+00:00/PT6H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-06T18:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-06T21:00:00+00:00/PT3H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-07T00:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-07T03:00:00+00:00/PT6H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-07T09:00:00+00:00/PT3H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-07T12:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-07T15:00:00+00:00/PT3H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-07T18:00:00+00:00/PT3H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-07T21:00:00+00:00/PT3H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-08T00:00:00+00:00/PT3H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-08T03:00:00+00:00/PT3H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-08T06:00:00+00:00/PT6H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-08T12:00:00+00:00/PT12H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-09T00:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-09T03:00:00+00:00/PT9H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-09T12:00:00+00:00/PT3H",
+       "value": 1.852
+      },
+      {
+       "validTime": "2026-12-09T15:00:00+00:00/PT3H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-09T18:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-09T21:00:00+00:00/PT3H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-10T00:00:00+00:00/PT3H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-10T03:00:00+00:00/PT3H",
+       "value": 1.852
+      },
+      {
+       "validTime": "2026-12-10T06:00:00+00:00/PT9H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-10T15:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-10T18:00:00+00:00/PT3H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-10T21:00:00+00:00/PT3H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-11T00:00:00+00:00/PT3H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-11T03:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-11T06:00:00+00:00/PT3H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-11T09:00:00+00:00/PT3H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-11T12:00:00+00:00/PT3H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-11T15:00:00+00:00/PT3H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-11T18:00:00+00:00/PT6H",
+       "value": 20.372
+      },
+      {
+       "validTime": "2026-12-12T00:00:00+00:00/PT3H",
+       "value": 18.52
+      }
+     ]
+    },
+    "visibility": {
+     "uom": "wmoUnit:m",
+     "values": [
+      {
+       "validTime": "2026-12-04T12:00:00+00:00/PT1H",
+       "value": 11088.38016
+      },
+      {
+       "validTime": "2026-12-04T13:00:00+00:00/PT1H",
+       "value": 9559.50336
+      },
+      {
+       "validTime": "2026-12-04T14:00:00+00:00/PT1H",
+       "value": 11088.38016
+      },
+      {
+       "validTime": "2026-12-04T15:00:00+00:00/PT1H",
+       "value": 9479.03616
+      },
+      {
+       "validTime": "2026-12-04T16:00:00+00:00/PT1H",
+       "value": 2655.4176
+      },
+      {
+       "validTime": "2026-12-04T17:00:00+00:00/PT14H",
+       "value": 16093.44
+      },
+      {
+       "validTime": "2026-12-05T07:00:00+00:00/PT1H",
+       "value": 14484.096
+      },
+      {
+       "validTime": "2026-12-05T08:00:00+00:00/PT1H",
+       "value": 11120.56704
+      },
+      {
+       "validTime": "2026-12-05T09:00:00+00:00/PT2H",
+       "value": 6260.34816
+      },
+      {
+       "validTime": "2026-12-05T11:00:00+00:00/PT1H",
+       "value": 3202.59456
+      },
+      {
+       "validTime": "2026-12-05T12:00:00+00:00/PT1H",
+       "value": 402.336
+      },
+      {
+       "validTime": "2026-12-05T13:00:00+00:00/PT4H",
+       "value": 386.24256
+      },
+      {
+       "validTime": "2026-12-05T17:00:00+00:00/PT8H",
+       "value": 16093.44
+      }
+     ]
+    }
+   }
+  },
+  "nws:observation": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     }
+    }
+   ],
+   "id": "https://api.weather.gov/stations/KSAC/observations/2026-12-04T20:30:00+00:00",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -121.5,
+     38.52
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/stations/KSAC/observations/2026-12-04T20:30:00+00:00",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 8
+    },
+    "station": "https://api.weather.gov/stations/KSAC",
+    "stationId": "KSAC",
+    "stationName": "Sacramento Executive Airport",
+    "timestamp": "2026-12-04T20:30:00+00:00",
+    "rawMessage": "",
+    "textDescription": "Mostly Cloudy",
+    "icon": "https://api.weather.gov/icons/land/day/bkn?size=medium",
+    "presentWeather": [],
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 13,
+     "qualityControl": "V"
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7,
+     "qualityControl": "V"
+    },
+    "windDirection": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 70,
+     "qualityControl": "V"
+    },
+    "windSpeed": {
+     "unitCode": "wmoUnit:km_h-1",
+     "value": 11.124,
+     "qualityControl": "V"
+    },
+    "windGust": {
+     "unitCode": "wmoUnit:km_h-1",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "barometricPressure": {
+     "unitCode": "wmoUnit:Pa",
+     "value": 102167.34,
+     "qualityControl": "V"
+    },
+    "seaLevelPressure": {
+     "unitCode": "wmoUnit:Pa",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "visibility": {
+     "unitCode": "wmoUnit:m",
+     "value": 16093.44,
+     "qualityControl": "C"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "precipitationLast3Hours": {
+     "unitCode": "wmoUnit:mm",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 66.934299400772,
+     "qualityControl": "V"
+    },
+    "windChill": {
+     "unitCode": "wmoUnit:degC",
+     "value": null,
+     "qualityControl": "V"
+    },
+    "heatIndex": {
+     "unitCode": "wmoUnit:degC",
+     "value": null,
+     "qualityControl": "V"
+    },
+    "cloudLayers": [
+     {
+      "base": {
+       "unitCode": "wmoUnit:m",
+       "value": 1310.64
+      },
+      "amount": "SCT"
+     },
+     {
+      "base": {
+       "unitCode": "wmoUnit:m",
+       "value": 1828.8
+      },
+      "amount": "BKN"
+     }
+    ]
+   }
+  }
+ }
+}

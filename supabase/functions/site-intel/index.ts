@@ -1,0 +1,79 @@
+/**
+ * File purpose: Supabase Edge Function that returns a preflight site brief (airspace, LAANC grid, restrictions, airports,
+ * obstacles, weather, sun times and Kp index) for an address or coordinates.
+ * Fallback/error behavior: requires a signed-in user; each data source fails independently and is reported as unavailable;
+ * nothing is stored.
+ * Known issues: no per-user rate limit yet; TFRs and NOTAMs are listed as manual checks, not queried.
+ */
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { buildSiteBrief } from './lib/brief.ts';
+import { parseSiteBriefRequest } from './lib/request.ts';
+
+const MAX_BODY_BYTES = 4096;
+const DEFAULT_USER_AGENT = 'DroneSMS-SiteIntel/1.0';
+
+function corsHeaders(request: Request) {
+  const configuredAppUrl = Deno.env.get('PUBLIC_APP_URL');
+  const configuredOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? configuredAppUrl ?? '')
+    .split(',').map((value) => value.trim()).filter(Boolean).flatMap((value) => {
+      try { return [new URL(value).origin]; } catch { return []; }
+    });
+  const origin = request.headers.get('Origin') ?? '';
+  const allowedOrigin = configuredOrigins.includes(origin) ? origin : configuredOrigins[0] ?? '';
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+
+Deno.serve(async (request) => {
+  const cors = corsHeaders(request);
+  const headers = { ...cors, 'Cache-Control': 'no-store' };
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (request.method !== 'POST') return Response.json({ error: 'Method not allowed.' }, { status: 405, headers });
+
+  const correlationId = crypto.randomUUID();
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!supabaseUrl || !anonKey) {
+    console.error(JSON.stringify({ correlationId, event: 'site_intel_configuration_missing' }));
+    return Response.json({ error: 'Site brief is temporarily unavailable.', correlationId }, { status: 503, headers });
+  }
+
+  // The gateway's JWT check also accepts the public anon key, so confirm a real signed-in user.
+  const authorization = request.headers.get('Authorization') ?? '';
+  if (!/^Bearer \S+$/.test(authorization)) {
+    return Response.json({ error: 'Authentication is required.', correlationId }, { status: 401, headers });
+  }
+  const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
+  const { data: userData, error: userError } = await userClient.auth.getUser(authorization.slice('Bearer '.length));
+  if (userError || !userData.user) {
+    return Response.json({ error: 'Authentication is required.', correlationId }, { status: 401, headers });
+  }
+
+  let body: unknown;
+  try {
+    const text = await request.text();
+    if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
+      return Response.json({ error: 'The request body is too large.', correlationId }, { status: 413, headers });
+    }
+    body = JSON.parse(text);
+  } catch {
+    return Response.json({ error: 'A JSON request body is required.', correlationId }, { status: 400, headers });
+  }
+
+  const parsed = parseSiteBriefRequest(body, Date.now());
+  if (!parsed.ok) return Response.json({ error: parsed.error, correlationId }, { status: 400, headers });
+
+  const result = await buildSiteBrief(parsed.value, {
+    fetch: (input, init) => fetch(input, init),
+    now: () => Date.now(),
+    userAgent: Deno.env.get('SITE_INTEL_USER_AGENT') || DEFAULT_USER_AGENT,
+    // Logs name the source and the failure only; addresses and coordinates are not logged.
+    onSourceError: (source, message) => console.error(JSON.stringify({ correlationId, event: 'site_intel_source_unavailable', source, message })),
+  });
+  if (!result.ok) return Response.json({ error: result.error, correlationId }, { status: result.status, headers });
+  return Response.json({ ...result.brief, correlationId }, { headers });
+});
