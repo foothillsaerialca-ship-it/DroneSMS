@@ -57,5 +57,8 @@ verify_jwt = true
 [functions.process-storage-cleanup]
 verify_jwt = false
 
+[functions.site-intel]
+verify_jwt = true
+
 [analytics]
 enabled = false

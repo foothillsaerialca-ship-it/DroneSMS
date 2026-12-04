@@ -1,0 +1,4897 @@
+{
+ "description": "White House address: Class B surface area, prohibited area P-56, no LAANC grid.",
+ "recordedAt": "2026-12-04T20:44:52.987Z",
+ "request": {
+  "address": "1600 Pennsylvania Ave NW, Washington, DC 20500"
+ },
+ "responses": {
+  "census": {
+   "result": {
+    "input": {
+     "address": {
+      "address": "1600 Pennsylvania Ave NW, Washington, DC 20500"
+     },
+     "benchmark": {
+      "isDefault": true,
+      "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+      "id": "4",
+      "benchmarkName": "Public_AR_Current"
+     }
+    },
+    "addressMatches": [
+     {
+      "tigerLine": {
+       "side": "L",
+       "tigerLineId": "76225813"
+      },
+      "coordinates": {
+       "x": -77.035189204737,
+       "y": 38.898702605245
+      },
+      "addressComponents": {
+       "zip": "20500",
+       "streetName": "PENNSYLVANIA",
+       "preType": "",
+       "city": "WASHINGTON",
+       "preDirection": "",
+       "suffixDirection": "NW",
+       "fromAddress": "1600",
+       "state": "DC",
+       "suffixType": "AVE",
+       "toAddress": "1648",
+       "suffixQualifier": "",
+       "preQualifier": ""
+      },
+      "matchedAddress": "1600 PENNSYLVANIA AVE NW, WASHINGTON, DC, 20500"
+     }
+    ]
+   }
+  },
+  "kp": [
+   {
+    "time_tag": "2026-11-27T00:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T03:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T06:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T09:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T12:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T15:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T18:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-27T21:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T00:00:00",
+    "kp": 4,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T03:00:00",
+    "kp": 2.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T06:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T09:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T12:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T15:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-28T18:00:00",
+    "kp": 4.67,
+    "observed": "observed",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-11-28T21:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T00:00:00",
+    "kp": 3,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T03:00:00",
+    "kp": 3.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T06:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T09:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T12:00:00",
+    "kp": 3,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T15:00:00",
+    "kp": 2.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T18:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-29T21:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T00:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T03:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T06:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T09:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T12:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T15:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T18:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-11-30T21:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T00:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T03:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T06:00:00",
+    "kp": 0,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T09:00:00",
+    "kp": 0.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T12:00:00",
+    "kp": 0,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T18:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-01T21:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T00:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T03:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T06:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T09:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T12:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T18:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-02T21:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T00:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T03:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T06:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T09:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T12:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T15:00:00",
+    "kp": 1.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T18:00:00",
+    "kp": 1,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-03T21:00:00",
+    "kp": 0.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T00:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T03:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T06:00:00",
+    "kp": 3.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T09:00:00",
+    "kp": 2.33,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T12:00:00",
+    "kp": 2,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T15:00:00",
+    "kp": 1.67,
+    "observed": "observed",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T18:00:00",
+    "kp": 4,
+    "observed": "estimated",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-04T21:00:00",
+    "kp": 4.67,
+    "observed": "estimated",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-12-05T00:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T03:00:00",
+    "kp": 4.67,
+    "observed": "predicted",
+    "noaa_scale": "G1"
+   },
+   {
+    "time_tag": "2026-12-05T06:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T09:00:00",
+    "kp": 3.33,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T12:00:00",
+    "kp": 3.33,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T15:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T18:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-05T21:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T00:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T03:00:00",
+    "kp": 3.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T06:00:00",
+    "kp": 3,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T09:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T12:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T15:00:00",
+    "kp": 2,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T18:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-06T21:00:00",
+    "kp": 3,
+    "observed": "predicted",
+    "noaa_scale": null
+   },
+   {
+    "time_tag": "2026-12-07T00:00:00",
+    "kp": 2.67,
+    "observed": "predicted",
+    "noaa_scale": null
+   }
+  ],
+  "faa:Class_Airspace": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPolygon",
+   "spatialReference": {
+    "wkid": 4269,
+    "latestWkid": 4269
+   },
+   "fields": [
+    {
+     "name": "CLASS",
+     "type": "esriFieldTypeString",
+     "alias": "CLASS",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOCAL_TYPE",
+     "type": "esriFieldTypeString",
+     "alias": "LOCAL_TYPE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "IDENT",
+     "type": "esriFieldTypeString",
+     "alias": "IDENT",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_VAL",
+     "type": "esriFieldTypeDouble",
+     "alias": "LOWER_VAL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "LOWER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_VAL",
+     "type": "esriFieldTypeDouble",
+     "alias": "UPPER_VAL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "UPPER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "CLASS": "B",
+      "LOCAL_TYPE": "CLASS_B",
+      "NAME": "WASHINGTON-TRI AREA CLASS B",
+      "IDENT": "DCA",
+      "LOWER_VAL": 2500,
+      "LOWER_CODE": "MSL",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "B",
+      "LOCAL_TYPE": "CLASS_B",
+      "NAME": "WASHINGTON-TRI AREA CLASS B",
+      "IDENT": "DCA",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "A",
+      "LOCAL_TYPE": "CLASS_A",
+      "NAME": "CONTIGUOUS UNITED STATES CLASS A",
+      "IDENT": null,
+      "LOWER_VAL": 18000,
+      "LOWER_CODE": "MSL",
+      "UPPER_VAL": 600,
+      "UPPER_CODE": "STD"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": null,
+      "LOCAL_TYPE": "MODE C",
+      "NAME": "WASHINGTON DULLES INTERNATIONAL MODE C",
+      "IDENT": "IAD",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": null,
+      "LOCAL_TYPE": "MODE C",
+      "NAME": "RONALD REAGAN WASHINGTON NATIONAL MODE C",
+      "IDENT": "DCA",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "E",
+      "LOCAL_TYPE": "CLASS_E5",
+      "NAME": "WASHINGTON CLASS E5",
+      "IDENT": null,
+      "LOWER_VAL": 700,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": -9998,
+      "UPPER_CODE": null
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": null,
+      "LOCAL_TYPE": "MODE C",
+      "NAME": "BALTIMORE WASHINGTON INTERNATIONAL THURGOOD MARSHAL MODE C",
+      "IDENT": "BWI",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": "B",
+      "LOCAL_TYPE": "CLASS_B",
+      "NAME": "WASHINGTON-TRI AREA CLASS B",
+      "IDENT": "DCA",
+      "LOWER_VAL": 1500,
+      "LOWER_CODE": "MSL",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    },
+    {
+     "attributes": {
+      "CLASS": null,
+      "LOCAL_TYPE": "MODE C",
+      "NAME": "JOINT BASE ANDREWS MODE C",
+      "IDENT": "ADW",
+      "LOWER_VAL": 0,
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": 10000,
+      "UPPER_CODE": "MSL"
+     }
+    }
+   ]
+  },
+  "faa:Digital_Obstacle_File": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPoint",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "OAS_Number",
+     "type": "esriFieldTypeString",
+     "alias": "OAS_Number",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Verified",
+     "type": "esriFieldTypeString",
+     "alias": "Verified",
+     "sqlType": "sqlTypeOther",
+     "length": 5,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Type_Code",
+     "type": "esriFieldTypeString",
+     "alias": "Type_Code",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Quantity",
+     "type": "esriFieldTypeString",
+     "alias": "Quantity",
+     "sqlType": "sqlTypeOther",
+     "length": 5,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "AGL",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "AGL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "AMSL",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "AMSL",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Lighting",
+     "type": "esriFieldTypeString",
+     "alias": "Lighting",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "Marking",
+     "type": "esriFieldTypeString",
+     "alias": "Marking",
+     "sqlType": "sqlTypeOther",
+     "length": 20,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "OAS_Number": "11-030538",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 215,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03958007419956,
+      "y": 38.90553000891326
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024076",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 100,
+      "AMSL": 152,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01459395515946,
+      "y": 38.90128000898827
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030742",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 160,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03251618262918,
+      "y": 38.89946056395309
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000068",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 128,
+      "AMSL": 139,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02939951441016,
+      "y": 38.89539111824868
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023855",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 193,
+      "AMSL": 223,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03028007074577,
+      "y": 38.89639667441862
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000053",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 128,
+      "AMSL": 182,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04639118728838,
+      "y": 38.90500778655378
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000050",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 218,
+      "AMSL": 279,
+      "Lighting": "F",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04250229670404,
+      "y": 38.898896674466805
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030410",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 127,
+      "AMSL": 211,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02569951385614,
+      "y": 38.905182787361106
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024127",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 101,
+      "AMSL": 178,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03694673953443,
+      "y": 38.908063343522294
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023871",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 134,
+      "AMSL": 184,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01586339958563,
+      "y": 38.9017855650429
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030323",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 160,
+      "AMSL": 210,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03268840467686,
+      "y": 38.89936334192703
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030318",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 61,
+      "AMSL": 154,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03543562838891,
+      "y": 38.91338001065043
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000047",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 137,
+      "AMSL": 146,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.05555785658203,
+      "y": 38.895841117363496
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030735",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 160,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03238284959053,
+      "y": 38.899507785967565
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030588",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 110,
+      "AMSL": 152,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04236340755894,
+      "y": 38.89723000713593
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000065",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 168,
+      "AMSL": 191,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02850229138849,
+      "y": 38.88323000482928
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023952",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 153,
+      "AMSL": 204,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04364674136457,
+      "y": 38.90387445342774
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030536",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 149,
+      "AMSL": 191,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01604395543838,
+      "y": 38.898452230363986
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030411",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 148,
+      "AMSL": 185,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02740229118498,
+      "y": 38.88550778332976
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030740",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 140,
+      "AMSL": 189,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03247729365542,
+      "y": 38.9000883420811
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023957",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04599674218919,
+      "y": 38.905393897646356
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024415",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 119,
+      "AMSL": 211,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02345229133283,
+      "y": 38.90807167702739
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000054",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 128,
+      "AMSL": 136,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03333007145504,
+      "y": 38.89246056251113
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024099",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 167,
+      "AMSL": 235,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0468328541702,
+      "y": 38.90082445269394
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030428",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 147,
+      "AMSL": 204,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03418285014287,
+      "y": 38.89937445287354
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-020116",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 110,
+      "AMSL": 168,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04839118794355,
+      "y": 38.905538342586084
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030739",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 161,
+      "AMSL": 210,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03259396067665,
+      "y": 38.89984111902692
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000038",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 314,
+      "AMSL": 323,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02750229176213,
+      "y": 38.89445222913008
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030541",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 139,
+      "AMSL": 170,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02364117962263,
+      "y": 38.89548000748136
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023768",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 75,
+      "AMSL": 176,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03153007210494,
+      "y": 38.912271677572726
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000049",
+      "Verified": "O",
+      "Type_Code": "BLDG-TWR          ",
+      "Quantity": "1",
+      "AGL": 171,
+      "AMSL": 235,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03500229457248,
+      "y": 38.902230008418734
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030540",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 214,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03869673990212,
+      "y": 38.905163342872335
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023854",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 114,
+      "AMSL": 203,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02383562454166,
+      "y": 38.90953556630821
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030537",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 212,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03958007417714,
+      "y": 38.90516334283937
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030782",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 130,
+      "AMSL": 173,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02066895697014,
+      "y": 38.89995223049402
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000021",
+      "Verified": "O",
+      "Type_Code": "MONUMENT          ",
+      "Quantity": "1",
+      "AGL": 556,
+      "AMSL": 595,
+      "Lighting": "R",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03528007187853,
+      "y": 38.88945222783166
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000056",
+      "Verified": "O",
+      "Type_Code": "BLDG-TWR          ",
+      "Quantity": "1",
+      "AGL": 193,
+      "AMSL": 249,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03916896302265,
+      "y": 38.90473000876731
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030339",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 164,
+      "AMSL": 239,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04250229688569,
+      "y": 38.90186889706612
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030736",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 160,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0326550716785,
+      "y": 38.89956056396805
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023905",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 130,
+      "AMSL": 191,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04694674229157,
+      "y": 38.90223000797303
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023876",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 26,
+      "AMSL": 69,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01755506675819,
+      "y": 38.89598278580966
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030589",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 194,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01974673353341,
+      "y": 38.89750223003437
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030763",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 191,
+      "Lighting": "U",
+      "Marking": "U"
+     },
+     "geometry": {
+      "x": -77.02760784803873,
+      "y": 38.89844389693116
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000067",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 141,
+      "AMSL": 170,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02924951376407,
+      "y": 38.88557167227379
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000043",
+      "Verified": "O",
+      "Type_Code": "TOWER             ",
+      "Quantity": "1",
+      "AGL": 202,
+      "AMSL": 258,
+      "Lighting": "R",
+      "Marking": "M"
+     },
+     "geometry": {
+      "x": -77.04250229697566,
+      "y": 38.903341119362906
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030539",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 216,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03868285192002,
+      "y": 38.90552723094619
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030542",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 102,
+      "AMSL": 130,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04942452051334,
+      "y": 38.89323556206701
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000061",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 107,
+      "AMSL": 195,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03102173757522,
+      "y": 38.90619389836645
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030364",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 166,
+      "AMSL": 223,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03796896249216,
+      "y": 38.9021633422946
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000058",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 166,
+      "AMSL": 238,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03275785003808,
+      "y": 38.90492167604519
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-020005",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 178,
+      "AMSL": 206,
+      "Lighting": "U",
+      "Marking": "U"
+     },
+     "geometry": {
+      "x": -77.02647173477581,
+      "y": 38.88354944996942
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030730",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 143,
+      "AMSL": 192,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03231896056829,
+      "y": 38.8994688969621
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030518",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 165,
+      "AMSL": 222,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0404134070423,
+      "y": 38.89871056350721
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000057",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 192,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03110507100415,
+      "y": 38.89642167439289
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024057",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 210,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02014395698005,
+      "y": 38.90279112008607
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023938",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 203,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04413007553393,
+      "y": 38.90418278647188
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000073",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 157,
+      "AMSL": 194,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02909673646602,
+      "y": 38.89784945275575
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023742",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 178,
+      "AMSL": 229,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.04566896497182,
+      "y": 38.903507786278354
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023739",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 120,
+      "AMSL": 212,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02472451376246,
+      "y": 38.908618899090236
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030336",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 165,
+      "AMSL": 209,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0285022923856,
+      "y": 38.899563342123514
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023787",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 126,
+      "AMSL": 180,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0180522892588,
+      "y": 38.901646675933264
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-020100",
+      "Verified": "O",
+      "Type_Code": "BLDG-TWR          ",
+      "Quantity": "1",
+      "AGL": 157,
+      "AMSL": 183,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0233384009983,
+      "y": 38.88679667274127
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-020109",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 108,
+      "AMSL": 148,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0406689629452,
+      "y": 38.89581889591463
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030741",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 140,
+      "AMSL": 189,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03232451557031,
+      "y": 38.899474452963034
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-020099",
+      "Verified": "O",
+      "Type_Code": "BLDG-TWR          ",
+      "Quantity": "1",
+      "AGL": 156,
+      "AMSL": 186,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0280967353136,
+      "y": 38.88407167201423
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-027405",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 149,
+      "AMSL": 175,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02633006952719,
+      "y": 38.89658278560346
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000020",
+      "Verified": "O",
+      "Type_Code": "BLDG-TWR          ",
+      "Quantity": "1",
+      "AGL": 199,
+      "AMSL": 245,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02908562555027,
+      "y": 38.89928556404575
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030590",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 127,
+      "AMSL": 208,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03076618235339,
+      "y": 38.903866119906674
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023764",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 100,
+      "AMSL": 185,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02231618008105,
+      "y": 38.90974112140635
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030592",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 115,
+      "AMSL": 189,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03803007387769,
+      "y": 38.908160565501426
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030738",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 140,
+      "AMSL": 189,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.0327828497504,
+      "y": 38.90008556406912
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023737",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 190,
+      "AMSL": 259,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03776062870601,
+      "y": 38.90672445422199
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023781",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 108,
+      "AMSL": 201,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02671062521445,
+      "y": 38.90589389846674
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000064",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 103,
+      "AMSL": 140,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02303562281861,
+      "y": 38.88539667247015
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023873",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 146,
+      "AMSL": 203,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02583840264471,
+      "y": 38.90101334251522
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030737",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 140,
+      "AMSL": 189,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03268007167509,
+      "y": 38.89937722993015
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-030479",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 150,
+      "AMSL": 200,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01603006665114,
+      "y": 38.90200778708149
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023870",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 144,
+      "AMSL": 194,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.01666895588062,
+      "y": 38.90250778715849
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-024162",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 158,
+      "AMSL": 210,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03974674016365,
+      "y": 38.9040938976175
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-000063",
+      "Verified": "O",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 134,
+      "AMSL": 170,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.02413562391496,
+      "y": 38.897746674919986
+     }
+    },
+    {
+     "attributes": {
+      "OAS_Number": "11-023960",
+      "Verified": "U",
+      "Type_Code": "BLDG              ",
+      "Quantity": "1",
+      "AGL": 92,
+      "AMSL": 185,
+      "Lighting": "N",
+      "Marking": "N"
+     },
+     "geometry": {
+      "x": -77.03163007202575,
+      "y": 38.91046612120504
+     }
+    }
+   ]
+  },
+  "faa:FAA_UAS_FacilityMap_Data": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "faa:Stadiums": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPoint",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 255,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "CITY",
+     "type": "esriFieldTypeString",
+     "alias": "CITY",
+     "sqlType": "sqlTypeOther",
+     "length": 255,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "STATE",
+     "type": "esriFieldTypeString",
+     "alias": "STATE",
+     "sqlType": "sqlTypeOther",
+     "length": 255,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "NAME": "Nationals Park",
+      "CITY": "Washington",
+      "STATE": "DC"
+     },
+     "geometry": {
+      "x": -77.00740228419865,
+      "y": 38.87305778156307
+     }
+    }
+   ]
+  },
+  "nws:points": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     }
+    }
+   ],
+   "id": "https://api.weather.gov/points/38.8987,-77.0352",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.0352,
+     38.8987
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/points/38.8987,-77.0352",
+    "@type": "wx:Point",
+    "cwa": "LWX",
+    "type": "land",
+    "forecastOffice": "https://api.weather.gov/offices/LWX",
+    "gridId": "LWX",
+    "gridX": 97,
+    "gridY": 71,
+    "forecast": "https://api.weather.gov/gridpoints/LWX/97,71/forecast",
+    "forecastHourly": "https://api.weather.gov/gridpoints/LWX/97,71/forecast/hourly",
+    "forecastGridData": "https://api.weather.gov/gridpoints/LWX/97,71",
+    "observationStations": "https://api.weather.gov/gridpoints/LWX/97,71/stations",
+    "relativeLocation": {
+     "type": "Feature",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       -77.0165243,
+       38.9042429
+      ]
+     },
+     "properties": {
+      "city": "Washington",
+      "state": "DC",
+      "distance": {
+       "unitCode": "wmoUnit:m",
+       "value": 0
+      },
+      "bearing": {
+       "unitCode": "wmoUnit:degree_(angle)",
+       "value": 0
+      }
+     }
+    },
+    "forecastZone": "https://api.weather.gov/zones/forecast/DCZ001",
+    "county": "https://api.weather.gov/zones/county/DCC001",
+    "fireWeatherZone": "https://api.weather.gov/zones/fire/DCZ001",
+    "timeZone": "America/New_York",
+    "radarStation": "KLWX",
+    "astronomicalData": {
+     "sunrise": "2026-12-04T07:10:42-05:00",
+     "sunset": "2026-12-04T16:46:07-05:00",
+     "transit": "2026-12-04T11:58:24-05:00",
+     "civilTwilightBegin": "2026-12-04T06:41:13-05:00",
+     "civilTwilightEnd": "2026-12-04T17:15:35-05:00",
+     "nauticalTwilightBegin": "2026-12-04T06:08:04-05:00",
+     "nauticalTwilightEnd": "2026-12-04T17:48:45-05:00",
+     "astronomicalTwilightBegin": "2026-12-04T05:35:51-05:00",
+     "astronomicalTwilightEnd": "2026-12-04T18:20:58-05:00"
+    },
+    "nwr": {
+     "transmitter": "WNG736",
+     "sameCode": "011001",
+     "areaBroadcast": "https://api.weather.gov/radio/WNG736/broadcast",
+     "pointBroadcast": "https://api.weather.gov/points/38.8987,-77.0352/radio"
+    }
+   }
+  },
+  "faa:Part_Time_National_Security_UAS_Flight_Restrictions": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "faa:Special_Use_Airspace": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPolygon",
+   "spatialReference": {
+    "wkid": 4269,
+    "latestWkid": 4269
+   },
+   "fields": [
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "TYPE_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "TYPE_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_VAL",
+     "type": "esriFieldTypeString",
+     "alias": "LOWER_VAL",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "LOWER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "LOWER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_VAL",
+     "type": "esriFieldTypeString",
+     "alias": "UPPER_VAL",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "UPPER_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "UPPER_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 200,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "TIMESOFUSE",
+     "type": "esriFieldTypeString",
+     "alias": "TIMESOFUSE",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "CONT_AGENT",
+     "type": "esriFieldTypeString",
+     "alias": "CONT_AGENT",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "NAME": "P-56",
+      "TYPE_CODE": "P",
+      "LOWER_VAL": "0",
+      "LOWER_CODE": "SFC",
+      "UPPER_VAL": "18000",
+      "UPPER_CODE": "MSL",
+      "TIMESOFUSE": "CONTINUOUS",
+      "CONT_AGENT": null
+     }
+    }
+   ]
+  },
+  "faa:US_Airport": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "geometryType": "esriGeometryPoint",
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   },
+   "fields": [
+    {
+     "name": "IDENT",
+     "type": "esriFieldTypeString",
+     "alias": "IDENT",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "ICAO_ID",
+     "type": "esriFieldTypeString",
+     "alias": "ICAO_ID",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString",
+     "alias": "NAME",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "TYPE_CODE",
+     "type": "esriFieldTypeString",
+     "alias": "TYPE_CODE",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "PRIVATEUSE",
+     "type": "esriFieldTypeSmallInteger",
+     "alias": "PRIVATEUSE",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "OPERSTATUS",
+     "type": "esriFieldTypeString",
+     "alias": "OPERSTATUS",
+     "sqlType": "sqlTypeOther",
+     "length": 254,
+     "domain": null,
+     "defaultValue": null
+    },
+    {
+     "name": "ELEVATION",
+     "type": "esriFieldTypeDouble",
+     "alias": "ELEVATION",
+     "sqlType": "sqlTypeOther",
+     "domain": null,
+     "defaultValue": null
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "IDENT": "DC08",
+      "ICAO_ID": null,
+      "NAME": "Whc",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 205
+     },
+     "geometry": {
+      "x": -77.01664117948295,
+      "y": 38.9288689034735
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "VA82",
+      "ICAO_ID": null,
+      "NAME": "Mount Vernon Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 38
+     },
+     "geometry": {
+      "x": -77.07623285355285,
+      "y": 38.74036330818828
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "9DC9",
+      "ICAO_ID": null,
+      "NAME": "Congressional",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 30.5
+     },
+     "geometry": {
+      "x": -76.98765427818914,
+      "y": 38.87534978276078
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "CGS",
+      "ICAO_ID": "KCGS",
+      "NAME": "College Park",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 48.9
+     },
+     "geometry": {
+      "x": -76.9221708752032,
+      "y": 38.98048558439403
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "DC52",
+      "ICAO_ID": null,
+      "NAME": "Sibley Meml Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 192
+     },
+     "geometry": {
+      "x": -77.11055787622294,
+      "y": 38.93695223459144
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "60MD",
+      "ICAO_ID": null,
+      "NAME": "Walter Reed Ntl Medical Center",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 326
+     },
+     "geometry": {
+      "x": -77.09566065243719,
+      "y": 38.99962447076128
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "DCA",
+      "ICAO_ID": "KDCA",
+      "NAME": "Ronald Reagan Washington Ntl",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 14.1
+     },
+     "geometry": {
+      "x": -77.03772368132142,
+      "y": 38.85144805407226
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "72VA",
+      "ICAO_ID": null,
+      "NAME": "Inova Fairfax Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 522
+     },
+     "geometry": {
+      "x": -77.22637318435604,
+      "y": 38.85706415915487
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "DC09",
+      "ICAO_ID": null,
+      "NAME": "Medstar Georgetown Univ Hosp Helistop",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 165
+     },
+     "geometry": {
+      "x": -77.07771341938152,
+      "y": 38.910585564508324
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "24DC",
+      "ICAO_ID": null,
+      "NAME": "George Washington University",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 174
+     },
+     "geometry": {
+      "x": -77.051096743504,
+      "y": 38.90092722955551
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "92MD",
+      "ICAO_ID": null,
+      "NAME": "White Oak Medical Ctr",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 323
+     },
+     "geometry": {
+      "x": -76.95877450194607,
+      "y": 39.051118930239
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "59DC",
+      "ICAO_ID": null,
+      "NAME": "Falcon Flight Station",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 51
+     },
+     "geometry": {
+      "x": -76.95578282680133,
+      "y": 38.91701057035116
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "77MD",
+      "ICAO_ID": null,
+      "NAME": "Ntl Harbor",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 50
+     },
+     "geometry": {
+      "x": -77.01214672485135,
+      "y": 38.7937133213604
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "DC17",
+      "ICAO_ID": null,
+      "NAME": "Children's Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 285
+     },
+     "geometry": {
+      "x": -77.01439673370876,
+      "y": 38.92764112530983
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "9VA2",
+      "ICAO_ID": null,
+      "NAME": "Inova Alexandria Hospital",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 254
+     },
+     "geometry": {
+      "x": -77.10426897825748,
+      "y": 38.82237721172243
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "91MD",
+      "ICAO_ID": null,
+      "NAME": "Um Capital Region Medical Center",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 308
+     },
+     "geometry": {
+      "x": -76.84469667928892,
+      "y": 38.902282793506224
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "MD44",
+      "ICAO_ID": null,
+      "NAME": "Luminis Health DcMc",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 169
+     },
+     "geometry": {
+      "x": -76.86412446812764,
+      "y": 38.980843919626516
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "28MD",
+      "ICAO_ID": null,
+      "NAME": "Fedex Fld",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 190
+     },
+     "geometry": {
+      "x": -76.8669355756152,
+      "y": 38.90878279399334
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "JPN",
+      "ICAO_ID": "KJPN",
+      "NAME": "Pentagon AHP",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 43
+     },
+     "geometry": {
+      "x": -77.05666896664859,
+      "y": 38.87489666909791
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "DC03",
+      "ICAO_ID": null,
+      "NAME": "Us Park Police Eagle's Nest",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 14
+     },
+     "geometry": {
+      "x": -76.99275561223922,
+      "y": 38.866508891786616
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "5MD9",
+      "ICAO_ID": null,
+      "NAME": "Suburban",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 382
+     },
+     "geometry": {
+      "x": -77.10992732374932,
+      "y": 38.99749113579725
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "ADW",
+      "ICAO_ID": "KADW",
+      "NAME": "Joint Base Andrews",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 279.5
+     },
+     "geometry": {
+      "x": -76.86738668081803,
+      "y": 38.810803330182715
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "5DC3",
+      "ICAO_ID": null,
+      "NAME": "Cedar Hill Rgnl Medical Center",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 271
+     },
+     "geometry": {
+      "x": -76.99500227900214,
+      "y": 38.851118888596105
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "09W",
+      "ICAO_ID": null,
+      "NAME": "South Capitol Street",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 10
+     },
+     "geometry": {
+      "x": -77.00747811695862,
+      "y": 38.86873111368712
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "8DC8",
+      "ICAO_ID": null,
+      "NAME": "Congressional",
+      "TYPE_CODE": "HP",
+      "PRIVATEUSE": 1,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 16
+     },
+     "geometry": {
+      "x": -76.95947449289619,
+      "y": 38.89970223272291
+     }
+    },
+    {
+     "attributes": {
+      "IDENT": "VKX",
+      "ICAO_ID": "KVKX",
+      "NAME": "Potomac Airfield",
+      "TYPE_CODE": "AD",
+      "PRIVATEUSE": 0,
+      "OPERSTATUS": "OPERATIONAL",
+      "ELEVATION": 117.7
+     },
+     "geometry": {
+      "x": -76.95592448262808,
+      "y": 38.7486494253289
+     }
+    }
+   ]
+  },
+  "nws:stations": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     },
+     "observationStations": {
+      "@container": "@list",
+      "@type": "@id"
+     }
+    }
+   ],
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "id": "https://api.weather.gov/stations/KDCA",
+     "type": "Feature",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       -77.03417,
+       38.84833
+      ]
+     },
+     "properties": {
+      "@id": "https://api.weather.gov/stations/KDCA",
+      "@type": "wx:ObservationStation",
+      "elevation": {
+       "unitCode": "wmoUnit:m",
+       "value": 3.9624
+      },
+      "stationIdentifier": "KDCA",
+      "name": "Washington/Reagan National Airport, DC",
+      "timeZone": "America/New_York",
+      "provider": "ASOS-HFM",
+      "subProvider": "",
+      "distance": {
+       "unitCode": "wmoUnit:m",
+       "value": 4523.9414318537
+      },
+      "bearing": {
+       "unitCode": "wmoUnit:degree_(angle)",
+       "value": 190
+      },
+      "forecast": "https://api.weather.gov/zones/forecast/VAZ054",
+      "county": "https://api.weather.gov/zones/county/VAC013",
+      "fireWeatherZone": "https://api.weather.gov/zones/fire/VAZ054"
+     }
+    }
+   ],
+   "observationStations": [
+    "https://api.weather.gov/stations/KDCA"
+   ],
+   "pagination": {
+    "next": "https://api.weather.gov/stations?id%5B0%5D=K0W3&id%5B1%5D=K2G4&id%5B2%5D=K2G9&id%5B3%5D=K2W6&id%5B4%5D=K7W4&id%5B5%5D=K8W2&id%5B6%5D=KADW&id%5B7%5D=KAPG&id%5B8%5D=KBWI&id%5B9%5D=KCBE&id%5B10%5D=KCGS&id%5B11%5D=KCHO&id%5B12%5D=KCJR&id%5B13%5D=KDAA&id%5B14%5D=KDCA&id%5B15%5D=KDMH&id%5B16%5D=KDMW&id%5B17%5D=KEKN&id%5B18%5D=KESN&id%5B19%5D=KFDK&id%5B20%5D=KFRR&id%5B21%5D=KFVX&id%5B22%5D=KGAI&id%5B23%5D=KGVE&id%5B24%5D=KHEF&id%5B25%5D=KHGR&id%5B26%5D=KHSP&id%5B27%5D=KHWY&id%5B28%5D=KIAD&id%5B29%5D=KILG&id%5B30%5D=KJYO&id%5B31%5D=KLKU&id%5B32%5D=KLNS&id%5B33%5D=KLYH&id%5B34%5D=KMFV&id%5B35%5D=KMGW&id%5B36%5D=KMRB&id%5B37%5D=KMTN&id%5B38%5D=KNAK&id%5B39%5D=KNHK&id%5B40%5D=KNUI&id%5B41%5D=KNYG&id%5B42%5D=KOFP&id%5B43%5D=KOKV&id%5B44%5D=KOMH&id%5B45%5D=KRIC&id%5B46%5D=KRMN&id%5B47%5D=KROA&id%5B48%5D=KRSP&id%5B49%5D=KSHD&id%5B50%5D=KTHV&id%5B51%5D=KVBW&id%5B52%5D=KW13&id%5B53%5D=KW29&cursor=eyJzIjo1MDB9"
+   }
+  },
+  "faa:National_Defense_Airspace_TFR_Areas": {
+   "objectIdFieldName": "OBJECTID",
+   "uniqueIdField": {
+    "name": "OBJECTID",
+    "isSystemMaintained": true
+   },
+   "globalIdFieldName": "",
+   "features": []
+  },
+  "nws:observation": {
+   "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+     "@version": "1.1",
+     "wx": "https://api.weather.gov/ontology#",
+     "s": "https://schema.org/",
+     "geo": "http://www.opengis.net/ont/geosparql#",
+     "unit": "http://codes.wmo.int/common/unit/",
+     "@vocab": "https://api.weather.gov/ontology#",
+     "geometry": {
+      "@id": "s:GeoCoordinates",
+      "@type": "geo:wktLiteral"
+     },
+     "city": "s:addressLocality",
+     "state": "s:addressRegion",
+     "distance": {
+      "@id": "s:Distance",
+      "@type": "s:QuantitativeValue"
+     },
+     "bearing": {
+      "@type": "s:QuantitativeValue"
+     },
+     "value": {
+      "@id": "s:value"
+     },
+     "unitCode": {
+      "@id": "s:unitCode",
+      "@type": "@id"
+     },
+     "forecastOffice": {
+      "@type": "@id"
+     },
+     "forecastGridData": {
+      "@type": "@id"
+     },
+     "publicZone": {
+      "@type": "@id"
+     },
+     "county": {
+      "@type": "@id"
+     }
+    }
+   ],
+   "id": "https://api.weather.gov/stations/KDCA/observations/2026-12-04T20:30:00+00:00",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.03,
+     38.85
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/stations/KDCA/observations/2026-12-04T20:30:00+00:00",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 20
+    },
+    "station": "https://api.weather.gov/stations/KDCA",
+    "stationId": "KDCA",
+    "stationName": "Washington/Reagan National Airport, DC",
+    "timestamp": "2026-12-04T20:30:00+00:00",
+    "rawMessage": "",
+    "textDescription": "Cloudy",
+    "icon": "https://api.weather.gov/icons/land/day/ovc?size=medium",
+    "presentWeather": [],
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 15,
+     "qualityControl": "V"
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 8,
+     "qualityControl": "V"
+    },
+    "windDirection": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 180,
+     "qualityControl": "V"
+    },
+    "windSpeed": {
+     "unitCode": "wmoUnit:km_h-1",
+     "value": 7.416,
+     "qualityControl": "V"
+    },
+    "windGust": {
+     "unitCode": "wmoUnit:km_h-1",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "barometricPressure": {
+     "unitCode": "wmoUnit:Pa",
+     "value": 102235.08,
+     "qualityControl": "V"
+    },
+    "seaLevelPressure": {
+     "unitCode": "wmoUnit:Pa",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "visibility": {
+     "unitCode": "wmoUnit:m",
+     "value": 16093.44,
+     "qualityControl": "C"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "precipitationLast3Hours": {
+     "unitCode": "wmoUnit:mm",
+     "value": null,
+     "qualityControl": "Z"
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 62.946377213896,
+     "qualityControl": "V"
+    },
+    "windChill": {
+     "unitCode": "wmoUnit:degC",
+     "value": null,
+     "qualityControl": "V"
+    },
+    "heatIndex": {
+     "unitCode": "wmoUnit:degC",
+     "value": null,
+     "qualityControl": "V"
+    },
+    "cloudLayers": [
+     {
+      "base": {
+       "unitCode": "wmoUnit:m",
+       "value": 975.36
+      },
+      "amount": "BKN"
+     },
+     {
+      "base": {
+       "unitCode": "wmoUnit:m",
+       "value": 1219.2
+      },
+      "amount": "OVC"
+     }
+    ]
+   }
+  },
+  "nws:grid": {
+   "properties": {
+    "updateTime": "2026-12-04T18:23:30+00:00",
+    "windGust": {
+     "uom": "wmoUnit:km_h-1",
+     "values": [
+      {
+       "validTime": "2026-12-04T12:00:00+00:00/PT1H",
+       "value": 1.852
+      },
+      {
+       "validTime": "2026-12-04T13:00:00+00:00/PT1H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-04T14:00:00+00:00/PT2H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-04T16:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-04T17:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-04T18:00:00+00:00/PT2H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-04T20:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-04T23:00:00+00:00/PT6H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T05:00:00+00:00/PT4H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-05T09:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T10:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-05T11:00:00+00:00/PT2H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-05T13:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-05T14:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T15:00:00+00:00/PT1H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-05T16:00:00+00:00/PT2H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-05T18:00:00+00:00/PT1H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-05T19:00:00+00:00/PT1H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-05T20:00:00+00:00/PT2H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-05T22:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-05T23:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-06T02:00:00+00:00/PT3H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-06T05:00:00+00:00/PT8H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-06T13:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-06T14:00:00+00:00/PT1H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-06T15:00:00+00:00/PT3H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-06T18:00:00+00:00/PT3H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-06T21:00:00+00:00/PT2H",
+       "value": 24.076
+      },
+      {
+       "validTime": "2026-12-06T23:00:00+00:00/PT1H",
+       "value": 25.928
+      },
+      {
+       "validTime": "2026-12-07T00:00:00+00:00/PT4H",
+       "value": 29.632
+      },
+      {
+       "validTime": "2026-12-07T04:00:00+00:00/PT2H",
+       "value": 31.484
+      },
+      {
+       "validTime": "2026-12-07T06:00:00+00:00/PT1H",
+       "value": 33.336
+      },
+      {
+       "validTime": "2026-12-07T07:00:00+00:00/PT1H",
+       "value": 31.484
+      },
+      {
+       "validTime": "2026-12-07T08:00:00+00:00/PT2H",
+       "value": 29.632
+      },
+      {
+       "validTime": "2026-12-07T10:00:00+00:00/PT7H",
+       "value": 25.928
+      },
+      {
+       "validTime": "2026-12-07T17:00:00+00:00/PT1H",
+       "value": 29.632
+      },
+      {
+       "validTime": "2026-12-07T18:00:00+00:00/PT4H",
+       "value": 31.484
+      },
+      {
+       "validTime": "2026-12-07T22:00:00+00:00/PT3H",
+       "value": 29.632
+      },
+      {
+       "validTime": "2026-12-08T01:00:00+00:00/PT1H",
+       "value": 25.928
+      },
+      {
+       "validTime": "2026-12-08T02:00:00+00:00/PT1H",
+       "value": 22.224
+      },
+      {
+       "validTime": "2026-12-08T03:00:00+00:00/PT1H",
+       "value": 20.372
+      },
+      {
+       "validTime": "2026-12-08T04:00:00+00:00/PT6H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-08T10:00:00+00:00/PT2H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-08T12:00:00+00:00/PT4H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-08T16:00:00+00:00/PT2H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-08T18:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-08T19:00:00+00:00/PT2H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-08T21:00:00+00:00/PT2H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-08T23:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-09T02:00:00+00:00/PT6H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-09T08:00:00+00:00/PT6H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-09T14:00:00+00:00/PT2H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-09T16:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-09T17:00:00+00:00/PT3H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-09T20:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-09T21:00:00+00:00/PT4H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-10T01:00:00+00:00/PT2H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-10T03:00:00+00:00/PT5H",
+       "value": 3.704
+      },
+      {
+       "validTime": "2026-12-10T08:00:00+00:00/PT3H",
+       "value": 5.556
+      },
+      {
+       "validTime": "2026-12-10T11:00:00+00:00/PT2H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-10T13:00:00+00:00/PT2H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-10T15:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-10T16:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-10T17:00:00+00:00/PT3H",
+       "value": 14.816
+      },
+      {
+       "validTime": "2026-12-10T20:00:00+00:00/PT3H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-10T23:00:00+00:00/PT2H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-11T01:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-11T02:00:00+00:00/PT3H",
+       "value": 7.408
+      },
+      {
+       "validTime": "2026-12-11T05:00:00+00:00/PT1H",
+       "value": 9.26
+      },
+      {
+       "validTime": "2026-12-11T06:00:00+00:00/PT1H",
+       "value": 11.112
+      },
+      {
+       "validTime": "2026-12-11T07:00:00+00:00/PT1H",
+       "value": 12.964
+      },
+      {
+       "validTime": "2026-12-11T08:00:00+00:00/PT1H",
+       "value": 16.668
+      },
+      {
+       "validTime": "2026-12-11T09:00:00+00:00/PT1H",
+       "value": 18.52
+      },
+      {
+       "validTime": "2026-12-11T10:00:00+00:00/PT2H",
+       "value": 20.372
+      },
+      {
+       "validTime": "2026-12-11T12:00:00+00:00/PT1H",
+       "value": 22.224
+      },
+      {
+       "validTime": "2026-12-11T13:00:00+00:00/PT1H",
+       "value": 25.928
+      },
+      {
+       "validTime": "2026-12-11T14:00:00+00:00/PT1H",
+       "value": 31.484
+      },
+      {
+       "validTime": "2026-12-11T15:00:00+00:00/PT1H",
+       "value": 35.188
+      },
+      {
+       "validTime": "2026-12-11T16:00:00+00:00/PT1H",
+       "value": 38.892
+      },
+      {
+       "validTime": "2026-12-11T17:00:00+00:00/PT1H",
+       "value": 42.596
+      },
+      {
+       "validTime": "2026-12-11T18:00:00+00:00/PT2H",
+       "value": 44.448
+      },
+      {
+       "validTime": "2026-12-11T20:00:00+00:00/PT1H",
+       "value": 42.596
+      },
+      {
+       "validTime": "2026-12-11T21:00:00+00:00/PT1H",
+       "value": 40.744
+      },
+      {
+       "validTime": "2026-12-11T22:00:00+00:00/PT1H",
+       "value": 37.04
+      },
+      {
+       "validTime": "2026-12-11T23:00:00+00:00/PT1H",
+       "value": 33.336
+      },
+      {
+       "validTime": "2026-12-12T00:00:00+00:00/PT1H",
+       "value": 27.78
+      }
+     ]
+    },
+    "visibility": {
+     "uom": "wmoUnit:m",
+     "values": [
+      {
+       "validTime": "2026-12-04T12:00:00+00:00/PT2H",
+       "value": 11265.408
+      },
+      {
+       "validTime": "2026-12-04T14:00:00+00:00/PT1H",
+       "value": 14677.21728
+      },
+      {
+       "validTime": "2026-12-04T15:00:00+00:00/PT2H",
+       "value": 15948.59904
+      },
+      {
+       "validTime": "2026-12-04T17:00:00+00:00/PT6H",
+       "value": 16093.44
+      },
+      {
+       "validTime": "2026-12-04T23:00:00+00:00/PT1H",
+       "value": 14548.46976
+      },
+      {
+       "validTime": "2026-12-05T00:00:00+00:00/PT1H",
+       "value": 13357.5552
+      },
+      {
+       "validTime": "2026-12-05T01:00:00+00:00/PT1H",
+       "value": 14532.37632
+      },
+      {
+       "validTime": "2026-12-05T02:00:00+00:00/PT1H",
+       "value": 12536.78976
+      },
+      {
+       "validTime": "2026-12-05T03:00:00+00:00/PT1H",
+       "value": 8481.24288
+      },
+      {
+       "validTime": "2026-12-05T04:00:00+00:00/PT1H",
+       "value": 6244.25472
+      },
+      {
+       "validTime": "2026-12-05T05:00:00+00:00/PT1H",
+       "value": 6743.15136
+      },
+      {
+       "validTime": "2026-12-05T06:00:00+00:00/PT1H",
+       "value": 7145.48736
+      },
+      {
+       "validTime": "2026-12-05T07:00:00+00:00/PT1H",
+       "value": 8304.21504
+      },
+      {
+       "validTime": "2026-12-05T08:00:00+00:00/PT1H",
+       "value": 9350.28864
+      },
+      {
+       "validTime": "2026-12-05T09:00:00+00:00/PT1H",
+       "value": 9977.9328
+      },
+      {
+       "validTime": "2026-12-05T10:00:00+00:00/PT1H",
+       "value": 9173.2608
+      },
+      {
+       "validTime": "2026-12-05T11:00:00+00:00/PT1H",
+       "value": 8191.56096
+      },
+      {
+       "validTime": "2026-12-05T12:00:00+00:00/PT1H",
+       "value": 7145.48736
+      },
+      {
+       "validTime": "2026-12-05T13:00:00+00:00/PT1H",
+       "value": 8690.4576
+      },
+      {
+       "validTime": "2026-12-05T14:00:00+00:00/PT1H",
+       "value": 14902.52544
+      },
+      {
+       "validTime": "2026-12-05T15:00:00+00:00/PT1H",
+       "value": 15819.85152
+      },
+      {
+       "validTime": "2026-12-05T16:00:00+00:00/P1DT8H",
+       "value": 16093.44
+      },
+      {
+       "validTime": "2026-12-07T00:00:00+00:00/PT18H",
+       "value": 8046.72
+      },
+      {
+       "validTime": "2026-12-07T18:00:00+00:00/P2DT6H",
+       "value": 16093.44
+      },
+      {
+       "validTime": "2026-12-10T00:00:00+00:00/PT22H",
+       "value": 8046.72
+      }
+     ]
+    }
+   }
+  },
+  "nws:hourly": {
+   "properties": {
+    "units": "us",
+    "forecastGenerator": "HourlyForecastGenerator",
+    "generatedAt": "2026-12-04T20:44:53+00:00",
+    "updateTime": "2026-12-04T18:23:30+00:00",
+    "validTimes": "2026-12-04T12:00:00+00:00/P7DT13H",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 6.096
+    },
+    "periods": [
+     {
+      "number": 1,
+      "name": "",
+      "startTime": "2026-12-04T15:00:00-05:00",
+      "endTime": "2026-12-04T16:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 63,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 3
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.222222222222222
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 52
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 2,
+      "name": "",
+      "startTime": "2026-12-04T16:00:00-05:00",
+      "endTime": "2026-12-04T17:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 61,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 70
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.777777777777778
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 58
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/day/rain_showers,70?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 3,
+      "name": "",
+      "startTime": "2026-12-04T17:00:00-05:00",
+      "endTime": "2026-12-04T18:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 60,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 70
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 7.777777777777778
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 60
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/day/rain_showers,70?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 4,
+      "name": "",
+      "startTime": "2026-12-04T18:00:00-05:00",
+      "endTime": "2026-12-04T19:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 58,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 70
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 9.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 72
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,70?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 5,
+      "name": "",
+      "startTime": "2026-12-04T19:00:00-05:00",
+      "endTime": "2026-12-04T20:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 56,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 80
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 9.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 77
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,80?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 6,
+      "name": "",
+      "startTime": "2026-12-04T20:00:00-05:00",
+      "endTime": "2026-12-04T21:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 55,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 80
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 83
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,80?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 7,
+      "name": "",
+      "startTime": "2026-12-04T21:00:00-05:00",
+      "endTime": "2026-12-04T22:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 55,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 80
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 83
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "S",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,80?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 8,
+      "name": "",
+      "startTime": "2026-12-04T22:00:00-05:00",
+      "endTime": "2026-12-04T23:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 56,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 100
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 83
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "S",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,100?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 9,
+      "name": "",
+      "startTime": "2026-12-04T23:00:00-05:00",
+      "endTime": "2026-12-05T00:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 56,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 100
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 11.11111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 86
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "S",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,100?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 10,
+      "name": "",
+      "startTime": "2026-12-05T00:00:00-05:00",
+      "endTime": "2026-12-05T01:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 57,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 100
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.222222222222221
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 90
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "S",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,100?size=small",
+      "shortForecast": "Rain Showers",
+      "detailedForecast": ""
+     },
+     {
+      "number": 11,
+      "name": "",
+      "startTime": "2026-12-05T01:00:00-05:00",
+      "endTime": "2026-12-05T02:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 57,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 60
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.777777777777779
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,60?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 12,
+      "name": "",
+      "startTime": "2026-12-05T02:00:00-05:00",
+      "endTime": "2026-12-05T03:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 58,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 60
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,60?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 13,
+      "name": "",
+      "startTime": "2026-12-05T03:00:00-05:00",
+      "endTime": "2026-12-05T04:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 59,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 60
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/night/rain_showers,60?size=small",
+      "shortForecast": "Rain Showers Likely",
+      "detailedForecast": ""
+     },
+     {
+      "number": 14,
+      "name": "",
+      "startTime": "2026-12-05T04:00:00-05:00",
+      "endTime": "2026-12-05T05:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 59,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 7
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 15,
+      "name": "",
+      "startTime": "2026-12-05T05:00:00-05:00",
+      "endTime": "2026-12-05T06:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 59,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 7
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 90
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/night/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 16,
+      "name": "",
+      "startTime": "2026-12-05T06:00:00-05:00",
+      "endTime": "2026-12-05T07:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 58,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 7
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 17,
+      "name": "",
+      "startTime": "2026-12-05T07:00:00-05:00",
+      "endTime": "2026-12-05T08:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 57,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.777777777777779
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "SW",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 18,
+      "name": "",
+      "startTime": "2026-12-05T08:00:00-05:00",
+      "endTime": "2026-12-05T09:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 58,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.777777777777779
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 90
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "W",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 19,
+      "name": "",
+      "startTime": "2026-12-05T09:00:00-05:00",
+      "endTime": "2026-12-05T10:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 61,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 87
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "W",
+      "icon": "https://api.weather.gov/icons/land/day/fog?size=small",
+      "shortForecast": "Patchy Fog",
+      "detailedForecast": ""
+     },
+     {
+      "number": 20,
+      "name": "",
+      "startTime": "2026-12-05T10:00:00-05:00",
+      "endTime": "2026-12-05T11:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 64,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 14.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 81
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "W",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 21,
+      "name": "",
+      "startTime": "2026-12-05T11:00:00-05:00",
+      "endTime": "2026-12-05T12:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 68,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 14.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 70
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "W",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 22,
+      "name": "",
+      "startTime": "2026-12-05T12:00:00-05:00",
+      "endTime": "2026-12-05T13:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 70,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 0
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 63
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "W",
+      "icon": "https://api.weather.gov/icons/land/day/sct?size=small",
+      "shortForecast": "Mostly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 23,
+      "name": "",
+      "startTime": "2026-12-05T13:00:00-05:00",
+      "endTime": "2026-12-05T14:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 71,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 59
+      },
+      "windSpeed": "10 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 24,
+      "name": "",
+      "startTime": "2026-12-05T14:00:00-05:00",
+      "endTime": "2026-12-05T15:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 71,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 13.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 59
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 25,
+      "name": "",
+      "startTime": "2026-12-05T15:00:00-05:00",
+      "endTime": "2026-12-05T16:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 72,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.777777777777779
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 55
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 26,
+      "name": "",
+      "startTime": "2026-12-05T16:00:00-05:00",
+      "endTime": "2026-12-05T17:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 70,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.777777777777779
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 59
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Partly Sunny",
+      "detailedForecast": ""
+     },
+     {
+      "number": 27,
+      "name": "",
+      "startTime": "2026-12-05T17:00:00-05:00",
+      "endTime": "2026-12-05T18:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 67,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 12.222222222222221
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 63
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/day/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 28,
+      "name": "",
+      "startTime": "2026-12-05T18:00:00-05:00",
+      "endTime": "2026-12-05T19:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 65,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 2
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 11.666666666666666
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 65
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 29,
+      "name": "",
+      "startTime": "2026-12-05T19:00:00-05:00",
+      "endTime": "2026-12-05T20:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 61,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 11.666666666666666
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 75
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 30,
+      "name": "",
+      "startTime": "2026-12-05T20:00:00-05:00",
+      "endTime": "2026-12-05T21:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 59,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 11.11111111111111
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 78
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NW",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 31,
+      "name": "",
+      "startTime": "2026-12-05T21:00:00-05:00",
+      "endTime": "2026-12-05T22:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 57,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 80
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/bkn?size=small",
+      "shortForecast": "Mostly Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 32,
+      "name": "",
+      "startTime": "2026-12-05T22:00:00-05:00",
+      "endTime": "2026-12-05T23:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 56,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 83
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 33,
+      "name": "",
+      "startTime": "2026-12-05T23:00:00-05:00",
+      "endTime": "2026-12-06T00:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 55,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 86
+      },
+      "windSpeed": "5 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 34,
+      "name": "",
+      "startTime": "2026-12-06T00:00:00-05:00",
+      "endTime": "2026-12-06T01:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 54,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 90
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 35,
+      "name": "",
+      "startTime": "2026-12-06T01:00:00-05:00",
+      "endTime": "2026-12-06T02:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 53,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 89
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 36,
+      "name": "",
+      "startTime": "2026-12-06T02:00:00-05:00",
+      "endTime": "2026-12-06T03:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 53,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 9.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 86
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "N",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 37,
+      "name": "",
+      "startTime": "2026-12-06T03:00:00-05:00",
+      "endTime": "2026-12-06T04:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 52,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 86
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NE",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 38,
+      "name": "",
+      "startTime": "2026-12-06T04:00:00-05:00",
+      "endTime": "2026-12-06T05:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 51,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 89
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NE",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 39,
+      "name": "",
+      "startTime": "2026-12-06T05:00:00-05:00",
+      "endTime": "2026-12-06T06:00:00-05:00",
+      "isDaytime": false,
+      "temperature": 50,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 89
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NE",
+      "icon": "https://api.weather.gov/icons/land/night/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 40,
+      "name": "",
+      "startTime": "2026-12-06T06:00:00-05:00",
+      "endTime": "2026-12-06T07:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 50,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 1
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 89
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NE",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 41,
+      "name": "",
+      "startTime": "2026-12-06T07:00:00-05:00",
+      "endTime": "2026-12-06T08:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 49,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.333333333333334
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "6 mph",
+      "windDirection": "NE",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 42,
+      "name": "",
+      "startTime": "2026-12-06T08:00:00-05:00",
+      "endTime": "2026-12-06T09:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 49,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 8.88888888888889
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 96
+      },
+      "windSpeed": "7 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 43,
+      "name": "",
+      "startTime": "2026-12-06T09:00:00-05:00",
+      "endTime": "2026-12-06T10:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 51,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 9.444444444444445
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 93
+      },
+      "windSpeed": "8 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 44,
+      "name": "",
+      "startTime": "2026-12-06T10:00:00-05:00",
+      "endTime": "2026-12-06T11:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 54,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 86
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 45,
+      "name": "",
+      "startTime": "2026-12-06T11:00:00-05:00",
+      "endTime": "2026-12-06T12:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 56,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 80
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 46,
+      "name": "",
+      "startTime": "2026-12-06T12:00:00-05:00",
+      "endTime": "2026-12-06T13:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 57,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 5
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 77
+      },
+      "windSpeed": "9 mph",
+      "windDirection": "E",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 47,
+      "name": "",
+      "startTime": "2026-12-06T13:00:00-05:00",
+      "endTime": "2026-12-06T14:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 59,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 14
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 72
+      },
+      "windSpeed": "10 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     },
+     {
+      "number": 48,
+      "name": "",
+      "startTime": "2026-12-06T14:00:00-05:00",
+      "endTime": "2026-12-06T15:00:00-05:00",
+      "isDaytime": true,
+      "temperature": 60,
+      "temperatureUnit": "F",
+      "temperatureTrend": null,
+      "probabilityOfPrecipitation": {
+       "unitCode": "wmoUnit:percent",
+       "value": 14
+      },
+      "dewpoint": {
+       "unitCode": "wmoUnit:degC",
+       "value": 10.555555555555555
+      },
+      "relativeHumidity": {
+       "unitCode": "wmoUnit:percent",
+       "value": 72
+      },
+      "windSpeed": "10 mph",
+      "windDirection": "SE",
+      "icon": "https://api.weather.gov/icons/land/day/ovc?size=small",
+      "shortForecast": "Cloudy",
+      "detailedForecast": ""
+     }
+    ]
+   }
+  }
+ }
+}
