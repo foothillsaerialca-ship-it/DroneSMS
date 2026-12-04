@@ -244,9 +244,15 @@ export function JobDetailPage() {
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link
                 to={`/jobs/${job.id}/hub`}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-700 px-4 py-3 text-sm font-medium text-white transition hover:bg-brand-900 sm:min-h-0 sm:py-2"
+                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-brand-700 px-4 py-3 text-sm font-medium text-white transition hover:bg-brand-900 sm:min-h-0 sm:py-2"
               >
                 Open Job File
+              </Link>
+              <Link
+                to={`/jobs/${job.id}/site-intel`}
+                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-brand-700 bg-white px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-slate-50 sm:min-h-0 sm:py-2"
+              >
+                Site Brief
               </Link>
               <button
                 type="button"
