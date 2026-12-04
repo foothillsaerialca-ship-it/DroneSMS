@@ -1,13 +1,16 @@
 /**
  * File purpose: Supabase Edge Function that returns a preflight site brief (airspace, LAANC grid, restrictions, airports,
  * obstacles, weather, sun times and Kp index) for an address or coordinates.
- * Fallback/error behavior: requires a signed-in user; each data source fails independently and is reported as unavailable;
- * nothing is stored.
+ * Fallback/error behavior: requires a signed-in user; each data source fails independently and is reported as unavailable.
+ * With a jobId the brief is saved to that job (or a brief saved in the last few minutes is reused) using the user's own
+ * access, so the database's row-level security decides what may be saved.
  * Known issues: no per-user rate limit yet; TFRs and NOTAMs are listed as manual checks, not queried.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { buildSiteBrief } from './lib/brief.ts';
 import { parseSiteBriefRequest } from './lib/request.ts';
+import { buildAndSaveSiteBrief } from './lib/snapshots.ts';
+import { createSupabaseSnapshotStore } from './lib/supabase-store.ts';
 
 const MAX_BODY_BYTES = 4096;
 const DEFAULT_USER_AGENT = 'DroneSMS-SiteIntel/1.0';
@@ -47,7 +50,8 @@ Deno.serve(async (request) => {
   if (!/^Bearer \S+$/.test(authorization)) {
     return Response.json({ error: 'Authentication is required.', correlationId }, { status: 401, headers });
   }
-  const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
+  // Requests made with this client run as the signed-in user, so row-level security applies to job lookups and saves.
+  const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false }, global: { headers: { Authorization: authorization } } });
   const { data: userData, error: userError } = await userClient.auth.getUser(authorization.slice('Bearer '.length));
   if (userError || !userData.user) {
     return Response.json({ error: 'Authentication is required.', correlationId }, { status: 401, headers });
@@ -67,13 +71,26 @@ Deno.serve(async (request) => {
   const parsed = parseSiteBriefRequest(body, Date.now());
   if (!parsed.ok) return Response.json({ error: parsed.error, correlationId }, { status: 400, headers });
 
-  const result = await buildSiteBrief(parsed.value, {
+  const build = () => buildSiteBrief(parsed.value, {
     fetch: (input, init) => fetch(input, init),
     now: () => Date.now(),
     userAgent: Deno.env.get('SITE_INTEL_USER_AGENT') || DEFAULT_USER_AGENT,
     // Logs name the source and the failure only; addresses and coordinates are not logged.
     onSourceError: (source, message) => console.error(JSON.stringify({ correlationId, event: 'site_intel_source_unavailable', source, message })),
   });
-  if (!result.ok) return Response.json({ error: result.error, correlationId }, { status: result.status, headers });
-  return Response.json({ ...result.brief, correlationId }, { headers });
+
+  if (!parsed.save.jobId) {
+    const result = await build();
+    if (!result.ok) return Response.json({ error: result.error, correlationId }, { status: result.status, headers });
+    return Response.json({ ...result.brief, snapshot: null, correlationId }, { headers });
+  }
+
+  const saved = await buildAndSaveSiteBrief(parsed.value, parsed.save.jobId, parsed.save.refresh, {
+    store: createSupabaseSnapshotStore(userClient),
+    now: () => Date.now(),
+    build,
+    onError: (event, error) => console.error(JSON.stringify({ correlationId, event, message: error instanceof Error ? error.message : String((error as { message?: unknown })?.message ?? 'unknown') })),
+  });
+  if (!saved.ok) return Response.json({ error: saved.error, correlationId }, { status: saved.status, headers });
+  return Response.json({ ...saved.brief, snapshot: saved.snapshot, ...(saved.snapshotError ? { snapshotError: saved.snapshotError } : {}), correlationId }, { headers });
 });

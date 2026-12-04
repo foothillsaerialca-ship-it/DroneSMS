@@ -1,0 +1,45 @@
+/**
+ * File purpose: Implements the snapshot store with a Supabase client created from the caller's own access token.
+ * Fallback/error behavior: query errors are thrown to the caller; row-level security decides what the user may read or save.
+ * Known issues: Deno-only (imports supabase-js from esm.sh); the store logic it serves is tested through lib/snapshots.ts.
+ */
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SnapshotStore, StoredSnapshot } from './snapshots.ts';
+import type { SiteBrief } from './types.ts';
+
+function isSiteBrief(value: unknown): value is SiteBrief {
+  return Boolean(value) && typeof value === 'object' && (value as { version?: unknown }).version === 1
+    && typeof (value as { planningDate?: unknown }).planningDate === 'string' && typeof (value as { timeZone?: unknown }).timeZone === 'string';
+}
+
+export function createSupabaseSnapshotStore(client: SupabaseClient): SnapshotStore {
+  return {
+    async findJob(jobId) {
+      const { data, error } = await client.from('jobs').select('id, organization_id').eq('id', jobId).maybeSingle();
+      if (error) throw error;
+      return data ? { id: String(data.id), organizationId: String(data.organization_id) } : null;
+    },
+
+    async findReusable(jobId, requestKey, sinceIso): Promise<StoredSnapshot | null> {
+      const { data, error } = await client
+        .from('site_intel_snapshots')
+        .select('id, created_at, brief')
+        .eq('job_id', jobId)
+        .eq('request_key', requestKey)
+        .gte('created_at', sinceIso)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data || !isSiteBrief(data.brief)) return null;
+      return { id: String(data.id), createdAt: String(data.created_at), brief: data.brief };
+    },
+
+    async save(row) {
+      // created_by_user_id is left to its database default, the signed-in user, which the insert policy checks.
+      const { data, error } = await client.from('site_intel_snapshots').insert(row).select('id, created_at').single();
+      if (error) throw error;
+      return { id: String(data.id), createdAt: String(data.created_at) };
+    }
+  };
+}

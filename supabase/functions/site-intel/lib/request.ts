@@ -11,7 +11,12 @@ const MIN_OBSTACLE_RADIUS_NM = 0.1;
 const MAX_ADDRESS_LENGTH = 200;
 const DAY_MS = 86400000;
 
-type ParseResult = { ok: true; value: SiteBriefRequest } | { ok: false; error: string };
+/** Saving options sit beside the brief request because they do not change the brief itself. */
+export type SaveOptions = { jobId: string | null; refresh: boolean };
+
+type ParseResult = { ok: true; value: SiteBriefRequest; save: SaveOptions } | { ok: false; error: string };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isRealDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -58,5 +63,15 @@ export function parseSiteBriefRequest(body: unknown, nowMs: number): ParseResult
     }
     value.obstacleRadiusNm = Math.round(radius * 100) / 100;
   }
-  return { ok: true, value };
+
+  const save: SaveOptions = { jobId: null, refresh: false };
+  if (input.jobId !== undefined && input.jobId !== null && input.jobId !== '') {
+    if (typeof input.jobId !== 'string' || !UUID_PATTERN.test(input.jobId)) return { ok: false, error: 'Job ID must be a valid ID.' };
+    save.jobId = input.jobId.toLowerCase();
+  }
+  if (input.refresh !== undefined && input.refresh !== null) {
+    if (typeof input.refresh !== 'boolean') return { ok: false, error: 'Refresh must be true or false.' };
+    save.refresh = input.refresh;
+  }
+  return { ok: true, value, save };
 }
