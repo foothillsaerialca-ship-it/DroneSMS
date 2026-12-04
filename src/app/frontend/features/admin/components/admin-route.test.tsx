@@ -100,7 +100,8 @@ describe('Platform admin access', () => {
     await user.click(screen.getByRole('button', { name: 'Add Admin' }));
 
     expect(await screen.findByText('new.admin@example.test is now an admin.')).toBeInTheDocument();
-    expect(supabaseMock.rpcCalls).toContainEqual({ name: 'grant_platform_admin', args: { target_email: 'new.admin@example.test', grant_note: null } });
+    // An empty note is left out; grant_platform_admin defaults grant_note to NULL.
+    expect(supabaseMock.rpcCalls).toContainEqual({ name: 'grant_platform_admin', args: { target_email: 'new.admin@example.test', grant_note: undefined } });
   });
 
   it('shows the database refusal when removing an admin fails', async () => {

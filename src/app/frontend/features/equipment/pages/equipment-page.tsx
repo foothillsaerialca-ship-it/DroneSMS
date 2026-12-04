@@ -595,9 +595,7 @@ export function EquipmentPage() {
             change_source: 'Equipment',
             requested_change_type: 'New operational capability',
             linked_equipment_id: inserted.id,
-            linked_safety_event_id: null,
             capability_name: formData.capabilityName.trim(),
-            linked_capability_id: null
           });
           if (mocError) throw mocError;
           setCreatedMocId(String((moc as { id: string }).id));

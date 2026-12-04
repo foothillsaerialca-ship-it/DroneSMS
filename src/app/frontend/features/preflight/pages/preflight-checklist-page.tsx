@@ -143,7 +143,8 @@ export function PreflightChecklistPage() {
       const { error } = await supabase.rpc('save_preflight_checklist', {
         target_job_id: job.id,
         states: payload.checklist_states,
-        checklist_notes: payload.notes,
+        // The SQL parameter accepts NULL; generated RPC argument types cannot mark it nullable.
+        checklist_notes: payload.notes as string,
         requested_status: payload.status
       });
       if (error) throw error;

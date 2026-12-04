@@ -122,10 +122,9 @@ export function MocRegisterPage() {
       change_description: form.description.trim(),
       change_source: form.source,
       requested_change_type: form.changeType,
-      linked_equipment_id: form.equipmentId || null,
-      linked_safety_event_id: form.safetyEventId || null,
-      capability_name: form.capabilityName.trim() || null,
-      linked_capability_id: null,
+      linked_equipment_id: form.equipmentId || undefined,
+      linked_safety_event_id: form.safetyEventId || undefined,
+      capability_name: form.capabilityName.trim() || undefined,
     });
     setBusy(false);
     if (error) return setError(error.message);
