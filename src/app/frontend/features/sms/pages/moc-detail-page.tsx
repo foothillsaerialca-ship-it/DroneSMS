@@ -5,6 +5,7 @@
  */
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import type { Database } from "@backend/integrations/supabase/database.types";
 import { supabase } from "../../../lib/supabase";
 import { downloadXlsx } from "../../../lib/xlsx-writer";
 import {
@@ -132,7 +133,7 @@ export function MocDetailPage() {
     void load();
   }, [mocId]);
   async function save(
-    fields: Record<string, unknown>,
+    fields: Database["public"]["Tables"]["management_of_change"]["Update"],
     success = "Review saved.",
   ) {
     if (!moc) return;
@@ -160,7 +161,7 @@ export function MocDetailPage() {
     const { error } = await supabase.rpc("transition_management_of_change", {
       target_moc_id: moc.id,
       requested_status: requestedStatus,
-      transition_note: note,
+      transition_note: note ?? undefined,
     });
     setBusy(false);
     if (error) setError(error.message);
@@ -220,7 +221,7 @@ export function MocDetailPage() {
     const { error } = await supabase.rpc("approve_management_of_change", {
       target_moc_id: moc.id,
       acceptance_role: "Safety Manager",
-      review_comments: moc.safety_review_comments || null,
+      review_comments: moc.safety_review_comments || undefined,
     });
     setBusy(false);
     if (error) setError(error.message);

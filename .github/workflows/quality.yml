@@ -32,7 +32,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: a CLI release can reject existing config (3.x dropped [inbucket]). Update deliberately.
+          version: 3.5.0
       - run: supabase start
       - run: supabase db reset --local
       - run: supabase db lint --local --level warning

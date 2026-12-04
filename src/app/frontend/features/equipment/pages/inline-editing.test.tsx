@@ -255,7 +255,7 @@ describe('Personnel inline editing', () => {
 
     const form = screen.getByRole('form', { name: 'Edit Blake Reed' });
     expect(within(form).getByText('Editing')).toBeInTheDocument();
-    expect(within(form).getByLabelText('Full name')).toHaveValue('Blake Reed');
+    expect(within(form).getByLabelText(/^Full name/)).toHaveValue('Blake Reed');
     expect(within(form).getByLabelText('Role')).toHaveValue('Visual Observer');
     expect(within(form).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
     expect(recordCard('Avery Lane').compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -269,12 +269,13 @@ describe('Personnel inline editing', () => {
     await user.click(within(recordCard('Avery Lane')).getByRole('button', { name: 'Edit' }));
 
     const form = screen.getByRole('form', { name: 'Edit Avery Lane' });
-    await user.clear(within(form).getByLabelText('Full name'));
+    await user.clear(within(form).getByLabelText(/^Full name/));
     await user.click(within(form).getByRole('button', { name: 'Save Changes' }));
-    expect(within(screen.getByRole('form')).getByRole('alert')).toHaveTextContent('Full name is required.');
+    // Full name is a required field, so the browser blocks the save before the app sends anything.
+    expect(within(screen.getByRole('form')).getByLabelText(/^Full name/)).toBeInvalid();
     expect(updates('personnel')).toHaveLength(0);
 
-    await user.type(within(screen.getByRole('form')).getByLabelText('Full name'), 'Avery Lane');
+    await user.type(within(screen.getByRole('form')).getByLabelText(/^Full name/), 'Avery Lane');
     await user.type(within(screen.getByRole('form')).getByLabelText('Phone'), '555-0100');
     await user.click(within(screen.getByRole('form')).getByRole('button', { name: 'Save Changes' }));
 
@@ -292,7 +293,7 @@ describe('Personnel inline editing', () => {
     await user.click(screen.getByRole('button', { name: '+ Add Personnel' }));
 
     const form = screen.getByRole('form', { name: 'Add personnel' });
-    await user.type(within(form).getByLabelText('Full name'), 'Casey Morgan');
+    await user.type(within(form).getByLabelText(/^Full name/), 'Casey Morgan');
     await user.click(within(form).getByRole('button', { name: 'Add Personnel' }));
 
     await waitFor(() => {
@@ -361,7 +362,7 @@ describe('Personnel inline editing', () => {
     await user.click(screen.getByRole('button', { name: '+ Add Personnel' }));
 
     const form = screen.getByRole('form', { name: 'Add personnel' });
-    expect(within(form).getByLabelText('Full name')).toHaveValue('');
+    expect(within(form).getByLabelText(/^Full name/)).toHaveValue('');
     expect(within(form).getByRole('button', { name: 'Add Personnel' })).toBeInTheDocument();
     expect(form.compareDocumentPosition(recordCard('Avery Lane')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

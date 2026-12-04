@@ -167,10 +167,7 @@ export function SafetyReviewArea({
             change_description: selected.job_safety_events?.description || "",
             change_source: "Safety Event",
             requested_change_type: "Change resulting from a safety event",
-            linked_equipment_id: null,
             linked_safety_event_id: selected.safety_event_id,
-            capability_name: null,
-            linked_capability_id: null,
           },
         );
         if (error) throw error;

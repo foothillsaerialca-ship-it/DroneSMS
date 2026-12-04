@@ -480,8 +480,8 @@ export function SettingsPage() {
       return;
     }
 
-    if (editingSection === "organization" && !organizationId) return;
-    if (editingSection === "safety" && !organizationId) return;
+    // Both editable sections update the organization row.
+    if (!organizationId) return;
 
     setIsSaving(true);
     setError(null);

@@ -115,7 +115,7 @@ function AdminsCard({ onChanged }: { onChanged: () => void }) {
     setBusy(true);
     setError(null);
     setMessage(null);
-    const { error: grantError } = await supabase.rpc('grant_platform_admin', { target_email: email.trim(), grant_note: note.trim() || null });
+    const { error: grantError } = await supabase.rpc('grant_platform_admin', { target_email: email.trim(), grant_note: note.trim() || undefined });
     setBusy(false);
     if (grantError) return setError(grantError.message);
     setMessage(`${email.trim()} is now an admin.`);

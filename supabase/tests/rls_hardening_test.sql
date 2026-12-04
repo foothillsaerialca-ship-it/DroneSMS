@@ -26,7 +26,7 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated","email":"owner-a@example.test"}',true);
 select throws_ok(
   $$update public.profiles set organization_id='20000000-0000-0000-0000-000000000002' where id='10000000-0000-0000-0000-000000000001'$$,
-  'P0001','An accepted organization membership is required.','a profile cannot self-assign another tenant'
+  'P0001','You cannot link your profile to an organization you do not own.','a profile cannot self-assign another tenant'
 );
 select is((select count(*)::integer from public.jobs where id='30000000-0000-0000-0000-000000000002'),0,'tenant A cannot read tenant B jobs');
 

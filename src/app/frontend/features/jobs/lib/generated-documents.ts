@@ -4,6 +4,7 @@
  * Known issues: see docs/documentation.md for audit findings that affect this module or its verification path.
  */
 import { supabase } from '@frontend/lib/supabase';
+import type { Database } from '@backend/integrations/supabase/database.types';
 import { createFormSnapshot } from './form-snapshot';
 export { createFormSnapshot } from './form-snapshot';
 
@@ -205,7 +206,8 @@ export async function saveGeneratedDocument({
       display_file_name: displayFileName ?? null,
       storage_path: null,
       file_size: blob.size,
-      form_data: createFormSnapshot(formData),
+      // The snapshot is built from JSON-safe form values, so it is valid jsonb.
+      form_data: createFormSnapshot(formData) as Database['public']['Tables']['generated_documents']['Insert']['form_data'],
       generated_at: new Date().toISOString(),
     });
 
