@@ -145,6 +145,14 @@ export function SiteBriefPage() {
       setRunError(result.error);
       return;
     }
+    // Load the saved brief's own location, date and radius into the form, so "Get fresh data" reruns this brief.
+    setMode('coordinates');
+    setLatitude(String(summary.latitude));
+    setLongitude(String(summary.longitude));
+    setPlanningDate(summary.planning_date);
+    setRadius(Number(summary.obstacle_radius_nm));
+    setFormError(null);
+    setLocationMessage(`Showing the location and settings of the saved brief${summary.matched_address ? ` for ${summary.matched_address}` : ''}.`);
     setShown({ brief: result.brief, snapshot: { id: summary.id, createdAt: summary.created_at, reused: true }, snapshotError: null, fromHistory: true });
   }
 
@@ -219,7 +227,7 @@ export function SiteBriefPage() {
             <label className="block text-sm font-medium text-slate-700">
               Obstacle search radius
               <select className={`${inputClass} bg-white`} value={radius} onChange={(event) => setRadius(Number(event.target.value))} disabled={isRunning}>
-                {RADIUS_OPTIONS.map((option) => <option key={option} value={option}>{option} nm</option>)}
+                {(RADIUS_OPTIONS.includes(radius) ? RADIUS_OPTIONS : [...RADIUS_OPTIONS, radius].sort((a, b) => a - b)).map((option) => <option key={option} value={option}>{option} nm</option>)}
               </select>
             </label>
           </div>

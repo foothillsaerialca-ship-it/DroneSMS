@@ -168,6 +168,25 @@ describe('Site brief page', () => {
     expect(await screen.findByText('Brief saved to this job.')).toBeInTheDocument();
   });
 
+  it('refreshes a saved brief with its own location, date and radius, not the form\'s', async () => {
+    const user = userEvent.setup();
+    const otherSite = { ...summaryRow, id: 'snap-9', matched_address: null, latitude: 38.5126, longitude: -121.4934, planning_date: '2026-12-10', obstacle_radius_nm: 2 };
+    supabaseMock.setTable('site_intel_snapshots', [{ ...otherSite, brief }]);
+    respondWithBrief();
+    await openPage();
+
+    await user.click(await within(screen.getByRole('region', { name: 'Saved briefs' })).findByRole('button', { name: 'View' }));
+    await screen.findByText(/^Saved brief from/);
+    expect(screen.getByLabelText('Latitude')).toHaveValue('38.5126');
+    expect(screen.getByLabelText('Longitude')).toHaveValue('-121.4934');
+    expect(screen.getByLabelText('Planned flight date')).toHaveValue('2026-12-10');
+    expect(screen.getByLabelText('Obstacle search radius')).toHaveValue('2');
+
+    await user.click(screen.getByRole('button', { name: 'Get fresh data' }));
+    await waitFor(() => expect(supabaseMock.functionCalls).toHaveLength(1));
+    expect(supabaseMock.functionCalls[0].body).toEqual({ jobId: JOB_ID, obstacleRadiusNm: 2, latitude: 38.5126, longitude: -121.4934, date: '2026-12-10', refresh: true });
+  });
+
   it('reports a job that does not exist or is not visible', async () => {
     renderWithRouter('/jobs/b1000000-0000-0000-0000-0000000000ff/site-intel');
     expect(await screen.findByRole('heading', { name: 'Unable to load site brief' })).toBeInTheDocument();
