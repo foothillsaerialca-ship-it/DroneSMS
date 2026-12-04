@@ -515,6 +515,7 @@ export function PersonnelPage() {
         ref={editingPersonId ? editFormRef : undefined}
         className={editingPersonId ? 'rounded-xl border-2 border-brand-700 bg-white p-4 shadow-md ring-4 ring-brand-100 sm:p-6' : 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6'}
         onSubmit={handleSubmit}
+        noValidate
         aria-label={editingPersonId ? `Edit ${formData.fullName || 'personnel'}` : 'Add personnel'}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
