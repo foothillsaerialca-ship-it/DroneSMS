@@ -50,7 +50,7 @@ When a request includes `jobId`:
 3. Otherwise the brief is built and saved. The response includes `snapshot: { id, createdAt, reused: false }`.
 4. If saving fails, the brief is still returned, with `snapshot: null` and a `snapshotError` such as "Your organization role is read-only for this operation." Internal database messages are not shown.
 
-Saving uses the user's own access, so the database rules in `supabase/migrations/20261204000000_site_intel_snapshots.sql` decide what is allowed:
+Saving uses the user's own access, so the database rules in `supabase/migrations/20261204222832_site_intel_snapshots.sql` decide what is allowed:
 
 - Members of the job's organization can read its saved briefs.
 - Members with a write role can save them; read-only members cannot.
