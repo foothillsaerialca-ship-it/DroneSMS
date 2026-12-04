@@ -30,6 +30,8 @@ export function compassPoint(degrees: number) {
 }
 
 export const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
+/** Rounds down, so a value just under a limit (2.98 mi against a 3 mi minimum) is never shown as meeting it. */
+export const roundDown = (value: number, digits = 1) => Math.floor(value * 10 ** digits + 1e-9) / 10 ** digits;
 export const kmhToMph = (kmh: number) => kmh * 0.621371;
 export const metersToStatuteMiles = (meters: number) => meters / 1609.344;
 export const metersToFeet = (meters: number) => meters * 3.28084;

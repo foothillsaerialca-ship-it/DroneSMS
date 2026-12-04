@@ -90,12 +90,24 @@ export function dateInTimeZone(epochMs: number, timeZone: string) {
   }
 }
 
-/** UTC epoch-millisecond bounds of a local calendar day, using the zone's offset at local noon. */
+/** UTC epoch milliseconds of local midnight starting a calendar date, using the offset in effect at that midnight. */
+function localMidnightUtc(date: string, timeZone: string) {
+  const utcMidnight = Date.parse(`${date}T00:00:00Z`);
+  let instant = utcMidnight;
+  // Two passes settle the offset: the first uses the offset at UTC midnight, the second the offset at local midnight.
+  for (let pass = 0; pass < 2; pass += 1) {
+    instant = Date.parse(`${date}T00:00:00${toLocalIso(instant, timeZone).slice(19)}`);
+  }
+  return Number.isFinite(instant) ? instant : utcMidnight;
+}
+
+/**
+ * UTC epoch-millisecond bounds of a local calendar day. Each midnight gets its own offset, so a daylight-saving
+ * change day is 23 or 25 hours long.
+ */
 export function localDayBoundsUtc(date: string, timeZone: string) {
-  const noonUtc = Date.parse(`${date}T12:00:00Z`);
-  const offset = toLocalIso(noonUtc, timeZone).slice(19);
-  const start = Date.parse(`${date}T00:00:00${offset}`);
-  return { start, end: start + 86400000 };
+  const nextDate = new Date(Date.parse(`${date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  return { start: localMidnightUtc(date, timeZone), end: localMidnightUtc(nextDate, timeZone) };
 }
 
 export function sunTimes(date: string, latitude: number, longitude: number, timeZone: string): SunTimes {

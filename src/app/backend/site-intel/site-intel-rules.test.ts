@@ -10,7 +10,7 @@ import { summarizeAuthorization } from '../../../../supabase/functions/site-inte
 import { normalizeLaancGrid } from '../../../../supabase/functions/site-intel/lib/faa.ts';
 import { bearingDegrees, compassPoint, distanceNm } from '../../../../supabase/functions/site-intel/lib/geo.ts';
 import { normalizeKp } from '../../../../supabase/functions/site-intel/lib/kp.ts';
-import { parseIsoDuration, parseWindMph } from '../../../../supabase/functions/site-intel/lib/nws.ts';
+import { normalizeForecast, normalizeObservation, parseIsoDuration, parseWindMph } from '../../../../supabase/functions/site-intel/lib/nws.ts';
 import { parseSiteBriefRequest } from '../../../../supabase/functions/site-intel/lib/request.ts';
 import { localDayBoundsUtc, solarEventsUtc, sunTimes } from '../../../../supabase/functions/site-intel/lib/solar.ts';
 import type { AirspaceArea, LaancGridData, RestrictionArea, SiteBrief } from '../../../../supabase/functions/site-intel/lib/types.ts';
@@ -152,6 +152,33 @@ test('local day bounds follow the site time zone', () => {
   assert.equal(new Date(start).toISOString(), '2026-12-04T08:00:00.000Z');
   assert.equal(end - start, 86400000);
   assert.equal(new Date(localDayBoundsUtc('2026-12-04', 'UTC').start).toISOString(), '2026-12-04T00:00:00.000Z');
+});
+
+test('local day bounds are correct on daylight-saving change days', () => {
+  const springForward = localDayBoundsUtc('2027-03-14', 'America/Los_Angeles');
+  assert.equal(new Date(springForward.start).toISOString(), '2027-03-14T08:00:00.000Z');
+  assert.equal(new Date(springForward.end).toISOString(), '2027-03-15T07:00:00.000Z');
+  assert.equal((springForward.end - springForward.start) / 3600000, 23);
+  const fallBack = localDayBoundsUtc('2027-11-07', 'America/Los_Angeles');
+  assert.equal(new Date(fallBack.start).toISOString(), '2027-11-07T07:00:00.000Z');
+  assert.equal((fallBack.end - fallBack.start) / 3600000, 25);
+  // Arizona does not observe daylight saving time.
+  assert.equal((localDayBoundsUtc('2027-03-14', 'America/Phoenix').end - localDayBoundsUtc('2027-03-14', 'America/Phoenix').start) / 3600000, 24);
+});
+
+test('visibility just under the 3 mile Part 107 minimum is never rounded up to 3', () => {
+  const observation = normalizeObservation({ properties: { timestamp: '2026-12-04T20:00:00+00:00', visibility: { value: 4800 } } }, { id: 'KTST', name: null, distanceNm: null });
+  assert.equal(observation?.visibilityMi, 2.9);
+  const clear = normalizeObservation({ properties: { timestamp: '2026-12-04T20:00:00+00:00', visibility: { value: 16093.44 } } }, { id: 'KTST', name: null, distanceNm: null });
+  assert.equal(clear?.visibilityMi, 10, 'exactly 10 miles stays 10');
+
+  const start = Date.parse('2026-12-04T20:00:00Z');
+  const forecast = normalizeForecast(
+    { properties: { periods: [{ startTime: '2026-12-04T20:00:00+00:00', windSpeed: '5 mph', shortForecast: 'Fog' }] } },
+    { properties: { visibility: { values: [{ validTime: '2026-12-04T20:00:00+00:00/PT1H', value: 4800 }] } } },
+    start - 3600000, start + 3600000, start
+  );
+  assert.equal(forecast.minVisibilityMi, 2.9);
 });
 
 test('distance, bearing and compass helpers', () => {

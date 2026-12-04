@@ -4,7 +4,7 @@
  * Known issues: NWS covers US states and territories only; the hourly forecast reaches about seven days ahead.
  */
 import { asArray, asNumber, asRecord, asString, fetchJson } from './http.ts';
-import { celsiusToFahrenheit, distanceNm, kmhToMph, metersToFeet, metersToStatuteMiles, round } from './geo.ts';
+import { celsiusToFahrenheit, distanceNm, kmhToMph, metersToFeet, metersToStatuteMiles, round, roundDown } from './geo.ts';
 import type { FetchLike, ForecastHour, SourceInfo, WeatherData, WeatherObservation } from './types.ts';
 
 export const NWS_SOURCE: SourceInfo = { name: 'National Weather Service', url: 'https://www.weather.gov/documentation/services-web-api' };
@@ -94,7 +94,7 @@ export function normalizeForecast(hourlyBody: unknown, gridBody: unknown | null,
       windMph: parseWindMph(period.windSpeed),
       windDirection: asString(period.windDirection),
       windGustMph: gustKmh === null ? null : Math.round(kmhToMph(gustKmh)),
-      visibilityMi: visibilityMeters === null ? null : round(metersToStatuteMiles(visibilityMeters)),
+      visibilityMi: visibilityMeters === null ? null : roundDown(metersToStatuteMiles(visibilityMeters)),
       precipitationChance: asNumber(asRecord(period.probabilityOfPrecipitation).value),
       temperatureF: temperature === null ? null : asString(period.temperatureUnit) === 'C' ? Math.round(celsiusToFahrenheit(temperature)) : temperature,
       shortForecast: asString(period.shortForecast) ?? ''
@@ -134,7 +134,7 @@ export function normalizeObservation(body: unknown, station: { id: string; name:
     windMph: wind === null ? null : Math.round(kmhToMph(wind)),
     windGustMph: gust === null ? null : Math.round(kmhToMph(gust)),
     windDirectionDeg: measure('windDirection'),
-    visibilityMi: visibilityMeters === null ? null : round(metersToStatuteMiles(visibilityMeters)),
+    visibilityMi: visibilityMeters === null ? null : roundDown(metersToStatuteMiles(visibilityMeters)),
     temperatureF: temperature === null ? null : Math.round(celsiusToFahrenheit(temperature)),
     lowestCeilingFt: ceilingLayers.length ? Math.round(metersToFeet(Math.min(...ceilingLayers)) / 100) * 100 : null
   };
