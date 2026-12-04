@@ -8,7 +8,7 @@ import test from 'node:test';
 import { buildSiteBrief, type BriefResult } from '../../../../supabase/functions/site-intel/lib/brief.ts';
 import { parseSiteBriefRequest } from '../../../../supabase/functions/site-intel/lib/request.ts';
 import {
-  buildAndSaveSiteBrief, REUSE_WINDOW_MINUTES, requestKey, type SnapshotRow, type SnapshotStore, type StoredSnapshot
+  buildAndSaveSiteBrief, READ_ONLY_MESSAGE, REUSE_WINDOW_MINUTES, requestKey, type SnapshotRow, type SnapshotStore, type StoredSnapshot
 } from '../../../../supabase/functions/site-intel/lib/snapshots.ts';
 import type { SiteBriefRequest } from '../../../../supabase/functions/site-intel/lib/types.ts';
 import { loadSiteIntelFixture, replayFetch } from '../../../test/site-intel-replay.ts';
@@ -16,6 +16,7 @@ import { loadSiteIntelFixture, replayFetch } from '../../../test/site-intel-repl
 const fixture = loadSiteIntelFixture('sacramento-class-d');
 const NOW = Date.parse(fixture.recordedAt);
 const JOB = { id: '31000000-0000-0000-0000-000000000001', organizationId: '21000000-0000-0000-0000-000000000001' };
+const USER = '11000000-0000-0000-0000-000000000001';
 
 function request(body: Record<string, unknown> = fixture.request): SiteBriefRequest {
   const parsed = parseSiteBriefRequest(body, NOW);
@@ -24,7 +25,10 @@ function request(body: Record<string, unknown> = fixture.request): SiteBriefRequ
 }
 
 /** In-memory store that records what the function asked for and saved. */
-function memoryStore(options: { job?: typeof JOB | null; saved?: StoredSnapshot & { requestKey: string }; failSave?: unknown; failFindJob?: boolean; failReuse?: boolean } = {}) {
+function memoryStore(options: {
+  job?: typeof JOB | null; saved?: StoredSnapshot & { requestKey: string }; failSave?: unknown; failFindJob?: boolean; failReuse?: boolean;
+  canSave?: boolean; failCanSave?: boolean;
+} = {}) {
   const rows: SnapshotRow[] = [];
   const reuseQueries: Array<{ jobId: string; requestKey: string; sinceIso: string }> = [];
   const store: SnapshotStore = {
@@ -38,6 +42,10 @@ function memoryStore(options: { job?: typeof JOB | null; saved?: StoredSnapshot 
       if (options.failReuse) throw new Error('timeout');
       const saved = options.saved;
       return saved && saved.requestKey === key && saved.createdAt >= sinceIso ? saved : null;
+    },
+    async canSave(organizationId) {
+      if (options.failCanSave) throw new Error('rpc failed');
+      return organizationId === JOB.organizationId && options.canSave !== false;
     },
     async save(row) {
       if (options.failSave) throw options.failSave;
@@ -60,7 +68,7 @@ function builder() {
 test('a new brief is built and saved to the job with its key facts in their own columns', async () => {
   const { store, rows } = memoryStore();
   const { build, calls } = builder();
-  const result = await buildAndSaveSiteBrief(request(), JOB.id, false, { store, now: () => NOW, build });
+  const result = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store, now: () => NOW, build });
   assert.ok(result.ok);
   assert.equal(calls(), 1);
   assert.deepEqual(result.snapshot, { id: '41000000-0000-0000-0000-000000000001', createdAt: new Date(NOW).toISOString(), reused: false });
@@ -75,19 +83,20 @@ test('a new brief is built and saved to the job with its key facts in their own 
   assert.equal(row.brief_version, 1);
   assert.equal(row.request_key, requestKey(request()));
   assert.equal(row.brief, result.brief);
-  assert.ok(!('created_by_user_id' in row), 'the database fills in the signed-in user');
+  assert.equal(row.created_by_user_id, USER, 'the server records who requested the brief');
+  assert.ok(!('created_at' in row), 'the database sets the save time');
 });
 
 test('a repeat request within the reuse window returns the saved brief without fetching again', async () => {
   const first = memoryStore();
   const { build } = builder();
-  const original = await buildAndSaveSiteBrief(request(), JOB.id, false, { store: first.store, now: () => NOW, build });
+  const original = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: first.store, now: () => NOW, build });
   assert.ok(original.ok && original.snapshot);
 
   const later = NOW + 5 * 60000;
   const second = memoryStore({ saved: { id: original.snapshot.id, createdAt: original.snapshot.createdAt, brief: original.brief, requestKey: requestKey(request()) } });
   const counter = builder();
-  const repeat = await buildAndSaveSiteBrief(request(), JOB.id, false, { store: second.store, now: () => later, build: counter.build });
+  const repeat = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: second.store, now: () => later, build: counter.build });
   assert.ok(repeat.ok);
   assert.equal(counter.calls(), 0, 'no sources were queried');
   assert.equal(repeat.snapshot?.reused, true);
@@ -108,12 +117,24 @@ test('refresh, a different request or an older brief all build a new brief', asy
   ] as const) {
     const { store, rows } = memoryStore({ saved });
     const counter = builder();
-    const result = await buildAndSaveSiteBrief(request(body), JOB.id, refresh, { store, now: () => now, build: counter.build });
+    const result = await buildAndSaveSiteBrief(request(body), JOB.id, USER, refresh, { store, now: () => now, build: counter.build });
     assert.ok(result.ok, label);
     assert.equal(counter.calls(), 1, `${label}: built a new brief`);
     assert.equal(result.snapshot?.reused, false, label);
     assert.equal(rows.length, 1, label);
   }
+});
+
+test('a saved brief with a future save time is never reused', async () => {
+  const built = await builder().build();
+  assert.ok(built.ok);
+  const futureDated = { id: 'future', createdAt: '2099-01-01T00:00:00.000Z', brief: built.brief, requestKey: requestKey(request({ ...fixture.request, date: '2026-12-05' })) };
+  const { store } = memoryStore({ saved: futureDated });
+  const counter = builder();
+  const result = await buildAndSaveSiteBrief(request({ ...fixture.request, date: '2026-12-05' }), JOB.id, USER, false, { store, now: () => NOW, build: counter.build });
+  assert.ok(result.ok);
+  assert.equal(counter.calls(), 1);
+  assert.equal(result.snapshot?.reused, false);
 });
 
 test('without a date, a brief from the previous day at the site is not reused', async () => {
@@ -122,7 +143,7 @@ test('without a date, a brief from the previous day at the site is not reused', 
   const yesterday = { ...built.brief, planningDate: '2026-12-03' };
   const { store } = memoryStore({ saved: { id: 'old', createdAt: new Date(NOW).toISOString(), brief: yesterday, requestKey: requestKey(request()) } });
   const counter = builder();
-  const result = await buildAndSaveSiteBrief(request(), JOB.id, false, { store, now: () => NOW + 60000, build: counter.build });
+  const result = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store, now: () => NOW + 60000, build: counter.build });
   assert.ok(result.ok);
   assert.equal(counter.calls(), 1);
   assert.equal(result.snapshot?.reused, false);
@@ -131,25 +152,34 @@ test('without a date, a brief from the previous day at the site is not reused', 
 test('an unknown or inaccessible job stops the request before any source is queried', async () => {
   const { store } = memoryStore({ job: null });
   const counter = builder();
-  const result = await buildAndSaveSiteBrief(request(), JOB.id, false, { store, now: () => NOW, build: counter.build });
+  const result = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store, now: () => NOW, build: counter.build });
   assert.deepEqual(result, { ok: false, status: 404, error: 'Job not found, or you do not have access to it.' });
   assert.equal(counter.calls(), 0);
 
-  const down = await buildAndSaveSiteBrief(request(), JOB.id, false, { store: memoryStore({ failFindJob: true }).store, now: () => NOW, build: counter.build });
+  const down = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: memoryStore({ failFindJob: true }).store, now: () => NOW, build: counter.build });
   assert.equal(!down.ok && down.status, 503);
 });
 
-test('a failed save still returns the brief and says why it was not saved', async () => {
-  const readOnly = memoryStore({ failSave: { code: 'P0001', message: 'Your organization role is read-only for this operation.' } });
-  const blocked = await buildAndSaveSiteBrief(request(), JOB.id, false, { store: readOnly.store, now: () => NOW, build: builder().build });
+test('a member without a write role gets the brief, but it is not saved', async () => {
+  const readOnly = memoryStore({ canSave: false });
+  const blocked = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: readOnly.store, now: () => NOW, build: builder().build });
   assert.ok(blocked.ok);
   assert.equal(blocked.snapshot, null);
-  assert.equal(blocked.snapshotError, 'Your organization role is read-only for this operation.');
+  assert.equal(blocked.snapshotError, READ_ONLY_MESSAGE);
   assert.equal(blocked.brief.authorization.status, 'laanc_likely');
+  assert.equal(readOnly.rows.length, 0, 'the server did not save on their behalf');
 
+  const unknown = memoryStore({ failCanSave: true });
+  const unchecked = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: unknown.store, now: () => NOW, build: builder().build });
+  assert.ok(unchecked.ok);
+  assert.equal(unchecked.snapshotError, 'The brief could not be saved to this job.');
+  assert.equal(unknown.rows.length, 0, 'an unverified role is never saved');
+});
+
+test('a failed save still returns the brief without internal details', async () => {
   const errors: string[] = [];
   const other = memoryStore({ failSave: new Error('duplicate key value violates unique constraint "secret_internal_name"') });
-  const failed = await buildAndSaveSiteBrief(request(), JOB.id, false, { store: other.store, now: () => NOW, build: builder().build, onError: (event) => errors.push(event) });
+  const failed = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store: other.store, now: () => NOW, build: builder().build, onError: (event) => errors.push(event) });
   assert.ok(failed.ok);
   assert.equal(failed.snapshotError, 'The brief could not be saved to this job.', 'internal database details are not shown');
   assert.deepEqual(errors, ['site_intel_save_failed']);
@@ -158,7 +188,7 @@ test('a failed save still returns the brief and says why it was not saved', asyn
 test('a failed reuse lookup falls back to building a fresh brief', async () => {
   const { store, rows } = memoryStore({ failReuse: true });
   const counter = builder();
-  const result = await buildAndSaveSiteBrief(request(), JOB.id, false, { store, now: () => NOW, build: counter.build });
+  const result = await buildAndSaveSiteBrief(request(), JOB.id, USER, false, { store, now: () => NOW, build: counter.build });
   assert.ok(result.ok);
   assert.equal(counter.calls(), 1);
   assert.equal(rows.length, 1);

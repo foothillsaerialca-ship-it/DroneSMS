@@ -1,8 +1,9 @@
--- File purpose: Verifies who can save and read site briefs (site_intel_snapshots) and that saved briefs cannot be changed.
+-- File purpose: Verifies who can read saved site briefs (site_intel_snapshots), that only the server can save them, and
+-- that saved briefs cannot be changed, backdated or attached to another organization's job.
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
--- Known issues: relies on the organization/membership triggers from earlier migrations to grant owners their role.
+-- Known issues: the caller's write role is checked by the site-intel Edge Function before it saves with the service role.
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users(id,email,aud,role) values
   ('11000000-0000-0000-0000-000000000001','brief-owner-a@example.test','authenticated','authenticated'),
@@ -23,51 +24,58 @@ insert into public.jobs(id,organization_id,user_id,name,service_type,location,pl
   ('31000000-0000-0000-0000-000000000002','21000000-0000-0000-0000-000000000002','11000000-0000-0000-0000-000000000002','Tenant B job','Other','Private site',current_date,'Planned');
 
 -- Builds an insert statement for one snapshot; values that vary between tests are parameters.
-create function pg_temp.snapshot_insert(org uuid, job uuid, author text, auth_status text default 'laanc_likely')
+create function pg_temp.snapshot_insert(org uuid, job uuid, author text, auth_status text default 'laanc_likely', saved_at text default 'now()')
 returns text language sql as $$
   select format(
     $f$insert into public.site_intel_snapshots
-      (organization_id, job_id, created_by_user_id, request_key, latitude, longitude, location_source, matched_address,
+      (organization_id, job_id, created_by_user_id, created_at, request_key, latitude, longitude, location_source, matched_address,
        planning_date, time_zone, obstacle_radius_nm, authorization_status, brief_version, brief)
-     values (%L, %L, %s, 'v1|coords:38.57816,-121.49956|date:today|r:1', 38.578163, -121.499555, 'address',
+     values (%L, %L, %s, %s, 'v1|coords:38.57816,-121.49956|date:today|r:1', 38.578163, -121.499555, 'address',
        '650 CAPITOL MALL, SACRAMENTO, CA, 95814', current_date, 'America/Los_Angeles', 1, %L, 1, '{"version":1}'::jsonb)$f$,
-    org, job, author, auth_status)
+    org, job, author, saved_at, auth_status)
 $$;
+
+-- The site-intel Edge Function saves with the service role.
+set local role service_role;
+select set_config('request.jwt.claims','{"role":"service_role"}',true);
+select lives_ok(
+  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','''11000000-0000-0000-0000-000000000001'''),
+  'the server can save a brief for a job'
+);
+select lives_ok(
+  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','''11000000-0000-0000-0000-000000000001''','laanc_likely','''2099-01-01T00:00:00Z'''),
+  'a requested future save time is accepted but ignored'
+);
+select is(
+  (select count(*)::integer from public.site_intel_snapshots where job_id='31000000-0000-0000-0000-000000000001' and created_at > now() + interval '1 minute'),
+  0, 'the database sets the save time, so a brief cannot be future-dated'
+);
+select is(
+  (select count(distinct created_by_user_id)::integer from public.site_intel_snapshots where created_by_user_id='11000000-0000-0000-0000-000000000001'),
+  1, 'the server records who requested the brief'
+);
+select throws_ok(
+  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000002','''11000000-0000-0000-0000-000000000001'''),
+  'P0001', 'The job does not belong to this organization.',
+  'even the server cannot attach another organization''s job'
+);
+select throws_ok(
+  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','null','approved'),
+  '23514', null,
+  'only known authorization statuses can be stored'
+);
+reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"11000000-0000-0000-0000-000000000001","role":"authenticated","email":"brief-owner-a@example.test"}',true);
-
-select lives_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','auth.uid()'),
-  'an organization owner can save a brief for their job'
-);
-select lives_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','default'),
-  'created_by_user_id defaults to the signed-in user'
-);
 select is(
   (select count(*)::integer from public.site_intel_snapshots where job_id='31000000-0000-0000-0000-000000000001'),
   2, 'the owner can read their organization''s saved briefs'
 );
 select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000002','31000000-0000-0000-0000-000000000002','auth.uid()'),
-  'Your organization role is read-only for this operation.',
-  'a user cannot save a brief into another organization'
-);
-select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000002','auth.uid()'),
-  'P0001', 'The job does not belong to this organization.',
-  'a brief cannot attach another organization''s job to your organization'
-);
-select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','''11000000-0000-0000-0000-000000000003'''),
+  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','auth.uid()'),
   '42501', null,
-  'a user cannot save a brief under someone else''s name'
-);
-select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','auth.uid()','approved'),
-  '23514', null,
-  'only known authorization statuses can be stored'
+  'a member cannot write a brief directly, so briefs cannot be fabricated'
 );
 select throws_ok(
   $$update public.site_intel_snapshots set authorization_status='not_required_likely' where job_id='31000000-0000-0000-0000-000000000001'$$,
@@ -85,11 +93,6 @@ select is(
   (select count(*)::integer from public.site_intel_snapshots where job_id='31000000-0000-0000-0000-000000000001'),
   2, 'a read-only member can read their organization''s saved briefs'
 );
-select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000001','auth.uid()'),
-  'P0001', 'Your organization role is read-only for this operation.',
-  'a read-only member cannot save a brief'
-);
 
 select set_config('request.jwt.claims','{"sub":"11000000-0000-0000-0000-000000000002","role":"authenticated","email":"brief-owner-b@example.test"}',true);
 select is(
@@ -99,12 +102,15 @@ select is(
 reset role;
 
 select ok(not has_table_privilege('anon','public.site_intel_snapshots','SELECT'),'signed-out visitors cannot read saved briefs');
+select ok(not has_table_privilege('authenticated','public.site_intel_snapshots','INSERT'),'the browser role has no insert privilege');
 select ok(not has_table_privilege('authenticated','public.site_intel_snapshots','UPDATE'),'the browser role has no update privilege');
 
-select throws_ok(
-  pg_temp.snapshot_insert('21000000-0000-0000-0000-000000000001','31000000-0000-0000-0000-000000000002','null'),
-  'P0001', 'The job does not belong to this organization.',
-  'the job check also applies to server-side writes'
+set local role service_role;
+update public.site_intel_snapshots set created_at = '2000-01-01T00:00:00Z' where job_id='31000000-0000-0000-0000-000000000001';
+reset role;
+select is(
+  (select count(*)::integer from public.site_intel_snapshots where job_id='31000000-0000-0000-0000-000000000001' and created_at < now() - interval '1 day'),
+  0, 'the save time cannot be changed afterwards'
 );
 
 delete from public.jobs where id='31000000-0000-0000-0000-000000000001';

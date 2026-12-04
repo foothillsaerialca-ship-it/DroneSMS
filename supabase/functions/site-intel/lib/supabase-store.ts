@@ -1,10 +1,11 @@
 /**
- * File purpose: Implements the snapshot store with a Supabase client created from the caller's own access token.
- * Fallback/error behavior: query errors are thrown to the caller; row-level security decides what the user may read or save.
+ * File purpose: Implements the snapshot store: reads and permission checks use a client carrying the caller's access token,
+ * and saves use a service-role client, because members cannot write briefs directly.
+ * Fallback/error behavior: query errors are thrown to the caller; without a service-role client, saving fails.
  * Known issues: Deno-only (imports supabase-js from esm.sh); the store logic it serves is tested through lib/snapshots.ts.
  */
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import type { SnapshotStore, StoredSnapshot } from './snapshots.ts';
+import { SAVE_ROLES, type SnapshotStore, type StoredSnapshot } from './snapshots.ts';
 import type { SiteBrief } from './types.ts';
 
 function isSiteBrief(value: unknown): value is SiteBrief {
@@ -12,7 +13,7 @@ function isSiteBrief(value: unknown): value is SiteBrief {
     && typeof (value as { planningDate?: unknown }).planningDate === 'string' && typeof (value as { timeZone?: unknown }).timeZone === 'string';
 }
 
-export function createSupabaseSnapshotStore(client: SupabaseClient): SnapshotStore {
+export function createSupabaseSnapshotStore(client: SupabaseClient, serviceClient: SupabaseClient | null): SnapshotStore {
   return {
     async findJob(jobId) {
       const { data, error } = await client.from('jobs').select('id, organization_id').eq('id', jobId).maybeSingle();
@@ -35,9 +36,16 @@ export function createSupabaseSnapshotStore(client: SupabaseClient): SnapshotSto
       return { id: String(data.id), createdAt: String(data.created_at), brief: data.brief };
     },
 
+    async canSave(organizationId) {
+      const { data, error } = await client.rpc('has_organization_role', { target_organization_id: organizationId, allowed_roles: [...SAVE_ROLES] });
+      if (error) throw error;
+      return data === true;
+    },
+
     async save(row) {
-      // created_by_user_id is left to its database default, the signed-in user, which the insert policy checks.
-      const { data, error } = await client.from('site_intel_snapshots').insert(row).select('id, created_at').single();
+      if (!serviceClient) throw new Error('The service role key is not configured.');
+      // created_at is set by the database; created_by_user_id is the signed-in user, set by the caller.
+      const { data, error } = await serviceClient.from('site_intel_snapshots').insert(row).select('id, created_at').single();
       if (error) throw error;
       return { id: String(data.id), createdAt: String(data.created_at) };
     }

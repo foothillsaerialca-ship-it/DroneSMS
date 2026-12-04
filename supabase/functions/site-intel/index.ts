@@ -2,8 +2,9 @@
  * File purpose: Supabase Edge Function that returns a preflight site brief (airspace, LAANC grid, restrictions, airports,
  * obstacles, weather, sun times and Kp index) for an address or coordinates.
  * Fallback/error behavior: requires a signed-in user; each data source fails independently and is reported as unavailable.
- * With a jobId the brief is saved to that job (or a brief saved in the last few minutes is reused) using the user's own
- * access, so the database's row-level security decides what may be saved.
+ * With a jobId the brief is saved to that job (or a brief saved in the last few minutes is reused). Job access is checked
+ * with the user's own access (row-level security) and the write role with has_organization_role; the save itself uses the
+ * service role, so members cannot store briefs that did not come from this function.
  * Known issues: no per-user rate limit yet; TFRs and NOTAMs are listed as manual checks, not queried.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -40,6 +41,7 @@ Deno.serve(async (request) => {
   const correlationId = crypto.randomUUID();
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!supabaseUrl || !anonKey) {
     console.error(JSON.stringify({ correlationId, event: 'site_intel_configuration_missing' }));
     return Response.json({ error: 'Site brief is temporarily unavailable.', correlationId }, { status: 503, headers });
@@ -50,7 +52,7 @@ Deno.serve(async (request) => {
   if (!/^Bearer \S+$/.test(authorization)) {
     return Response.json({ error: 'Authentication is required.', correlationId }, { status: 401, headers });
   }
-  // Requests made with this client run as the signed-in user, so row-level security applies to job lookups and saves.
+  // Requests made with this client run as the signed-in user, so row-level security applies to job lookups, reuse and the role check.
   const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false }, global: { headers: { Authorization: authorization } } });
   const { data: userData, error: userError } = await userClient.auth.getUser(authorization.slice('Bearer '.length));
   if (userError || !userData.user) {
@@ -85,8 +87,10 @@ Deno.serve(async (request) => {
     return Response.json({ ...result.brief, snapshot: null, correlationId }, { headers });
   }
 
-  const saved = await buildAndSaveSiteBrief(parsed.value, parsed.save.jobId, parsed.save.refresh, {
-    store: createSupabaseSnapshotStore(userClient),
+  const serviceClient = serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } }) : null;
+  if (!serviceClient) console.error(JSON.stringify({ correlationId, event: 'site_intel_service_role_missing' }));
+  const saved = await buildAndSaveSiteBrief(parsed.value, parsed.save.jobId, userData.user.id, parsed.save.refresh, {
+    store: createSupabaseSnapshotStore(userClient, serviceClient),
     now: () => Date.now(),
     build,
     onError: (event, error) => console.error(JSON.stringify({ correlationId, event, message: error instanceof Error ? error.message : String((error as { message?: unknown })?.message ?? 'unknown') })),

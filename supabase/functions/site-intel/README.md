@@ -50,12 +50,16 @@ When a request includes `jobId`:
 3. Otherwise the brief is built and saved. The response includes `snapshot: { id, createdAt, reused: false }`.
 4. If saving fails, the brief is still returned, with `snapshot: null` and a `snapshotError` such as "Your organization role is read-only for this operation." Internal database messages are not shown.
 
-Saving uses the user's own access, so the database rules in `supabase/migrations/20261204222832_site_intel_snapshots.sql` decide what is allowed:
+Saved briefs are server-authored, so a member cannot store a brief that did not come from this function:
 
-- Members of the job's organization can read its saved briefs.
-- Members with a write role can save them; read-only members cannot.
-- The job must belong to the brief's organization.
-- Saved briefs cannot be edited or deleted from the app. They are removed with their job.
+- The job lookup and reuse check run with the user's own access, so row-level security applies.
+- The function checks the user's write role with `has_organization_role`. Read-only members get the brief but it is not saved.
+- The save itself uses the service role, recording the user in `created_by_user_id`. Browsers have no insert, update or delete privilege on the table.
+- The database sets `created_at`, so a brief cannot be backdated or future-dated.
+- The job must belong to the brief's organization, for every writer.
+- Members of the job's organization can read its saved briefs. Rows are removed with their job.
+
+The rules are in `supabase/migrations/20261204222832_site_intel_snapshots.sql` and `supabase/migrations/20261204225746_server_authored_site_briefs.sql`. Supabase supplies `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically; without it, briefs are returned but not saved.
 
 A saved brief takes about 5 KB of database storage.
 
