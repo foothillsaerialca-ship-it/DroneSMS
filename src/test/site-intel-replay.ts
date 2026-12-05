@@ -3,7 +3,9 @@
  * Fallback/error behavior: an unrecognized URL or a route missing from the fixture fails the request like a network error.
  * Known issues: routes are matched by source and path, not full query string; tests assert on behavior, not on query text.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export type SiteIntelFixture = {
   description: string;
@@ -31,8 +33,20 @@ export function siteIntelRouteKey(url: string): string | null {
   return null;
 }
 
+/** Finds the fixture next to this file under node:test, or from the repository root under Vitest, which rewrites import.meta.url. */
+function fixturePath(name: string) {
+  const file = `${name}.json`;
+  try {
+    const besideThisFile = fileURLToPath(new URL(`./fixtures/site-intel/${file}`, import.meta.url));
+    if (existsSync(besideThisFile)) return besideThisFile;
+  } catch {
+    // import.meta.url is not a file URL here; use the repository root below.
+  }
+  return join(process.cwd(), 'src', 'test', 'fixtures', 'site-intel', file);
+}
+
 export function loadSiteIntelFixture(name: string): SiteIntelFixture {
-  return JSON.parse(readFileSync(new URL(`./fixtures/site-intel/${name}.json`, import.meta.url), 'utf8')) as SiteIntelFixture;
+  return JSON.parse(readFileSync(fixturePath(name), 'utf8')) as SiteIntelFixture;
 }
 
 type Override = (key: string, url: string) => Response | Error | undefined;

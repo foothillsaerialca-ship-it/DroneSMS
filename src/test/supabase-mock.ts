@@ -25,6 +25,9 @@ export type QueryResponder = (call: QueryCall) => QueryResult | undefined | Prom
 /** Returns a result for an RPC call, or undefined to fall back to `{ data: null, error: null }`. */
 export type RpcResponder = (args: unknown) => QueryResult | undefined | Promise<QueryResult | undefined>;
 
+/** Returns a result for an Edge Function call, or undefined to fall back to `{ data: null, error: null }`. */
+export type FunctionResponder = (body: unknown) => QueryResult | undefined | Promise<QueryResult | undefined>;
+
 type AuthChangeCallback = (event: string, session: Session | null) => void;
 
 /** Builds a minimal signed-in session for a fixture user. */
@@ -72,6 +75,8 @@ function createSupabaseMock() {
   let calls: QueryCall[] = [];
   let rpcCalls: { name: string; args: unknown }[] = [];
   let rpcResponders: Record<string, RpcResponder> = {};
+  let functionCalls: { name: string; body: unknown }[] = [];
+  let functionResponders: Record<string, FunctionResponder> = {};
   let session: Session | null = null;
   let sessionLoader: (() => Promise<Session | null>) | null = null;
   let mfaAssurance = { currentLevel: 'aal1', nextLevel: 'aal1' };
@@ -229,6 +234,13 @@ function createSupabaseMock() {
       const result = Promise.resolve(responder?.(args)).then((response) => response ?? { data: null, error: null });
       return Object.assign(result, { single: () => result, maybeSingle: () => result });
     },
+    functions: {
+      async invoke(name: string, options?: { body?: unknown }) {
+        functionCalls.push({ name, body: options?.body });
+        const response = await functionResponders[name]?.(options?.body);
+        return response ?? { data: null, error: null };
+      }
+    },
     auth,
     storage
   };
@@ -242,6 +254,8 @@ function createSupabaseMock() {
       calls = [];
       rpcCalls = [];
       rpcResponders = {};
+      functionCalls = [];
+      functionResponders = {};
       session = null;
       sessionLoader = null;
       mfaAssurance = { currentLevel: 'aal1', nextLevel: 'aal1' };
@@ -256,6 +270,10 @@ function createSupabaseMock() {
     /** Installs the result for every call to the named RPC. */
     respondRpc(name: string, responder: RpcResponder) {
       rpcResponders[name] = responder;
+    },
+    /** Installs the result for every call to the named Edge Function. */
+    respondFunction(name: string, responder: FunctionResponder) {
+      functionResponders[name] = responder;
     },
     setSession(next: Session | null) {
       session = next;
@@ -276,6 +294,9 @@ function createSupabaseMock() {
     },
     get rpcCalls() {
       return rpcCalls;
+    },
+    get functionCalls() {
+      return functionCalls;
     },
     writes() {
       return calls.filter((call) => call.operation !== 'select');
