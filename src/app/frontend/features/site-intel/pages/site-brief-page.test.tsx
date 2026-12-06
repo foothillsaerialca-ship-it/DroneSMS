@@ -187,6 +187,45 @@ describe('Site brief page', () => {
     expect(supabaseMock.functionCalls[0].body).toEqual({ jobId: JOB_ID, obstacleRadiusNm: 2, latitude: 38.5126, longitude: -121.4934, date: '2026-12-10', refresh: true });
   });
 
+  it('flags an old saved brief and refreshes it with the job\'s current address in one tap', async () => {
+    const user = userEvent.setup();
+    const old = { ...summaryRow, created_at: new Date(Date.now() - 40 * 3600000).toISOString(), request_key: 'v1|address:650 capitol mall, sacramento, ca 95814|date:today|r:1', brief };
+    supabaseMock.setTable('site_intel_snapshots', [old]);
+    respondWithBrief({ snapshot: { ...snapshot, id: 'snap-3' } });
+    await openPage();
+
+    const note = await screen.findByRole('note', { name: 'Brief needs refresh' });
+    expect(note).toHaveTextContent('It was run 40 hours ago; briefs older than 24 hours should be refreshed.');
+    await user.click(within(note).getByRole('button', { name: 'Refresh' }));
+
+    await waitFor(() => expect(supabaseMock.functionCalls).toHaveLength(1));
+    expect(supabaseMock.functionCalls[0].body).toEqual({ jobId: JOB_ID, obstacleRadiusNm: 1, address: job.site_address, refresh: true });
+    expect(await screen.findByText('Brief saved to this job.')).toBeInTheDocument();
+  });
+
+  it('does not flag a saved brief run in the last 24 hours for the same address', async () => {
+    supabaseMock.setTable('site_intel_snapshots', [{ ...summaryRow, created_at: new Date(Date.now() - 2 * 3600000).toISOString(), request_key: 'v1|address:650 capitol mall, sacramento, ca 95814|date:today|r:1', brief }]);
+    await openPage();
+    expect(await within(screen.getByRole('region', { name: 'Saved briefs' })).findByText('LAANC likely')).toBeInTheDocument();
+    expect(screen.queryByRole('note', { name: 'Brief needs refresh' })).not.toBeInTheDocument();
+  });
+
+  it('shows a refresh note on the job page only when the latest brief needs one', async () => {
+    supabaseMock.setTable('site_intel_snapshots', [{ ...summaryRow, created_at: new Date(Date.now() - 2 * 3600000).toISOString(), request_key: 'v1|address:1 old site rd, sacramento, ca|date:today|r:1' }]);
+    renderWithRouter(`/jobs/${JOB_ID}`);
+    const note = await screen.findByRole('note', { name: 'Site brief needs refresh' });
+    expect(note).toHaveTextContent('The job site address has changed since it was run.');
+    expect(within(note).getByRole('link', { name: 'Refresh site brief' })).toHaveAttribute('href', `/jobs/${JOB_ID}/site-intel`);
+  });
+
+  it('shows no job page note for a current brief', async () => {
+    supabaseMock.setTable('site_intel_snapshots', [{ ...summaryRow, created_at: new Date(Date.now() - 2 * 3600000).toISOString(), request_key: 'v1|address:650 capitol mall, sacramento, ca 95814|date:today|r:1' }]);
+    renderWithRouter(`/jobs/${JOB_ID}`);
+    await screen.findByRole('link', { name: 'Site Brief' });
+    await waitFor(() => expect(supabaseMock.calls.some((call) => call.table === 'site_intel_snapshots')).toBe(true));
+    expect(screen.queryByRole('note', { name: 'Site brief needs refresh' })).not.toBeInTheDocument();
+  });
+
   it('reports a job that does not exist or is not visible', async () => {
     renderWithRouter('/jobs/b1000000-0000-0000-0000-0000000000ff/site-intel');
     expect(await screen.findByRole('heading', { name: 'Unable to load site brief' })).toBeInTheDocument();

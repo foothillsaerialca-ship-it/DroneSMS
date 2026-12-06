@@ -9,6 +9,7 @@ import { supabase } from '@frontend/lib/supabase';
 import { formatIsoDate as formatPlannedDate } from '@frontend/lib/date-utils';
 import { getGenericErrorMessage as getErrorMessage } from '@frontend/lib/error-utils';
 import { serviceTypes } from '@frontend/features/jobs/lib/workflow-types';
+import { SiteBriefStatusNote } from '@frontend/features/site-intel/components/site-brief-status-note';
 
 /**
  * Purpose: Defines the ordered status options used for UI choices and workflow decisions in job detail page.
@@ -265,6 +266,8 @@ export function JobDetailPage() {
           ) : null}
         </div>
       </div>
+
+      <SiteBriefStatusNote jobId={job.id} job={{ planned_date: job.planned_date ?? null, site_address: job.site_address ?? null }} />
 
       {isEditing ? (
         <form className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" onSubmit={handleSave}>

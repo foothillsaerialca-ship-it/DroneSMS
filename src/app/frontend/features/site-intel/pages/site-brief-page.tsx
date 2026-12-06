@@ -12,6 +12,7 @@ import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/
 import { SiteBriefView } from '../components/site-brief-view';
 import { listSavedBriefs, loadSavedBrief, runSiteBrief, type SavedBriefSummary, type SnapshotInfo } from '../lib/site-brief-api';
 import { authorizationStyle, defaultPlanningDate, formatCoordinates, formatInZone, formatPlanningDate, localToday } from '../lib/site-brief-format';
+import { briefFreshness, recordFromSummary, refreshRequest } from '../lib/brief-freshness';
 
 type Job = { id: string; name: string; site_address: string | null; location: string | null; planned_date: string | null };
 type LocationMode = 'address' | 'coordinates';
@@ -100,6 +101,37 @@ export function SiteBriefPage() {
     );
   }
 
+  async function runRequest(request: { address?: string; latitude?: number; longitude?: number; date?: string; obstacleRadiusNm: number }, refresh: boolean) {
+    setIsRunning(true);
+    const result = await runSiteBrief({ jobId, ...request, refresh });
+    setIsRunning(false);
+    if (!result.ok) {
+      setRunError(result.error);
+      return;
+    }
+    setShown({ brief: result.brief, snapshot: result.snapshot, snapshotError: result.snapshotError, fromHistory: false });
+    if (result.snapshot && !result.snapshot.reused) await refreshHistory();
+  }
+
+  /** Refreshes the latest saved brief with the job's current address and date, and shows those settings in the form. */
+  async function refreshLatest() {
+    if (!job || !history[0]) return;
+    setFormError(null);
+    setRunError(null);
+    const request = refreshRequest(recordFromSummary(history[0]), job, localToday());
+    if (request.address !== undefined) {
+      setMode('address');
+      setAddress(request.address);
+    } else {
+      setMode('coordinates');
+      setLatitude(String(request.latitude));
+      setLongitude(String(request.longitude));
+    }
+    setPlanningDate(request.date ?? '');
+    setRadius(request.obstacleRadiusNm);
+    await runRequest(request, true);
+  }
+
   async function run(refresh: boolean) {
     setFormError(null);
     setRunError(null);
@@ -120,15 +152,7 @@ export function SiteBriefPage() {
       location = { latitude: lat, longitude: lon };
     }
 
-    setIsRunning(true);
-    const result = await runSiteBrief({ jobId, ...location, date: planningDate || undefined, obstacleRadiusNm: radius, refresh });
-    setIsRunning(false);
-    if (!result.ok) {
-      setRunError(result.error);
-      return;
-    }
-    setShown({ brief: result.brief, snapshot: result.snapshot, snapshotError: result.snapshotError, fromHistory: false });
-    if (result.snapshot && !result.snapshot.reused) await refreshHistory();
+    await runRequest({ ...location, date: planningDate || undefined, obstacleRadiusNm: radius }, refresh);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -155,6 +179,8 @@ export function SiteBriefPage() {
     setLocationMessage(`Showing the location and settings of the saved brief${summary.matched_address ? ` for ${summary.matched_address}` : ''}.`);
     setShown({ brief: result.brief, snapshot: { id: summary.id, createdAt: summary.created_at, reused: true }, snapshotError: null, fromHistory: true });
   }
+
+  const latestFreshness = job && history[0] ? briefFreshness(recordFromSummary(history[0]), job, Date.now()) : null;
 
   if (isLoadingJob) {
     return <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm">Loading job…</section>;
@@ -239,6 +265,16 @@ export function SiteBriefPage() {
           </div>
         </form>
       </div>
+
+      {latestFreshness?.stale ? (
+        <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-start sm:justify-between" role="note" aria-label="Brief needs refresh">
+          <div>
+            <p className="font-semibold">The latest saved brief needs a refresh:</p>
+            <ul className="mt-1 list-disc pl-5">{latestFreshness.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          </div>
+          <button type="button" className={primaryButton} onClick={() => void refreshLatest()} disabled={isRunning}>{isRunning ? 'Refreshing…' : 'Refresh'}</button>
+        </div>
+      ) : null}
 
       {runError ? <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{runError}</p> : null}
 

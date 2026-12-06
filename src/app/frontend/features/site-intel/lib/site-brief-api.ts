@@ -6,6 +6,7 @@
  */
 import { supabase } from '@frontend/lib/supabase';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
+import { addressFromRequestKey } from './brief-freshness';
 
 export type SiteBriefInput = {
   jobId: string;
@@ -33,6 +34,7 @@ export type SavedBriefSummary = {
   latitude: number;
   longitude: number;
   obstacle_radius_nm: number;
+  request_key: string | null;
 };
 
 const GENERIC_ERROR = 'The site brief could not be loaded. Check your connection and try again.';
@@ -80,7 +82,7 @@ export async function runSiteBrief(input: SiteBriefInput): Promise<RunResult> {
   }
 }
 
-const SUMMARY_COLUMNS = 'id, created_at, planning_date, time_zone, authorization_status, matched_address, latitude, longitude, obstacle_radius_nm';
+const SUMMARY_COLUMNS = 'id, created_at, planning_date, time_zone, authorization_status, matched_address, latitude, longitude, obstacle_radius_nm, request_key';
 
 export async function listSavedBriefs(jobId: string): Promise<{ briefs: SavedBriefSummary[]; error: string | null }> {
   const { data, error } = await supabase
@@ -100,19 +102,20 @@ export async function loadSavedBrief(snapshotId: string): Promise<{ brief: SiteB
   return isSiteBrief(brief) ? { brief, error: null } : { brief: null, error: 'That saved brief is in a format this page cannot show.' };
 }
 
-export type LatestBrief = { id: string; createdAt: string; brief: SiteBrief };
+/** `requestedAddress` is the address the brief was run for, or null when it was run from coordinates. */
+export type LatestBrief = { id: string | null; createdAt: string; brief: SiteBrief; requestedAddress: string | null };
 
 /** The most recent brief saved to a job, for JHA suggestions. Returns null when none is saved. */
 export async function loadLatestBrief(jobId: string): Promise<{ latest: LatestBrief | null; error: string | null }> {
   const { data, error } = await supabase
     .from('site_intel_snapshots')
-    .select('id, created_at, brief')
+    .select('id, created_at, brief, request_key')
     .eq('job_id', jobId)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
   if (error) return { latest: null, error: 'The saved site brief could not be loaded.' };
   if (!data) return { latest: null, error: null };
-  const row = data as { id: string; created_at: string; brief: unknown };
-  return isSiteBrief(row.brief) ? { latest: { id: row.id, createdAt: row.created_at, brief: row.brief }, error: null } : { latest: null, error: 'The saved site brief is in a format this page cannot use.' };
+  const row = data as { id: string; created_at: string; brief: unknown; request_key: string | null };
+  return isSiteBrief(row.brief) ? { latest: { id: row.id, createdAt: row.created_at, brief: row.brief, requestedAddress: addressFromRequestKey(row.request_key) }, error: null } : { latest: null, error: 'The saved site brief is in a format this page cannot use.' };
 }
