@@ -99,3 +99,20 @@ export async function loadSavedBrief(snapshotId: string): Promise<{ brief: SiteB
   const brief = (data as { brief: unknown }).brief;
   return isSiteBrief(brief) ? { brief, error: null } : { brief: null, error: 'That saved brief is in a format this page cannot show.' };
 }
+
+export type LatestBrief = { id: string; createdAt: string; brief: SiteBrief };
+
+/** The most recent brief saved to a job, for JHA suggestions. Returns null when none is saved. */
+export async function loadLatestBrief(jobId: string): Promise<{ latest: LatestBrief | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('site_intel_snapshots')
+    .select('id, created_at, brief')
+    .eq('job_id', jobId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) return { latest: null, error: 'The saved site brief could not be loaded.' };
+  if (!data) return { latest: null, error: null };
+  const row = data as { id: string; created_at: string; brief: unknown };
+  return isSiteBrief(row.brief) ? { latest: { id: row.id, createdAt: row.created_at, brief: row.brief }, error: null } : { latest: null, error: 'The saved site brief is in a format this page cannot use.' };
+}
