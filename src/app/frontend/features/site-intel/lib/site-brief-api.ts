@@ -103,19 +103,21 @@ export async function loadSavedBrief(snapshotId: string): Promise<{ brief: SiteB
 }
 
 /** `requestedAddress` is the address the brief was run for, or null when it was run from coordinates. */
-export type LatestBrief = { id: string | null; createdAt: string; brief: SiteBrief; requestedAddress: string | null };
+/** `obstacleRadiusNm` is the radius the brief was requested with; the brief itself only records it when obstacle data loaded. */
+export type LatestBrief = { id: string | null; createdAt: string; brief: SiteBrief; requestedAddress: string | null; obstacleRadiusNm: number | null };
 
 /** The most recent brief saved to a job, for JHA suggestions. Returns null when none is saved. */
 export async function loadLatestBrief(jobId: string): Promise<{ latest: LatestBrief | null; error: string | null }> {
   const { data, error } = await supabase
     .from('site_intel_snapshots')
-    .select('id, created_at, brief, request_key')
+    .select('id, created_at, brief, request_key, obstacle_radius_nm')
     .eq('job_id', jobId)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
   if (error) return { latest: null, error: 'The saved site brief could not be loaded.' };
   if (!data) return { latest: null, error: null };
-  const row = data as { id: string; created_at: string; brief: unknown; request_key: string | null };
-  return isSiteBrief(row.brief) ? { latest: { id: row.id, createdAt: row.created_at, brief: row.brief, requestedAddress: addressFromRequestKey(row.request_key) }, error: null } : { latest: null, error: 'The saved site brief is in a format this page cannot use.' };
+  const row = data as { id: string; created_at: string; brief: unknown; request_key: string | null; obstacle_radius_nm: number | string | null };
+  const radius = row.obstacle_radius_nm === null ? null : Number(row.obstacle_radius_nm);
+  return isSiteBrief(row.brief) ? { latest: { id: row.id, createdAt: row.created_at, brief: row.brief, requestedAddress: addressFromRequestKey(row.request_key), obstacleRadiusNm: Number.isFinite(radius) ? radius : null }, error: null } : { latest: null, error: 'The saved site brief is in a format this page cannot use.' };
 }

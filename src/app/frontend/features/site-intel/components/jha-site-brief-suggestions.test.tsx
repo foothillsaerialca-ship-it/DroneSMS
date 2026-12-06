@@ -5,7 +5,7 @@
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSiteBrief } from '../../../../../../supabase/functions/site-intel/lib/brief.ts';
 import { parseSiteBriefRequest } from '../../../../../../supabase/functions/site-intel/lib/request.ts';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
@@ -30,11 +30,12 @@ beforeAll(async () => {
 const ADDRESS = '100 Example Way, Fresno, CA';
 
 /** Saves a brief to the test job; by default it was run just now, for the job's date and address. */
-function saveBrief(options: { planningDate?: string; createdAt?: string; address?: string } = {}) {
+function saveBrief(options: { planningDate?: string; createdAt?: string; address?: string; radiusNm?: number; brief?: SiteBrief } = {}) {
   const planningDate = options.planningDate ?? '2026-12-04';
+  const radius = options.radiusNm ?? 1;
   supabaseMock.setTable('site_intel_snapshots', [{
-    id: 'snap-1', job_id: jhaJob.id, created_at: options.createdAt ?? new Date().toISOString(),
-    request_key: `v1|address:${(options.address ?? ADDRESS).toLowerCase()}|date:${planningDate}|r:1`, brief: { ...brief, planningDate }
+    id: 'snap-1', job_id: jhaJob.id, created_at: options.createdAt ?? new Date().toISOString(), obstacle_radius_nm: radius,
+    request_key: `v1|address:${(options.address ?? ADDRESS).toLowerCase()}|date:${planningDate}|r:${radius}`, brief: { ...(options.brief ?? brief), planningDate }
   }]);
 }
 
@@ -136,6 +137,23 @@ describe('JHA suggestions from the site brief', () => {
 
     await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
     expect(screen.getByLabelText(/^Wind speed \(MPH\)/)).toHaveValue(18);
+  });
+
+  it('keeps the saved obstacle radius on refresh when the obstacle data was unavailable', async () => {
+    const user = userEvent.setup();
+    const noObstacles = structuredClone(brief);
+    noObstacles.sections.obstacles = { ...noObstacles.sections.obstacles, status: 'unavailable', data: undefined, error: 'The FAA obstacle file could not be reached.' };
+    saveBrief({ radiusNm: 3, brief: noObstacles });
+    supabaseMock.respondFunction('site-intel', () => ({ data: { ...noObstacles, snapshot: { id: 'snap-2', createdAt: new Date().toISOString(), reused: false } }, error: null }));
+    await openStep(user, 'Airspace');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    await within(panel).findByText('Brief refreshed. Review the suggestions; changed values are marked.');
+    // A second refresh uses the radius the first refresh asked for, not a default.
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    await vi.waitFor(() => expect(supabaseMock.functionCalls).toHaveLength(2));
+    expect(supabaseMock.functionCalls.map((call) => (call.body as { obstacleRadiusNm: number }).obstacleRadiusNm)).toEqual([3, 3]);
   });
 
   it('keeps the earlier suggestions and explains when a refresh fails', async () => {

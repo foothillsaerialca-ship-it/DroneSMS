@@ -68,7 +68,7 @@ export function JhaSiteBriefSuggestions({ jobId, job, step, state, onRefreshed, 
 
   const latest = state.latest;
   const { brief } = latest;
-  const record = recordFromBrief(brief, latest.createdAt, latest.requestedAddress);
+  const record = recordFromBrief(brief, latest.createdAt, latest.requestedAddress, latest.obstacleRadiusNm);
   const freshness = briefFreshness(record, job, Date.now());
   const suggestions = jhaSuggestions(brief, step);
   const previousValues = state.previous ? new Map(jhaSuggestions(state.previous.brief, step).map((item) => [item.field, item.value])) : null;
@@ -88,7 +88,8 @@ export function JhaSiteBriefSuggestions({ jobId, job, step, state, onRefreshed, 
       id: result.snapshot?.id ?? null,
       createdAt: result.snapshot?.createdAt ?? result.brief.generatedAt,
       brief: result.brief,
-      requestedAddress: request.address ?? null
+      requestedAddress: request.address ?? null,
+      obstacleRadiusNm: request.obstacleRadiusNm
     });
     setRefreshNote(result.snapshot
       ? { tone: 'info', text: 'Brief refreshed. Review the suggestions; changed values are marked.' }

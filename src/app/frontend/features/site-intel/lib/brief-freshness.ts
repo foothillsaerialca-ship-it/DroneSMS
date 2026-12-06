@@ -66,15 +66,18 @@ export function refreshRequest(record: BriefRecord, job: FreshnessJob, today: st
   return { latitude: record.latitude, longitude: record.longitude, date, obstacleRadiusNm: radius };
 }
 
-/** The freshness fields of a full saved brief. */
-export function recordFromBrief(brief: { planningDate: string; location: { latitude: number; longitude: number }; sections: { obstacles: { data?: { searchRadiusNm: number } } } }, createdAt: string, requestedAddress: string | null): BriefRecord {
+/**
+ * The freshness fields of a full saved brief. Pass the radius saved with it: the brief records its radius only when the
+ * obstacle data loaded, and a refresh must not fall back to the default when it did not.
+ */
+export function recordFromBrief(brief: { planningDate: string; location: { latitude: number; longitude: number }; sections: { obstacles: { data?: { searchRadiusNm: number } } } }, createdAt: string, requestedAddress: string | null, savedRadiusNm: number | null = null): BriefRecord {
   return {
     createdAt,
     requestedAddress,
     planningDate: brief.planningDate,
     latitude: brief.location.latitude,
     longitude: brief.location.longitude,
-    obstacleRadiusNm: brief.sections.obstacles.data?.searchRadiusNm ?? 1
+    obstacleRadiusNm: savedRadiusNm ?? brief.sections.obstacles.data?.searchRadiusNm ?? 1
   };
 }
 

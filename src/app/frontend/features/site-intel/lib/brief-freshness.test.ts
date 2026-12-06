@@ -76,5 +76,8 @@ test('a refresh uses the job\'s current address and date and the brief\'s radius
   assert.deepEqual(refreshRequest(record(), { planned_date: null, site_address: null }, '2026-12-05'), {
     latitude: brief.location.latitude, longitude: brief.location.longitude, date: undefined, obstacleRadiusNm: 1
   }, 'no job address: the brief\'s own coordinates');
+  const unavailable = { ...brief, sections: { ...brief.sections, obstacles: { ...brief.sections.obstacles, data: undefined } } };
+  assert.equal(recordFromBrief(unavailable, SAVED_AT, ADDRESS, 3).obstacleRadiusNm, 3, 'the saved radius when obstacle data was unavailable');
+  assert.equal(recordFromBrief(unavailable, SAVED_AT, ADDRESS).obstacleRadiusNm, 1, 'no saved radius: the default');
   assert.equal(refreshRequest(record(), { planned_date: '2026-10-01', site_address: ADDRESS }, '2026-12-05').date, undefined, 'a long-past job date falls back to today');
 });
