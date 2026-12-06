@@ -5,7 +5,7 @@
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSiteBrief } from '../../../../../../supabase/functions/site-intel/lib/brief.ts';
 import { parseSiteBriefRequest } from '../../../../../../supabase/functions/site-intel/lib/request.ts';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
@@ -27,8 +27,16 @@ beforeAll(async () => {
   brief = result.brief;
 });
 
-function saveBrief(planningDate = '2026-12-04') {
-  supabaseMock.setTable('site_intel_snapshots', [{ id: 'snap-1', job_id: jhaJob.id, created_at: '2026-12-04T20:45:00.000Z', brief: { ...brief, planningDate } }]);
+const ADDRESS = '100 Example Way, Fresno, CA';
+
+/** Saves a brief to the test job; by default it was run just now, for the job's date and address. */
+function saveBrief(options: { planningDate?: string; createdAt?: string; address?: string; radiusNm?: number; brief?: SiteBrief } = {}) {
+  const planningDate = options.planningDate ?? '2026-12-04';
+  const radius = options.radiusNm ?? 1;
+  supabaseMock.setTable('site_intel_snapshots', [{
+    id: 'snap-1', job_id: jhaJob.id, created_at: options.createdAt ?? new Date().toISOString(), obstacle_radius_nm: radius,
+    request_key: `v1|address:${(options.address ?? ADDRESS).toLowerCase()}|date:${planningDate}|r:${radius}`, brief: { ...(options.brief ?? brief), planningDate }
+  }]);
 }
 
 async function openStep(user: User, step: 'Site Conditions' | 'Airspace') {
@@ -85,11 +93,78 @@ describe('JHA suggestions from the site brief', () => {
     expect(jhaWrites()).toHaveLength(savesBefore);
   });
 
-  it('flags a brief run for a different date than the job', async () => {
+  it('does not flag a brief run recently for the job\'s date and address', async () => {
     const user = userEvent.setup();
-    saveBrief('2026-11-30');
+    saveBrief();
     await openStep(user, 'Site Conditions');
-    expect(await screen.findByRole('note')).toHaveTextContent('This brief is for Nov 30, 2026, but the job is planned for Dec 4, 2026.');
+    await screen.findByRole('region', { name: 'Site brief suggestions' });
+    expect(screen.queryByRole('note', { name: 'Brief needs refresh' })).not.toBeInTheDocument();
+  });
+
+  it('flags a brief that is old, for another date, or for another address, with the reasons', async () => {
+    const user = userEvent.setup();
+    saveBrief({ planningDate: '2026-11-30', createdAt: new Date(Date.now() - 30 * 3600000).toISOString(), address: '1 Other St, Fresno, CA' });
+    await openStep(user, 'Site Conditions');
+    const note = await screen.findByRole('note', { name: 'Brief needs refresh' });
+    expect(note).toHaveTextContent('It was run 30 hours ago; briefs older than 24 hours should be refreshed.');
+    expect(note).toHaveTextContent('It is for Nov 30, 2026, but the job is now planned for Dec 4, 2026.');
+    expect(note).toHaveTextContent('The job site address has changed since it was run.');
+  });
+
+  it('refreshes with the job\'s current address and date, then marks the suggestions that changed', async () => {
+    const user = userEvent.setup();
+    saveBrief({ planningDate: '2026-11-30', createdAt: new Date(Date.now() - 30 * 3600000).toISOString() });
+    const windier = structuredClone(brief);
+    windier.sections.weather.data!.forecast.maxWindMph = 18;
+    supabaseMock.respondFunction('site-intel', () => ({ data: { ...windier, snapshot: { id: 'snap-2', createdAt: new Date().toISOString(), reused: false } }, error: null }));
+    await openStep(user, 'Site Conditions');
+
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+    const savesBefore = jhaWrites().length;
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+
+    expect(await within(panel).findByText('Brief refreshed. Review the suggestions; changed values are marked.')).toBeInTheDocument();
+    expect(supabaseMock.functionCalls).toEqual([{ name: 'site-intel', body: { jobId: jhaJob.id, obstacleRadiusNm: 1, address: ADDRESS, date: '2026-12-04', refresh: true } }]);
+    const wind = within(panel).getByRole('listitem', { name: 'Suggestion for Wind speed (MPH)' });
+    expect(wind).toHaveTextContent('Wind speed (MPH): 18');
+    expect(within(wind).getByText('Changed')).toBeInTheDocument();
+    expect(wind).toHaveTextContent(`Previous brief: ${brief.sections.weather.data?.forecast.maxWindMph}`);
+    expect(within(panel).getByRole('listitem', { name: 'Suggestion for Visibility' })).not.toHaveTextContent('Changed');
+    expect(screen.queryByRole('note', { name: 'Brief needs refresh' })).not.toBeInTheDocument();
+    // Refreshing only updates the suggestions; the JHA fields wait for Apply.
+    expect(screen.getByLabelText(/^Wind speed \(MPH\)/)).toHaveValue(null);
+    expect(jhaWrites()).toHaveLength(savesBefore);
+
+    await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
+    expect(screen.getByLabelText(/^Wind speed \(MPH\)/)).toHaveValue(18);
+  });
+
+  it('keeps the saved obstacle radius on refresh when the obstacle data was unavailable', async () => {
+    const user = userEvent.setup();
+    const noObstacles = structuredClone(brief);
+    noObstacles.sections.obstacles = { ...noObstacles.sections.obstacles, status: 'unavailable', data: undefined, error: 'The FAA obstacle file could not be reached.' };
+    saveBrief({ radiusNm: 3, brief: noObstacles });
+    supabaseMock.respondFunction('site-intel', () => ({ data: { ...noObstacles, snapshot: { id: 'snap-2', createdAt: new Date().toISOString(), reused: false } }, error: null }));
+    await openStep(user, 'Airspace');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    await within(panel).findByText('Brief refreshed. Review the suggestions; changed values are marked.');
+    // A second refresh uses the radius the first refresh asked for, not a default.
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    await vi.waitFor(() => expect(supabaseMock.functionCalls).toHaveLength(2));
+    expect(supabaseMock.functionCalls.map((call) => (call.body as { obstacleRadiusNm: number }).obstacleRadiusNm)).toEqual([3, 3]);
+  });
+
+  it('keeps the earlier suggestions and explains when a refresh fails', async () => {
+    const user = userEvent.setup();
+    saveBrief();
+    supabaseMock.respondFunction('site-intel', () => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code' } }));
+    await openStep(user, 'Airspace');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('The site brief could not be loaded.');
+    expect(within(panel).getByRole('listitem', { name: 'Suggestion for FAA Airspace Class' })).toHaveTextContent('FAA Airspace Class: D');
   });
 
   it('points to the site brief page when no brief is saved', async () => {
