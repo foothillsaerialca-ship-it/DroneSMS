@@ -101,6 +101,12 @@ test('weather mapping takes the worst hour, and skips conditions the JHA options
   assert.equal(valueOf(jhaSuggestions(withHours(['Sunny', 'Mostly Sunny', 'Chance Light Rain'], 9), 'site'), 'weather'), 'Light Rain');
   assert.equal(valueOf(jhaSuggestions(withHours(['Sunny', 'Mostly Cloudy'], 9), 'site'), 'weather'), 'Overcast');
   assert.equal(valueOf(jhaSuggestions(withHours(['Sunny', 'Slight Chance Thunderstorms'], 9), 'site'), 'weather'), undefined);
+  // "Partly Cloudy" must not be caught by the broader "cloudy" pattern.
+  assert.equal(valueOf(jhaSuggestions(withHours(['Partly Cloudy'], 9), 'site'), 'weather'), 'Partly Cloudy');
+  assert.equal(valueOf(jhaSuggestions(withHours(['Partly Sunny'], 9), 'site'), 'weather'), 'Partly Cloudy');
+  assert.equal(valueOf(jhaSuggestions(withHours(['Mostly Cloudy'], 9), 'site'), 'weather'), 'Overcast');
+  assert.equal(valueOf(jhaSuggestions(withHours(['Cloudy'], 9), 'site'), 'weather'), 'Overcast');
+  assert.equal(valueOf(jhaSuggestions(withHours(['Partly Cloudy', 'Mostly Cloudy'], 9), 'site'), 'weather'), 'Overcast', 'the worst hour wins');
   assert.equal(valueOf(jhaSuggestions(withHours(['Sunny'], 2.9), 'site'), 'visibility'), 'Poor', 'under the 3 mile minimum');
   assert.equal(valueOf(jhaSuggestions(withHours(['Sunny'], 10), 'site'), 'visibility'), 'Excellent');
 });

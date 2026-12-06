@@ -112,9 +112,10 @@ function weatherOption(texts: string[]): string | null {
   let worst = -1;
   for (const text of texts.map((value) => value.toLowerCase())) {
     if (/snow|sleet|ice|thunder|storm|freezing|hail/.test(text)) return null;
+    // "Partly cloudy" is checked before the broader "cloudy" pattern, which would otherwise match it as overcast.
     const rank = /rain|shower|drizzle/.test(text) ? 3
-      : /overcast|mostly cloudy|^cloudy| cloudy|fog|haze|smoke/.test(text) ? 2
-        : /partly|mostly sunny|mostly clear|few clouds/.test(text) ? 1
+      : /partly|mostly sunny|mostly clear|few clouds/.test(text) ? 1
+        : /overcast|cloudy|fog|haze|smoke/.test(text) ? 2
           : /sunny|clear|fair/.test(text) ? 0 : -1;
     worst = Math.max(worst, rank);
   }
