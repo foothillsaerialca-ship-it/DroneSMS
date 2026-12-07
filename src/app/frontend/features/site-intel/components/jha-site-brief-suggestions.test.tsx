@@ -93,6 +93,45 @@ describe('JHA suggestions from the site brief', () => {
     expect(jhaWrites()).toHaveLength(savesBefore);
   });
 
+  it('records which saved brief was applied when the JHA is saved, so the job packet can show it', async () => {
+    const user = userEvent.setup();
+    saveBrief();
+    await openStep(user, 'Airspace');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites().length).toBeGreaterThan(0));
+    expect(jhaWrites().at(-1)?.payload).toMatchObject({ site_brief_snapshot_id: null });
+
+    await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
+    const savesBefore = jhaWrites().length;
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites()).toHaveLength(savesBefore + 1));
+    expect(jhaWrites().at(-1)?.payload).toMatchObject({ site_brief_snapshot_id: 'snap-1', faa_airspace_class: 'D' });
+  });
+
+  it('clears the recorded brief when suggestions come from a refresh that could not be saved', async () => {
+    const user = userEvent.setup();
+    saveBrief();
+    const windier = structuredClone(brief);
+    windier.sections.weather.data!.forecast.maxWindMph = 18;
+    supabaseMock.respondFunction('site-intel', () => ({ data: { ...windier, snapshot: null, snapshotError: 'The brief could not be saved to this job.' }, error: null }));
+    await openStep(user, 'Site Conditions');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+
+    await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites().at(-1)?.payload).toMatchObject({ site_brief_snapshot_id: 'snap-1' }));
+
+    await user.click(within(panel).getByRole('button', { name: 'Refresh' }));
+    await within(panel).findByText(/^Brief refreshed but not saved/);
+    await user.click(within(within(panel).getByRole('listitem', { name: 'Suggestion for Wind speed (MPH)' })).getByRole('button', { name: /^Apply/ }));
+    const savesBefore = jhaWrites().length;
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites()).toHaveLength(savesBefore + 1));
+    expect(jhaWrites().at(-1)?.payload).toMatchObject({ wind_speed: 18, site_brief_snapshot_id: null });
+  });
+
   it('does not flag a brief run recently for the job\'s date and address', async () => {
     const user = userEvent.setup();
     saveBrief();
