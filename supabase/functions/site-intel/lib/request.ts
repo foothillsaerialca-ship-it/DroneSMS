@@ -12,7 +12,7 @@ const MAX_ADDRESS_LENGTH = 200;
 const DAY_MS = 86400000;
 
 /** Saving options sit beside the brief request because they do not change the brief itself. */
-export type SaveOptions = { jobId: string | null; refresh: boolean };
+export type SaveOptions = { jobId: string | null; proposalId: string | null; refresh: boolean };
 
 type ParseResult = { ok: true; value: SiteBriefRequest; save: SaveOptions } | { ok: false; error: string };
 
@@ -64,11 +64,16 @@ export function parseSiteBriefRequest(body: unknown, nowMs: number): ParseResult
     value.obstacleRadiusNm = Math.round(radius * 100) / 100;
   }
 
-  const save: SaveOptions = { jobId: null, refresh: false };
+  const save: SaveOptions = { jobId: null, proposalId: null, refresh: false };
   if (input.jobId !== undefined && input.jobId !== null && input.jobId !== '') {
     if (typeof input.jobId !== 'string' || !UUID_PATTERN.test(input.jobId)) return { ok: false, error: 'Job ID must be a valid ID.' };
     save.jobId = input.jobId.toLowerCase();
   }
+  if (input.proposalId !== undefined && input.proposalId !== null && input.proposalId !== '') {
+    if (typeof input.proposalId !== 'string' || !UUID_PATTERN.test(input.proposalId)) return { ok: false, error: 'Proposal ID must be a valid ID.' };
+    save.proposalId = input.proposalId.toLowerCase();
+  }
+  if (save.jobId && save.proposalId) return { ok: false, error: 'Save the brief to a job or a proposal, not both.' };
   if (input.refresh !== undefined && input.refresh !== null) {
     if (typeof input.refresh !== 'boolean') return { ok: false, error: 'Refresh must be true or false.' };
     save.refresh = input.refresh;

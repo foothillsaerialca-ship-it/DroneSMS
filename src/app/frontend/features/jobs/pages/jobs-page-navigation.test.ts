@@ -64,7 +64,8 @@ test('success and warning notices only render in the section that raised them an
 test('saving a proposal returns to the Proposals page only after the write succeeds', () => {
   const submit = newProposalPage.slice(newProposalPage.indexOf('async function handleSubmit('));
   assert.doesNotMatch(newProposalPage, /\/jobs\?tab=proposals/);
-  assert.match(submit, /if \(proposalError\) throw proposalError;\s*\}\s*navigate\('\/proposals', \{ replace: true \}\);\s*\} catch \(saveError\) \{/);
+  // Saving the proposal's site check, when there is one, comes after the proposal write and before leaving the page.
+  assert.match(submit, /if \(proposalError\) throw proposalError;\s*\}\s*(?:const siteCheckProblem = await saveUnsavedSiteCheck\(newProposalId\);[\s\S]*?return;\s*\}\s*)?navigate\('\/proposals', \{ replace: true \}\);\s*\} catch \(saveError\) \{/);
 });
 
 test('a successful load clears only the error a load raised, never a save failure', () => {
