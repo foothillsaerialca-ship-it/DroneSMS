@@ -1,5 +1,5 @@
 /**
- * File purpose: Implements the snapshot store: reads and permission checks use a client carrying the caller's access token,
+ * File purpose: Implements the snapshot store for jobs and proposals: reads and permission checks use a client carrying the caller's access token,
  * and saves use a service-role client, because members cannot write briefs directly.
  * Fallback/error behavior: query errors are thrown to the caller; without a service-role client, saving fails.
  * Known issues: Deno-only (imports supabase-js from esm.sh); the store logic it serves is tested through lib/snapshots.ts.
@@ -15,17 +15,24 @@ function isSiteBrief(value: unknown): value is SiteBrief {
 
 export function createSupabaseSnapshotStore(client: SupabaseClient, serviceClient: SupabaseClient | null): SnapshotStore {
   return {
-    async findJob(jobId) {
-      const { data, error } = await client.from('jobs').select('id, organization_id').eq('id', jobId).maybeSingle();
+    async findOwner(target) {
+      if (target.kind === 'job') {
+        const { data, error } = await client.from('jobs').select('id, organization_id').eq('id', target.id).maybeSingle();
+        if (error) throw error;
+        return data ? { organizationId: String(data.organization_id), jobId: String(data.id), proposalId: null } : null;
+      }
+      // A proposal that has become a job saves its briefs to both, so the job sees them too.
+      const { data, error } = await client.from('proposals').select('id, organization_id, converted_job_id')
+        .eq('id', target.id).is('deleted_at', null).maybeSingle();
       if (error) throw error;
-      return data ? { id: String(data.id), organizationId: String(data.organization_id) } : null;
+      return data ? { organizationId: String(data.organization_id), jobId: data.converted_job_id ? String(data.converted_job_id) : null, proposalId: String(data.id) } : null;
     },
 
-    async findReusable(jobId, requestKey, sinceIso): Promise<StoredSnapshot | null> {
+    async findReusable(target, requestKey, sinceIso): Promise<StoredSnapshot | null> {
       const { data, error } = await client
         .from('site_intel_snapshots')
         .select('id, created_at, brief')
-        .eq('job_id', jobId)
+        .eq(target.kind === 'job' ? 'job_id' : 'proposal_id', target.id)
         .eq('request_key', requestKey)
         .gte('created_at', sinceIso)
         .order('created_at', { ascending: false })

@@ -18,11 +18,13 @@ import type { AirspaceArea, LaancGridData, RestrictionArea, SiteBrief } from '..
 const NOW = Date.parse('2026-12-04T20:00:00Z');
 
 test('request validation accepts coordinates or an address and applies defaults', () => {
-  const noSave = { jobId: null, refresh: false };
+  const noSave = { jobId: null, proposalId: null, refresh: false };
   assert.deepEqual(parseSiteBriefRequest({ latitude: 38.5, longitude: -121.4 }, NOW), { ok: true, value: { latitude: 38.5, longitude: -121.4, obstacleRadiusNm: 1 }, save: noSave });
   assert.deepEqual(parseSiteBriefRequest({ address: '  100   Main St,  Fresno CA ' }, NOW), { ok: true, value: { address: '100 Main St, Fresno CA', obstacleRadiusNm: 1 }, save: noSave });
   const withJob = parseSiteBriefRequest({ latitude: 38.5, longitude: -121.4, jobId: '31000000-0000-0000-0000-0000000000AB', refresh: true }, NOW);
   assert.ok(withJob.ok && withJob.save.jobId === '31000000-0000-0000-0000-0000000000ab' && withJob.save.refresh === true);
+  const withProposal = parseSiteBriefRequest({ address: '650 Capitol Mall, Sacramento', proposalId: '42000000-0000-0000-0000-0000000000AB' }, NOW);
+  assert.ok(withProposal.ok && withProposal.save.proposalId === '42000000-0000-0000-0000-0000000000ab' && withProposal.save.jobId === null);
   const full = parseSiteBriefRequest({ latitude: 0, longitude: 0, date: '2026-12-10', obstacleRadiusNm: 0.257 }, NOW);
   assert.ok(full.ok && full.value.date === '2026-12-10' && full.value.obstacleRadiusNm === 0.26);
 });
@@ -50,6 +52,8 @@ test('request validation rejects incomplete, out-of-range and malformed input', 
   rejected({ address: '100 Main St', obstacleRadiusNm: 5 });
   rejected({ address: '100 Main St', jobId: 'job-1' });
   rejected({ address: '100 Main St', jobId: 42 });
+  rejected({ address: '100 Main St', proposalId: 'proposal-1' });
+  rejected({ address: '100 Main St', jobId: '31000000-0000-0000-0000-000000000001', proposalId: '42000000-0000-0000-0000-000000000001' });
   rejected({ address: '100 Main St', jobId: '31000000-0000-0000-0000-000000000001', refresh: 'yes' });
 });
 

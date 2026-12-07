@@ -1,5 +1,5 @@
 /**
- * File purpose: Calls the site-intel Edge Function and reads a job's saved site briefs.
+ * File purpose: Calls the site-intel Edge Function and reads the site briefs saved to a job or a proposal.
  * Fallback/error behavior: function and query failures return a user-facing message; error bodies from the function are
  * shown when they carry one, otherwise a generic message.
  * Known issues: the response is trusted to follow version 1 of the brief contract; a different version is reported as an error.
@@ -8,8 +8,10 @@ import { supabase } from '@frontend/lib/supabase';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
 import { addressFromRequestKey } from './brief-freshness';
 
+/** Saves the brief to a job or a proposal; with neither, the brief is returned without being saved. */
 export type SiteBriefInput = {
-  jobId: string;
+  jobId?: string;
+  proposalId?: string;
   address?: string;
   latitude?: number;
   longitude?: number;
@@ -61,7 +63,9 @@ async function functionErrorMessage(error: unknown) {
 }
 
 export async function runSiteBrief(input: SiteBriefInput): Promise<RunResult> {
-  const body: Record<string, unknown> = { jobId: input.jobId, obstacleRadiusNm: input.obstacleRadiusNm };
+  const body: Record<string, unknown> = { obstacleRadiusNm: input.obstacleRadiusNm };
+  if (input.jobId) body.jobId = input.jobId;
+  else if (input.proposalId) body.proposalId = input.proposalId;
   if (input.latitude !== undefined && input.longitude !== undefined) {
     body.latitude = input.latitude;
     body.longitude = input.longitude;
@@ -106,12 +110,12 @@ export async function loadSavedBrief(snapshotId: string): Promise<{ brief: SiteB
 /** `obstacleRadiusNm` is the radius the brief was requested with; the brief itself only records it when obstacle data loaded. */
 export type LatestBrief = { id: string | null; createdAt: string; brief: SiteBrief; requestedAddress: string | null; obstacleRadiusNm: number | null };
 
-/** The most recent brief saved to a job, for JHA suggestions. Returns null when none is saved. */
-export async function loadLatestBrief(jobId: string): Promise<{ latest: LatestBrief | null; error: string | null }> {
+/** The most recent brief saved to a job (for JHA suggestions) or a proposal. Returns null when none is saved. */
+export async function loadLatestBrief(ownerId: string, owner: 'job' | 'proposal' = 'job'): Promise<{ latest: LatestBrief | null; error: string | null }> {
   const { data, error } = await supabase
     .from('site_intel_snapshots')
     .select('id, created_at, brief, request_key, obstacle_radius_nm')
-    .eq('job_id', jobId)
+    .eq(owner === 'job' ? 'job_id' : 'proposal_id', ownerId)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
