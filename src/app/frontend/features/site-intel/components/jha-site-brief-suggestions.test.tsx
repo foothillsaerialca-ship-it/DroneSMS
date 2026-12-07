@@ -93,6 +93,23 @@ describe('JHA suggestions from the site brief', () => {
     expect(jhaWrites()).toHaveLength(savesBefore);
   });
 
+  it('records which saved brief was applied when the JHA is saved, so the job packet can show it', async () => {
+    const user = userEvent.setup();
+    saveBrief();
+    await openStep(user, 'Airspace');
+    const panel = await screen.findByRole('region', { name: 'Site brief suggestions' });
+
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites().length).toBeGreaterThan(0));
+    expect(jhaWrites().at(-1)?.payload).toMatchObject({ site_brief_snapshot_id: null });
+
+    await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
+    const savesBefore = jhaWrites().length;
+    await user.click(screen.getByRole('button', { name: 'Save Progress' }));
+    await vi.waitFor(() => expect(jhaWrites()).toHaveLength(savesBefore + 1));
+    expect(jhaWrites().at(-1)?.payload).toMatchObject({ site_brief_snapshot_id: 'snap-1', faa_airspace_class: 'D' });
+  });
+
   it('does not flag a brief run recently for the job\'s date and address', async () => {
     const user = userEvent.setup();
     saveBrief();

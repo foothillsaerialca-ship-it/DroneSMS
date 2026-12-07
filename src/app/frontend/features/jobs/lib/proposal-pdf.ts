@@ -23,6 +23,8 @@ import { getProposalScopeDefaults } from '@frontend/features/jobs/lib/proposal-s
 import { buildPreflightPacketRows } from '@frontend/features/preflight/lib/preflight-checklist';
 import { buildProposalPersonnelLanguage, resolveProposalRpic, type ProposalOperationalPersonnel } from '@frontend/features/jobs/lib/proposal-language';
 import { containImage, type ImageBounds } from '@frontend/features/jobs/lib/organization-logo-layout';
+import { packetBriefRows, type PacketBriefRows } from '@frontend/features/site-intel/lib/packet-brief-rows';
+import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -1038,7 +1040,7 @@ type JobPacketEquipmentAssignment = { equipment: { name: string | null; equipmen
  * Known limitation: TypeScript does not generate runtime validation from this declaration, so untrusted service data still requires explicit normalization.
  */
 type JobPacketSafetyEvent = { category: string | null; description: string | null; immediate_actions_taken: string | null; outcome: string | null; created_at: string | null; occurred_at: string | null; faa_report_deadline: string | null; faa_reported_at: string | null; faa_report_reference: string | null };
-type JobPacketJha = { status: string | null; safety_manager_name: string | null; safety_manager_role_label: string | null; safety_manager_reviewed_at: string | null; safety_manager_review_stale: boolean | null; rpic_name: string | null; rpic_role_label: string | null; rpic_accepted_at: string | null; rpic_acceptance_stale: boolean | null; faa_airspace_class: string | null; laanc_required: string | null; relevant_airport_heliport: string | null; nearby_airport_heliport?: string | null; known_airspace_restrictions: string | null; additional_authorization_required: string | null; nearest_hospital: string | null; emergency_facility_address: string | null; crew_briefed: boolean | null; controls_in_place: boolean | null; certified_at: string | null; hazard_entries: unknown; ppe_requirements: unknown; runoff_risk: boolean | null; containment_plan: string | null; water_body_proximity: boolean | null; secondary_containment_in_place: boolean | null; reclamation_method: string | null; reclamation_volume_estimate: number | string | null; disposal_vendor_name_contact: string | null; water_body_distance: number | string | null; water_body_type: string | null };
+type JobPacketJha = { status: string | null; safety_manager_name: string | null; safety_manager_role_label: string | null; safety_manager_reviewed_at: string | null; safety_manager_review_stale: boolean | null; rpic_name: string | null; rpic_role_label: string | null; rpic_accepted_at: string | null; rpic_acceptance_stale: boolean | null; faa_airspace_class: string | null; laanc_required: string | null; relevant_airport_heliport: string | null; nearby_airport_heliport?: string | null; known_airspace_restrictions: string | null; additional_authorization_required: string | null; nearest_hospital: string | null; emergency_facility_address: string | null; crew_briefed: boolean | null; controls_in_place: boolean | null; certified_at: string | null; hazard_entries: unknown; ppe_requirements: unknown; runoff_risk: boolean | null; containment_plan: string | null; water_body_proximity: boolean | null; secondary_containment_in_place: boolean | null; reclamation_method: string | null; reclamation_volume_estimate: number | string | null; disposal_vendor_name_contact: string | null; water_body_distance: number | string | null; water_body_type: string | null; wind_speed?: number | string | null; weather?: string | null; visibility?: string | null; weather_conditions?: string | null; site_brief_snapshot_id?: string | null };
 type JobPacketPreflight = Record<string, unknown> & { status: string | null; notes?: string | null; checklist_states?: unknown; final_rpic_approval?: boolean | null };
 type JobPacketReadiness = OperationReadinessRecord & { rpic_name: string | null; approved_by_name: string | null; approved_by_user_id: string | null };
 type JobPacketCloseout = { operation_result: string | null; deviation_narrative: string | null; updated_at: string | null };
@@ -1103,8 +1105,11 @@ export async function generateJobPacketPdf(jobId: string) {
   renderer.majorSection('CLOSEOUT & SUPPORTING DOCUMENTATION');
   const environmentalRows = buildEnvironmentalRows(packet.jha);
   if (environmentalRows.length) { renderer.section('ENVIRONMENTAL CONTROLS'); renderer.keyValueTable(environmentalRows); }
-  renderer.section('AIRSPACE REVIEW');
-  renderer.keyValueTable([['Airspace Class', clean(packet.jha?.faa_airspace_class) || PLACEHOLDER], ['Relevant Airport / Heliport', clean(packet.jha?.relevant_airport_heliport) || clean(packet.jha?.nearby_airport_heliport) || 'Not recorded'], ['LAANC Required', clean(packet.jha?.laanc_required) || PLACEHOLDER], ['Additional Authorization Required', clean(packet.jha?.additional_authorization_required) || PLACEHOLDER], ['Known Airspace Restrictions / TFR Considerations', clean(packet.jha?.known_airspace_restrictions) || 'None recorded'], ['Operational Finding', packet.jha ? `JHA status: ${clean(packet.jha.status) || 'Draft'}. Controls in place: ${packet.jha.controls_in_place ? 'Yes' : 'No'}.` : 'Airspace review not started.']]);
+  // One section each for site conditions and airspace: the JHA's accepted values, then what the accepted site brief adds.
+  const siteConditionRows = buildSiteConditionRows(packet.jha, packet.acceptedBrief);
+  if (siteConditionRows.length) { renderer.section('SITE CONDITIONS', packet.acceptedBrief?.source, 60); renderer.keyValueTable(siteConditionRows); }
+  renderer.section('AIRSPACE REVIEW', packet.acceptedBrief?.source, 60);
+  renderer.keyValueTable([['Airspace Class', clean(packet.jha?.faa_airspace_class) || PLACEHOLDER], ['Relevant Airport / Heliport', clean(packet.jha?.relevant_airport_heliport) || clean(packet.jha?.nearby_airport_heliport) || 'Not recorded'], ['LAANC Required', clean(packet.jha?.laanc_required) || PLACEHOLDER], ['Additional Authorization Required', clean(packet.jha?.additional_authorization_required) || PLACEHOLDER], ['Known Airspace Restrictions / TFR Considerations', clean(packet.jha?.known_airspace_restrictions) || 'None recorded'], ['Operational Finding', packet.jha ? `JHA status: ${clean(packet.jha.status) || 'Draft'}. Controls in place: ${packet.jha.controls_in_place ? 'Yes' : 'No'}.` : 'Airspace review not started.'], ...(packet.acceptedBrief?.airspace ?? [])]);
   renderer.section('PREFLIGHT CHECKLIST');
   renderer.table([['Checklist Item', 'State'], ...buildPreflightRows(packet.preflight)], [300, 187]);
   renderer.section('READY TO OPERATE');
@@ -1157,13 +1162,41 @@ export async function generateJobPacketPdf(jobId: string) {
  * Performs load job packet for pdf for the surrounding workflow.
  * Fallback/error behavior: Service, storage, browser, or authentication failures are returned or thrown to the caller for user-visible handling.
  */
+/**
+ * The site brief whose suggestions the JHA accepted, as packet rows. A brief that cannot be read leaves the packet as it was
+ * before site briefs existed, rather than stopping it.
+ */
+async function loadAcceptedSiteBrief(snapshotId: string | null): Promise<PacketBriefRows | null> {
+  if (!snapshotId) return null;
+  const { data, error } = await supabase.from('site_intel_snapshots').select('brief, created_at').eq('id', snapshotId).maybeSingle();
+  if (error || !data) return null;
+  const row = data as { brief: unknown; created_at: string };
+  const brief = row.brief as Partial<SiteBrief> | null;
+  if (!brief || brief.version !== 1 || !brief.sections || !brief.authorization || typeof brief.timeZone !== 'string') return null;
+  return packetBriefRows(brief as SiteBrief, row.created_at);
+}
+
+/** The JHA's accepted site conditions, then what the accepted site brief adds. Empty when neither has anything to show. */
+export function buildSiteConditionRows(jha: Pick<JobPacketJha, 'wind_speed' | 'weather' | 'visibility' | 'weather_conditions'> | null, brief: PacketBriefRows | null): Array<[string, string]> {
+  const recorded = (value: unknown) => clean(value === null || value === undefined ? '' : String(value));
+  const jhaRows: Array<[string, string]> = jha ? [
+    ['Wind Speed (MPH)', recorded(jha.wind_speed) || 'Not recorded'],
+    ['Weather', recorded(jha.weather) || 'Not recorded'],
+    ['Visibility', recorded(jha.visibility) || 'Not recorded'],
+    ['Weather Conditions', recorded(jha.weather_conditions) || 'Not recorded'],
+  ] : [];
+  const anyRecorded = jha ? [jha.wind_speed, jha.weather, jha.visibility, jha.weather_conditions].some((value) => recorded(value)) : false;
+  if (!anyRecorded && !brief) return [];
+  return [...jhaRows, ...(brief?.conditions ?? [])];
+}
+
 async function loadJobPacketForPdf(jobId: string) {
   const [jobResult, assignmentsResult, equipmentResult, safetyResult, jhaResult, preflightResult, readinessResult, closeoutResult, documentsResult, photosResult, overridesResult] = await Promise.all([
     supabase.from('jobs').select('id, organization_id, user_id, name, service_type, location, planned_date, status, source_proposal_id, source_proposal_number, client_name, site_address').eq('id', jobId).single(),
     supabase.from('job_personnel').select('assigned_role, personnel:personnel_id(id, full_name, role, part_107_expiration_date, training_expiration_date, status)').eq('job_id', jobId).order('created_at', { ascending: true }),
     supabase.from('job_equipment').select('equipment:equipment_id(name, equipment_type, status, make, product_category, typical_mix_ratio, application_notes, equipment_reference_documents(document_type, file_name, display_file_name, storage_path, mime_type, created_at))').eq('job_id', jobId).order('created_at', { ascending: true }),
     supabase.from('job_safety_events').select('category, description, immediate_actions_taken, outcome, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference').eq('job_id', jobId).order('created_at', { ascending: false }),
-    supabase.from('jha_assessments').select('status, safety_manager_name, safety_manager_role_label, safety_manager_reviewed_at, safety_manager_review_stale, rpic_name, rpic_role_label, rpic_accepted_at, rpic_acceptance_stale, faa_airspace_class, laanc_required, relevant_airport_heliport, nearby_airport_heliport, known_airspace_restrictions, additional_authorization_required, nearest_hospital, emergency_facility_address, crew_briefed, controls_in_place, certified_at, hazard_entries, ppe_requirements, runoff_risk, containment_plan, water_body_proximity, secondary_containment_in_place, reclamation_method, reclamation_volume_estimate, disposal_vendor_name_contact, water_body_distance, water_body_type').eq('job_id', jobId).maybeSingle(),
+    supabase.from('jha_assessments').select('status, safety_manager_name, safety_manager_role_label, safety_manager_reviewed_at, safety_manager_review_stale, rpic_name, rpic_role_label, rpic_accepted_at, rpic_acceptance_stale, faa_airspace_class, laanc_required, relevant_airport_heliport, nearby_airport_heliport, known_airspace_restrictions, additional_authorization_required, nearest_hospital, emergency_facility_address, crew_briefed, controls_in_place, certified_at, hazard_entries, ppe_requirements, runoff_risk, containment_plan, water_body_proximity, secondary_containment_in_place, reclamation_method, reclamation_volume_estimate, disposal_vendor_name_contact, water_body_distance, water_body_type, wind_speed, weather, visibility, weather_conditions, site_brief_snapshot_id').eq('job_id', jobId).maybeSingle(),
     supabase.from('preflight_checklists').select('*').eq('job_id', jobId).maybeSingle(),
     supabase.from('job_operation_readiness').select('approved_at, approval_stale, fitness_for_duty_confirmed, rpic_personnel_id, approved_by_user_id, rpic:personnel!rpic_personnel_id(full_name, email, user_id)').eq('job_id', jobId).maybeSingle(),
     supabase.from('job_operation_closeouts').select('operation_result, deviation_narrative, updated_at').eq('job_id', jobId).maybeSingle(),
@@ -1182,7 +1215,9 @@ async function loadJobPacketForPdf(jobId: string) {
     approvedByName = resolveReadinessApproverIdentity(rpic ?? null, rawReadiness.approved_by_user_id, userResult.data.user);
   }
   const readiness = rawReadiness ? { ...rawReadiness, rpic_name: rpic?.full_name ?? null, approved_by_name: approvedByName } as JobPacketReadiness : null;
-  return { job, proposal, assignments: (assignmentsResult.data ?? []) as unknown as JobPacketPersonnelAssignment[], equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha: jhaResult.data as JobPacketJha | null, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
+  const jha = jhaResult.data as JobPacketJha | null;
+  const acceptedBrief = await loadAcceptedSiteBrief(jha?.site_brief_snapshot_id ?? null);
+  return { acceptedBrief, job, proposal, assignments: (assignmentsResult.data ?? []) as unknown as JobPacketPersonnelAssignment[], equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
 }
 
 
@@ -1383,7 +1418,7 @@ function buildCloseoutTableOfContents(packet: Awaited<ReturnType<typeof loadJobP
   return [
     { title: 'PROPOSAL', items: ['Executive Summary', 'Scope of Work', 'Personnel', 'Equipment', 'Preliminary Hazard Assessment', 'Airspace Review', 'Pricing', 'Acceptance'] },
     { title: 'COMPLETED JOB RECORD', items: ['Job Information', 'Crew Assignment', 'Equipment Assignment', ...(getJobHazardEntries(packet.jha).length ? ['JHA Summary'] : []), 'Emergency Planning / Crew Briefing', ...(photos.some((photo) => photo.hazardId) ? ['Hazard Mitigation Verification Photos'] : [])] },
-    { title: 'CLOSEOUT & SUPPORTING DOCUMENTATION', items: [...(environmentalRows.length ? ['Environmental Controls'] : []), 'Airspace Review', 'Preflight Checklist', 'Ready to Operate', ...(packet.overrides.length ? ['Safety Manager Overrides'] : []), 'Safety Events', ...(photos.some((photo) => !photo.hazardId) ? ['Photo Documentation'] : []), 'Closeout Summary', ...(packet.documents.length ? ['Generated Documents / Attachments Summary'] : []), ...(packet.equipmentAssignments.some((assignment) => assignment.equipment?.equipment_type === 'Chemical / Material' && assignment.equipment.equipment_reference_documents?.some((document) => document.document_type === 'Safety Data Sheet (SDS)')) ? ['Chemical Documentation'] : [])] },
+    { title: 'CLOSEOUT & SUPPORTING DOCUMENTATION', items: [...(environmentalRows.length ? ['Environmental Controls'] : []), ...(buildSiteConditionRows(packet.jha, packet.acceptedBrief).length ? ['Site Conditions'] : []), 'Airspace Review', 'Preflight Checklist', 'Ready to Operate', ...(packet.overrides.length ? ['Safety Manager Overrides'] : []), 'Safety Events', ...(photos.some((photo) => !photo.hazardId) ? ['Photo Documentation'] : []), 'Closeout Summary', ...(packet.documents.length ? ['Generated Documents / Attachments Summary'] : []), ...(packet.equipmentAssignments.some((assignment) => assignment.equipment?.equipment_type === 'Chemical / Material' && assignment.equipment.equipment_reference_documents?.some((document) => document.document_type === 'Safety Data Sheet (SDS)')) ? ['Chemical Documentation'] : [])] },
   ];
 }
 
