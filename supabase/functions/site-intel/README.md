@@ -13,7 +13,7 @@ Returns a preflight site brief for an address or coordinates. It covers:
 - sun times
 - Kp index
 
-With a `jobId`, the brief is saved to that job in `site_intel_snapshots` (step 2). Without one, nothing is saved. The page, JHA suggestions and the PDF section come later.
+With a `jobId` or `proposalId`, the brief is saved to that job or proposal in `site_intel_snapshots`. Without one, nothing is saved.
 
 ## Request
 
@@ -26,6 +26,7 @@ With a `jobId`, the brief is saved to that job in `site_intel_snapshots` (step 2
 | `date` | No | Local planning date at the site, `YYYY-MM-DD`. Defaults to today at the site. |
 | `obstacleRadiusNm` | No | 0.1 to 3 nautical miles. Default 1. |
 | `jobId` | No | Saves the brief to this job. The signed-in user must be able to see the job. |
+| `proposalId` | No | Saves the brief to this proposal instead (not with `jobId`). If the proposal has become a job, the brief is saved to both. |
 | `refresh` | No | `true` builds a new brief instead of reusing one saved in the last 15 minutes. Default `false`. |
 
 ```js
@@ -41,12 +42,12 @@ Version 1 of the contract is defined in `lib/types.ts` (`SiteBrief`):
 - **`manualChecks`**: what the brief cannot cover, including TFRs, NOTAMs, the authorization itself and uncharted obstacles.
 - **`sections`**: one entry per source. Each has a `status` (`ok` or `unavailable`), source name and link, fetch time, and `data` or `error`. One failed source never hides the others. Missing airspace data gives `unknown`, never `not_required_likely`.
 
-## Saving to a job
+## Saving to a job or proposal
 
-When a request includes `jobId`:
+When a request includes `jobId` or `proposalId`:
 
-1. The job is looked up with the signed-in user's own access. A job they cannot see returns 404 before any source is queried.
-2. If the same request (location, date and radius) was saved for the job in the last 15 minutes, that brief is returned with `snapshot.reused: true`. Without a `date`, the saved brief is reused only if it is still the same day at the site. `refresh: true` skips this.
+1. The job or proposal is looked up with the signed-in user's own access. One they cannot see returns 404 before any source is queried.
+2. If the same request (location, date and radius) was saved for it in the last 15 minutes, that brief is returned with `snapshot.reused: true`. Without a `date`, the saved brief is reused only if it is still the same day at the site. `refresh: true` skips this.
 3. Otherwise the brief is built and saved. The response includes `snapshot: { id, createdAt, reused: false }`.
 4. If saving fails, the brief is still returned, with `snapshot: null` and a `snapshotError` such as "Your organization role is read-only for this operation." Internal database messages are not shown.
 
@@ -56,10 +57,11 @@ Saved briefs are server-authored, so a member cannot store a brief that did not 
 - The function checks the user's write role with `has_organization_role`. Read-only members get the brief but it is not saved.
 - The save itself uses the service role, recording the user in `created_by_user_id`. Browsers have no insert, update or delete privilege on the table.
 - The database sets `created_at`, so a brief cannot be backdated or future-dated.
-- The job must belong to the brief's organization, for every writer.
-- Members of the job's organization can read its saved briefs. Rows are removed with their job.
+- The job and proposal must belong to the brief's organization, for every writer. Every brief belongs to a job, a proposal or both.
+- Members of the organization can read its saved briefs. Rows are removed with their job or proposal.
+- Converting a proposal to a job links the proposal's briefs to the new job, so the JHA starts from them.
 
-The rules are in `supabase/migrations/20261204222832_site_intel_snapshots.sql` and `supabase/migrations/20261204225746_server_authored_site_briefs.sql`. Supabase supplies `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically; without it, briefs are returned but not saved.
+The rules are in `supabase/migrations/20261204222832_site_intel_snapshots.sql` , `supabase/migrations/20261204225746_server_authored_site_briefs.sql` and `supabase/migrations/20261207052033_proposal_site_briefs.sql`. Supabase supplies `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically; without it, briefs are returned but not saved.
 
 A saved brief takes about 5 KB of database storage.
 
@@ -68,12 +70,12 @@ Errors:
 | Status | Meaning |
 | --- | --- |
 | 400 | Invalid request. |
-| 404 | `jobId` given, but the job does not exist or the user cannot see it. |
+| 404 | `jobId` or `proposalId` given, but it does not exist or the user cannot see it. |
 | 401 | Not signed in. |
 | 413 | Request body over 4 KB. |
 | 422 | Address not found. |
 | 502 | Geocoder unavailable. |
-| 503 | `jobId` given, but the job could not be checked. |
+| 503 | `jobId` or `proposalId` given, but it could not be checked. |
 
 ## Data sources
 
