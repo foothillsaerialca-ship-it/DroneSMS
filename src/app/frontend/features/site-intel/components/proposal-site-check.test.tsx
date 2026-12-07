@@ -74,6 +74,35 @@ describe('Check site on the proposal', () => {
     expect(insert?.payload).toMatchObject({ airspace_class: 'Class D', laanc_required: true, additional_authorization_required: false, organization_id: testOrganizationId, user_id: testUserId });
   });
 
+  it('opens the saved proposal with a warning when its site check could not be saved with it', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    supabaseMock.respondFunction('site-intel', () => {
+      calls += 1;
+      return calls === 1 ? { data: { ...brief, snapshot: null }, error: null } : { data: null, error: { message: 'Edge Function returned a non-2xx status code' } };
+    });
+    supabaseMock.respond((call) => (call.table === 'proposals' && call.operation === 'insert' ? { data: { id: PROPOSAL_ID }, error: null } : undefined));
+    renderWithRouter('/proposals/new');
+
+    const panel = await screen.findByRole('region', { name: 'Site check' });
+    await user.type(screen.getByLabelText('Site Address'), ADDRESS);
+    await user.click(within(panel).getByRole('button', { name: 'Check site' }));
+    await within(panel).findByLabelText('Site check result');
+    await user.click(within(panel).getByRole('button', { name: /^Apply all/ }));
+    await user.type(screen.getByLabelText('Client Name'), 'State of California');
+    await user.type(screen.getByLabelText('Proposal Name'), 'Capitol Mall roof survey');
+    // The saved proposal, as the edit page will load it.
+    supabaseMock.setTable('proposals', [{
+      id: PROPOSAL_ID, organization_id: testOrganizationId, user_id: testUserId, client_name: 'State of California', proposal_name: 'Capitol Mall roof survey',
+      service_type: 'Other', site_address: ADDRESS, status: 'Draft', hazard_assessment: [], proposal_equipment: [], proposal_personnel: [], laanc_required: true, additional_authorization_required: false
+    }]);
+    await user.click(screen.getByRole('button', { name: 'Save Proposal' }));
+
+    await vi.waitFor(() => expect(screen.getByTestId('current-location')).toHaveTextContent(`/proposals/${PROPOSAL_ID}/edit`));
+    const reopened = await screen.findByRole('region', { name: 'Site check' });
+    expect(await within(reopened).findByRole('alert')).toHaveTextContent('The proposal was saved, but its site check was not: The site brief could not be loaded.');
+  });
+
   it('shows the saved check on an existing proposal, saves each new check, and flags a changed address', async () => {
     const user = userEvent.setup();
     supabaseMock.setTable('proposals', [{

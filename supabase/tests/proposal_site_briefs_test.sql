@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: saving is done as the service role, as the site-intel Edge Function does.
 begin;
-select plan(8);
+select plan(10);
 
 insert into auth.users(id,email,aud,role) values
   ('12000000-0000-0000-0000-000000000001','proposal-brief-a@example.test','authenticated','authenticated'),
@@ -71,6 +71,19 @@ select is(
   0, 'another organization cannot read the proposal''s briefs'
 );
 reset role;
+
+-- A check that read the proposal before conversion but saves after it is still linked to the job.
+set local role service_role;
+select lives_ok(
+  pg_temp.brief_insert('22000000-0000-0000-0000-000000000001','null','''42000000-0000-0000-0000-000000000001'''),
+  'a proposal-only save after conversion is accepted'
+);
+reset role;
+select is(
+  (select count(*)::integer from public.site_intel_snapshots
+    where proposal_id='42000000-0000-0000-0000-000000000001' and job_id is null),
+  0, 'a brief saved to a converted proposal is linked to its job as it is saved'
+);
 
 -- A brief run on the proposal after conversion is saved to both, as the Edge Function does.
 select set_config('test.converted_job', (select job_id::text from converted), true);

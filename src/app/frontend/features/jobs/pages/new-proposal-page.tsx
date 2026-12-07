@@ -4,7 +4,7 @@
  * Known issues: see docs/documentation.md for audit findings that affect this module or its verification path.
  */
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@frontend/lib/supabase';
 import { getCurrentOrganizationId } from '@frontend/lib/organization';
 import { OrganizationIdentityCard } from '@frontend/features/settings/components/organization-identity-card';
@@ -327,6 +327,8 @@ function mapProposalToFormState(proposal: ProposalRecord) {
 export function NewProposalPage() {
   const navigate = useNavigate();
   const { proposalId } = useParams();
+  // Set when the proposal was saved but its site check was not; shown in the Check site panel.
+  const siteCheckWarning = (useLocation().state as { siteCheckWarning?: string } | null)?.siteCheckWarning ?? null;
   const isEditMode = Boolean(proposalId);
   const [formData, setFormData] = useState(initialFormState);
   const [hazardLibrary, setHazardLibrary] = useState<HazardLibraryEntry[]>(fallbackHazardLibrary);
@@ -715,12 +717,15 @@ export function NewProposalPage() {
 
   /**
    * Saves a site check run before a new proposal was first saved, so it carries over to the job. The airspace data does not
-   * change in the minutes between the check and the save. A failed save does not stop the proposal; it can be checked again.
+   * change in the minutes between the check and the save. A failed save does not stop the proposal; it returns the reason,
+   * so the page can say the site needs checking again.
    */
-  async function saveUnsavedSiteCheck(newProposalId: string | null) {
+  async function saveUnsavedSiteCheck(newProposalId: string | null): Promise<string | null> {
     const checkedAddress = unsavedSiteCheck.current;
-    if (!newProposalId || !checkedAddress || normalizeAddress(checkedAddress) !== normalizeAddress(formData.siteAddress)) return;
-    await runSiteBrief({ proposalId: newProposalId, address: formData.siteAddress.trim(), obstacleRadiusNm: PROPOSAL_OBSTACLE_RADIUS_NM });
+    if (!newProposalId || !checkedAddress || normalizeAddress(checkedAddress) !== normalizeAddress(formData.siteAddress)) return null;
+    const result = await runSiteBrief({ proposalId: newProposalId, address: formData.siteAddress.trim(), obstacleRadiusNm: PROPOSAL_OBSTACLE_RADIUS_NM });
+    if (!result.ok) return result.error;
+    return result.snapshot ? null : result.snapshotError ?? 'It could not be saved to this proposal.';
   }
 
   /**
@@ -830,7 +835,12 @@ export function NewProposalPage() {
         if (proposalError) throw proposalError;
       }
 
-      await saveUnsavedSiteCheck(newProposalId);
+      const siteCheckProblem = await saveUnsavedSiteCheck(newProposalId);
+      if (siteCheckProblem && newProposalId) {
+        // The proposal is saved; open it so the site can be checked again, with the reason shown in the panel.
+        navigate(`/proposals/${newProposalId}/edit`, { replace: true, state: { siteCheckWarning: `The proposal was saved, but its site check was not: ${siteCheckProblem} Check the site again to keep a record with the proposal.` } });
+        return;
+      }
       navigate('/proposals', { replace: true });
     } catch (saveError) {
       setError(getErrorMessage(saveError));
@@ -924,6 +934,8 @@ export function NewProposalPage() {
 
         <FormSection title="Airspace Review">
           <ProposalSiteCheck
+            // A new proposal that has just been saved reopens as itself, so the panel starts again from what is saved.
+            key={proposalId ?? 'new'}
             proposalId={proposalId ?? null}
             address={formData.siteAddress}
             values={{
@@ -935,6 +947,7 @@ export function NewProposalPage() {
             }}
             onApply={(field, value) => updateField(field, value)}
             onChecked={({ address, saved }) => { unsavedSiteCheck.current = saved ? null : address; }}
+            initialWarning={siteCheckWarning}
             disabled={isFormDisabled}
           />
           <SelectField label="Airspace Classification" value={formData.airspaceClass} options={airspaceClasses} onChange={(value) => updateField('airspaceClass', value)} disabled={isFormDisabled} />

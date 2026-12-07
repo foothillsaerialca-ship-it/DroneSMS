@@ -2,7 +2,8 @@
  * File purpose: The proposal's "Check site" panel. It runs a site brief for the proposal's site address and offers the
  * brief's airspace findings as suggested values for the Airspace Review fields, each with an Apply button.
  * Fallback/error behavior: nothing changes until the user applies a suggestion; a saved proposal keeps each check (the brief
- * is saved to it and carries over to the job); for a proposal not saved yet, the page saves the check with the proposal.
+ * is saved to it and carries over to the job); for a proposal not saved yet, the page saves the check with the proposal, and
+ * if that fails it opens the saved proposal with the reason shown here.
  * A failed check shows the reason and leaves the fields as they are.
  * Known issues: a proposal has no flight date, so the check is for today; weather is left to the JHA, which refreshes the brief.
  */
@@ -22,17 +23,19 @@ type Props = {
   onApply: (field: ProposalAirspaceField, value: string) => void;
   /** Called after each check with the address it ran for, and whether it was saved to the proposal. */
   onChecked?: (check: { address: string; saved: boolean }) => void;
+  /** Shown until the next check, for example when a check could not be saved with a new proposal. */
+  initialWarning?: string | null;
   disabled: boolean;
 };
 
 const buttonClass = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-brand-700 bg-white px-3 py-2 text-sm font-medium text-brand-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-9';
 const primaryButtonClass = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-brand-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-9';
 
-export function ProposalSiteCheck({ proposalId, address, values, onApply, onChecked, disabled }: Props) {
+export function ProposalSiteCheck({ proposalId, address, values, onApply, onChecked, initialWarning, disabled }: Props) {
   const [latest, setLatest] = useState<LatestBrief | null>(null);
   const [saved, setSaved] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
-  const [note, setNote] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
+  const [note, setNote] = useState<{ tone: 'error' | 'info'; text: string } | null>(initialWarning ? { tone: 'error', text: initialWarning } : null);
 
   useEffect(() => {
     if (!proposalId) return;
@@ -43,7 +46,7 @@ export function ProposalSiteCheck({ proposalId, address, values, onApply, onChec
         setLatest(result.latest);
         setSaved(true);
       }
-      if (result.error) setNote({ tone: 'error', text: result.error });
+      if (result.error) setNote((current) => current ?? { tone: 'error', text: result.error as string });
     });
     return () => {
       cancelled = true;
