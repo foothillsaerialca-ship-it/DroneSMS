@@ -33,8 +33,13 @@ type SafetyReport = {
   jobs: { name: string } | null;
 };
 
+const reportColumns = 'id,report_number,report_type,what_happened,what_we_should_know,hazard_categories,occurred_on,job_id,location_description,is_anonymous,reporter_user_id,status,acknowledgment_message,acknowledged_at,closure_summary,closed_at,root_cause,contributing_factors,created_at,jobs(name)';
+const CLOSED_PAGE_SIZE = 100;
+
 export function SafetyReportsArea({ organizationId, canReview }: { organizationId: string; canReview: boolean }) {
-  const [reports, setReports] = useState<SafetyReport[]>([]);
+  const [openReports, setOpenReports] = useState<SafetyReport[]>([]);
+  const [closedReports, setClosedReports] = useState<SafetyReport[]>([]);
+  const [hasMoreClosed, setHasMoreClosed] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [response, setResponse] = useState('');
@@ -44,26 +49,45 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Open reports are always loaded in full so none can fall out of the queue; closed history is paged.
   const load = useCallback(async () => {
     if (!organizationId || !canReview) return;
     const { data, error: loadError } = await supabase
       .from('safety_reports')
-      .select('id,report_number,report_type,what_happened,what_we_should_know,hazard_categories,occurred_on,job_id,location_description,is_anonymous,reporter_user_id,status,acknowledgment_message,acknowledged_at,closure_summary,closed_at,root_cause,contributing_factors,created_at,jobs(name)')
+      .select(reportColumns)
       .eq('organization_id', organizationId)
-      .order('created_at', { ascending: false })
-      .limit(200);
+      .in('status', [...openSafetyReportStatuses])
+      .order('created_at', { ascending: false });
     if (loadError) return setError(loadError.message);
-    setReports((data || []) as unknown as SafetyReport[]);
+    setOpenReports((data || []) as unknown as SafetyReport[]);
+  }, [organizationId, canReview]);
+
+  const loadClosed = useCallback(async (offset: number) => {
+    if (!organizationId || !canReview) return;
+    const { data, error: loadError } = await supabase
+      .from('safety_reports')
+      .select(reportColumns)
+      .eq('organization_id', organizationId)
+      .eq('status', 'Closed')
+      .order('closed_at', { ascending: false })
+      .range(offset, offset + CLOSED_PAGE_SIZE - 1);
+    if (loadError) return setError(loadError.message);
+    const page = (data || []) as unknown as SafetyReport[];
+    setClosedReports((current) => offset === 0 ? page : [...current, ...page]);
+    setHasMoreClosed(page.length === CLOSED_PAGE_SIZE);
   }, [organizationId, canReview]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (showClosed) void loadClosed(0); }, [showClosed, loadClosed]);
 
-  const visible = useMemo(
-    () => reports.filter((report) => showClosed || (openSafetyReportStatuses as readonly string[]).includes(report.status)),
-    [reports, showClosed],
-  );
-  const selected = reports.find((report) => report.id === selectedId) || null;
-  const newCount = reports.filter((report) => report.status === 'New').length;
+  async function reload() {
+    await load();
+    if (showClosed) await loadClosed(0);
+  }
+
+  const visible = useMemo(() => showClosed ? [...openReports, ...closedReports] : openReports, [openReports, closedReports, showClosed]);
+  const selected = visible.find((report) => report.id === selectedId) || null;
+  const newCount = openReports.filter((report) => report.status === 'New').length;
 
   function select(report: SafetyReport) {
     setSelectedId(report.id === selectedId ? '' : report.id);
@@ -86,7 +110,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
     if (actionError) return setError(actionError.message);
     setMessage(`${formatSafetyReportNumber(selected.report_number)} ${kind === 'acknowledge' ? 'acknowledged' : 'closed'}.`);
     setResponse('');
-    await load();
+    await reload();
   }
 
   async function saveInvestigation() {
@@ -99,7 +123,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
     setBusy(false);
     if (saveError) return setError(saveError.message);
     setMessage(`Investigation saved for ${formatSafetyReportNumber(selected.report_number)}.`);
-    await load();
+    await reload();
   }
 
   return (
@@ -167,7 +191,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
                       <p className="rounded bg-slate-50 p-2 text-slate-700"><b>Root cause:</b> {report.root_cause || 'Not recorded'}{report.contributing_factors.length ? ` · Contributing factors: ${report.contributing_factors.join(', ')}` : ''}</p>
                     ) : null}
                     {report.status !== 'New' ? (
-                      <CorrectiveActionsPanel sourceType="Safety Report" sourceRecordId={report.id} canReview={canReview} canAdd={report.status !== 'Closed'} onChanged={() => void load()} />
+                      <CorrectiveActionsPanel sourceType="Safety Report" sourceRecordId={report.id} canReview={canReview} canAdd={report.status !== 'Closed'} onChanged={() => void reload()} />
                     ) : null}
                     {report.status !== 'Closed' ? (
                       <div className="space-y-2">
@@ -186,6 +210,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
               </li>
             )) : <li className="rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-500">{showClosed ? 'No safety reports yet.' : 'No open safety reports.'}</li>}
           </ul>
+          {showClosed && hasMoreClosed ? <button type="button" className="mt-3 min-h-11 rounded-lg border border-brand-700 px-4 py-2 text-sm font-semibold text-brand-700" onClick={() => void loadClosed(closedReports.length)}>Load more closed reports</button> : null}
         </>
       )}
     </article>

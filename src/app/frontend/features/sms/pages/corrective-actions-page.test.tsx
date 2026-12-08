@@ -86,4 +86,19 @@ describe('Corrective action register', () => {
       target_action_id: 'a2', effective: true, notes: 'Flew two test sorties, link solid',
     });
   });
+
+  it('loads every unfinished action by status and pages closed history only in the All view', async () => {
+    seed(false);
+    renderWithRouter('/sms/actions');
+    const user = userEvent.setup();
+
+    await screen.findByText(/CA-001/);
+    const outstanding = supabaseMock.calls.find((call) => call.table === 'corrective_actions');
+    expect(outstanding?.filters).toContainEqual({ kind: 'in', column: 'status', value: ['Open', 'In Progress', 'Complete'] });
+    expect(screen.queryByText(/CA-003/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    expect(await screen.findByText('CA-003 · Old finding')).toBeInTheDocument();
+    expect(screen.getByText(/CA-001/)).toBeInTheDocument();
+  });
 });

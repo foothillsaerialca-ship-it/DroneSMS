@@ -52,6 +52,39 @@ begin
   return result;
 end $$;
 
+-- Events recorded before 20261031000000_part107_operational_compliance_gates were left with
+-- faa_reportability_assessed = false, and the reportability trigger refused every update to them,
+-- so their checklist could never be saved. An update that keeps such an event unassessed is now
+-- allowed; it cannot fabricate reportability evidence, and new events must still be assessed.
+-- Recording an FAA report still needs a reportability deadline, which a legacy event lacks.
+create or replace function public.z_validate_safety_event_reportability()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if not coalesce(new.faa_reportability_assessed, false)
+    and not (tg_op = 'UPDATE' and not coalesce(old.faa_reportability_assessed, false)) then
+    raise exception 'Assess Part 107 reportability before creating a Safety Event.';
+  end if;
+  if new.faa_reportability_assessed and (
+    new.occurred_at is null
+    or new.serious_injury is null
+    or new.loss_of_consciousness is null
+    or new.non_suas_property_total_loss is null
+    or new.non_suas_property_damage_cost_usd is null
+    or (new.non_suas_property_total_loss and new.non_suas_property_fair_market_value_usd is null)
+  ) then
+    raise exception 'Record the event date and each reportability answer before saving the Safety Event.';
+  end if;
+  if new.faa_reported_at is not null and new.faa_report_deadline is null then
+    raise exception 'This event does not meet the recorded Part 107 reportability criteria.';
+  end if;
+  return new;
+end
+$$;
+revoke all on function public.z_validate_safety_event_reportability() from public, anon, authenticated;
+
 revoke all on function public.valid_post_incident_checklist(jsonb) from public, anon;
 grant execute on function public.valid_post_incident_checklist(jsonb) to authenticated;
 revoke all on function public.save_post_incident_checklist(uuid, jsonb, text) from public, anon;

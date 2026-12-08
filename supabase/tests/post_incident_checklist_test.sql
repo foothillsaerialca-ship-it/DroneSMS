@@ -2,7 +2,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(7);
+select plan(10);
 
 insert into auth.users(id,email,aud,role) values
   ('18000000-0000-0000-0000-000000000001','pi-owner-a@example.test','authenticated','authenticated'),
@@ -20,8 +20,27 @@ insert into public.profiles(id,organization_id,company_name) values
 insert into public.jobs(id,organization_id,user_id,name,service_type,location,planned_date,status) values
   ('38000000-0000-0000-0000-000000000001','28000000-0000-0000-0000-000000000001','18000000-0000-0000-0000-000000000001','A job','Other','Site A',current_date,'Planned');
 
+-- A legacy event recorded before reportability assessment existed (inserted with the trigger off,
+-- as the Part 107 migration left existing rows).
+alter table public.job_safety_events disable trigger zz_validate_safety_event_reportability;
+insert into public.job_safety_events(id,organization_id,job_id,created_by,category,description,outcome,faa_reportability_assessed) values
+  ('58000000-0000-0000-0000-000000000009','28000000-0000-0000-0000-000000000001','38000000-0000-0000-0000-000000000001',
+   '18000000-0000-0000-0000-000000000001','Operational','Legacy event','Resolved',false);
+alter table public.job_safety_events enable trigger zz_validate_safety_event_reportability;
+
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"18000000-0000-0000-0000-000000000001","role":"authenticated"}',true);
+select is(
+  (select post_incident_checklist->>'site_secured' from public.save_post_incident_checklist('58000000-0000-0000-0000-000000000009','{"site_secured":"done"}')),
+  'done', 'the checklist can be saved on a legacy event that predates reportability assessment'
+);
+select is((select faa_reportability_assessed from public.job_safety_events where id='58000000-0000-0000-0000-000000000009'),
+  false, 'saving it does not mark the legacy event as assessed');
+select throws_ok(
+  $$insert into public.job_safety_events(organization_id,job_id,created_by,category,description,outcome,faa_reportability_assessed) values
+    ('28000000-0000-0000-0000-000000000001','38000000-0000-0000-0000-000000000001','18000000-0000-0000-0000-000000000001','Operational','x','Resolved',false)$$,
+  'P0001','Assess Part 107 reportability before creating a Safety Event.','new events must still be assessed'
+);
 insert into public.job_safety_events(id,organization_id,job_id,created_by,category,description,outcome,occurred_at,
   serious_injury,loss_of_consciousness,non_suas_property_damage_cost_usd,non_suas_property_total_loss,
   non_suas_property_fair_market_value_usd,faa_reportability_assessed,post_incident_checklist) values

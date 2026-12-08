@@ -1,7 +1,7 @@
 /**
  * File purpose: The organization's corrective action register: open, overdue, and awaiting-verification actions, plus the caller's own actions.
  * Fallback/error behavior: Load failures are shown inline; filters work on the records already loaded.
- * Known limitation: Loads the 500 most recent actions; older verified or cancelled actions are not listed.
+ * Known limitation: Unfinished actions are always loaded in full; verified and cancelled history is paged in the All view.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,6 +24,9 @@ import {
 
 type View = 'open' | 'mine' | 'overdue' | 'verify' | 'all';
 
+const outstandingStatuses = ['Open', 'In Progress', 'Complete'];
+const HISTORY_PAGE_SIZE = 100;
+
 const views: { id: View; label: string }[] = [
   { id: 'open', label: 'Open' },
   { id: 'mine', label: 'Assigned to me' },
@@ -36,28 +39,48 @@ export function CorrectiveActionsPage() {
   const { session } = useAuth();
   const personnel = usePersonnelOptions();
   const [actions, setActions] = useState<CorrectiveAction[]>([]);
+  const [history, setHistory] = useState<CorrectiveAction[]>([]);
+  const [hasMoreHistory, setHasMoreHistory] = useState(false);
   const [canReview, setCanReview] = useState(false);
   const [view, setView] = useState<View>('open');
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
-  const load = useCallback(async () => {
+  // Unfinished actions are loaded in full, so counts and every working view are complete.
+  const loadOutstanding = useCallback(async () => {
     const { data, error: loadError } = await supabase.from('corrective_actions').select(correctiveActionColumns)
-      .order('created_at', { ascending: false }).limit(500);
+      .in('status', outstandingStatuses).order('created_at', { ascending: false });
     if (loadError) return setError(loadError.message);
     setError(null);
     setActions((data || []) as unknown as CorrectiveAction[]);
   }, []);
 
+  const loadHistory = useCallback(async (offset: number) => {
+    const { data, error: loadError } = await supabase.from('corrective_actions').select(correctiveActionColumns)
+      .in('status', ['Verified', 'Cancelled']).order('updated_at', { ascending: false })
+      .range(offset, offset + HISTORY_PAGE_SIZE - 1);
+    if (loadError) return setError(loadError.message);
+    const page = (data || []) as unknown as CorrectiveAction[];
+    setHistory((current) => offset === 0 ? page : [...current, ...page]);
+    setHasMoreHistory(page.length === HISTORY_PAGE_SIZE);
+  }, []);
+
+  useEffect(() => { if (view === 'all') void loadHistory(0); }, [view, loadHistory]);
+
+  const load = useCallback(async () => {
+    await loadOutstanding();
+    if (view === 'all') await loadHistory(0);
+  }, [loadOutstanding, loadHistory, view]);
+
   useEffect(() => {
     if (!session?.user.id) return;
-    void load();
+    void loadOutstanding();
     void supabase.from('profiles').select('organization_id').eq('id', session.user.id).single().then(async ({ data }) => {
       if (!data?.organization_id) return;
       const { data: reviewer } = await supabase.rpc('is_organization_safety_manager', { target_organization_id: String(data.organization_id) });
       setCanReview(reviewer === true);
     });
-  }, [session?.user.id, load]);
+  }, [session?.user.id, loadOutstanding]);
 
   const myPersonnelIds = useMemo(
     () => new Set(personnel.filter((person) => person.user_id && person.user_id === session?.user.id).map((person) => person.id)),
@@ -77,7 +100,7 @@ export function CorrectiveActionsPage() {
       case 'verify': return action.status === 'Complete';
       default: return true;
     }
-  });
+  }).concat(view === 'all' ? history : []);
 
   async function addOther(draft: CorrectiveActionDraft) {
     const { error: createError } = await supabase.rpc('create_corrective_action', correctiveActionRpcArgs('Other', null, draft));
@@ -125,6 +148,7 @@ export function CorrectiveActionsPage() {
         <div className="mt-4">
           <CorrectiveActionList actions={visible} personnel={personnel} canReview={canReview} onChanged={load} showSource
             emptyText={view === 'all' ? 'No corrective actions yet.' : 'Nothing here right now.'} />
+          {view === 'all' && hasMoreHistory ? <button type="button" className="mt-3 min-h-11 rounded-lg border border-brand-700 px-4 py-2 text-sm font-semibold text-brand-700" onClick={() => void loadHistory(history.length)}>Load more closed actions</button> : null}
         </div>
       </article>
     </section>
