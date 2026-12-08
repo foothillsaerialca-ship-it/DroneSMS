@@ -12,12 +12,12 @@ import { SafetyAssuranceArea } from '../components/safety-assurance-area';
 import { SafetyReportsArea } from '../components/safety-reports-area';
 
 type Member = { id: string; full_name: string };
-const pillars = [
-  { title: 'Safety Policy & Objectives', items: ['Safety Policy Statement', 'Safety Objectives'] },
-  { title: 'Safety Risk Management', items: ['Hazard Identification & Control Planning', 'Controls-in-Place Verification'] },
-  { title: 'Safety Assurance', items: ['Internal Audit Program', 'Corrective Action Process'] },
-  { title: 'Safety Promotion', items: ['Training Program Summary', 'Safety Meeting Frequency'] }
-] as const;
+const pillars: { title: string; items: { label: string; to?: string; note?: string }[] }[] = [
+  { title: 'Safety Policy & Objectives', items: [{ label: 'Safety Policy Statement', note: 'On this page' }, { label: 'Safety Objectives', to: '/sms/performance' }] },
+  { title: 'Safety Risk Management', items: [{ label: 'Hazard Identification & Control Planning', to: '/jobs', note: 'Job JHAs' }, { label: 'Controls-in-Place Verification', note: 'On this page' }] },
+  { title: 'Safety Assurance', items: [{ label: 'Safety Performance Indicators', to: '/sms/performance' }, { label: 'Internal Audit Program', to: '/sms/audits' }, { label: 'Corrective Action Process', to: '/sms/actions' }] },
+  { title: 'Safety Promotion', items: [{ label: 'Training Program Summary', to: '/personnel' }, { label: 'Safety Meetings', to: '/sms/meetings' }, { label: 'Safety Bulletins', to: '/sms/bulletins' }] }
+];
 
 export function SmsPage() {
   const { session } = useAuth();
@@ -107,7 +107,7 @@ export function SmsPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-      <header><p className="text-sm font-medium uppercase tracking-wide text-brand-700">Safety Management System</p><h1 className="mt-1 text-2xl font-semibold text-brand-900">SMS Program</h1><p className="mt-2 text-sm text-slate-600">Manage the organization’s safety responsibilities and program across the four SMS pillars.</p><nav className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="SMS registers"><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/actions">Corrective Actions</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/moc">Management of Change</Link></nav></header>
+      <header><p className="text-sm font-medium uppercase tracking-wide text-brand-700">Safety Management System</p><h1 className="mt-1 text-2xl font-semibold text-brand-900">SMS Program</h1><p className="mt-2 text-sm text-slate-600">Manage the organization’s safety responsibilities and program across the four SMS pillars.</p><nav className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="SMS registers"><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/actions">Corrective Actions</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/moc">Management of Change</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/performance">Safety Performance</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/audits">Internal Audits</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/meetings">Safety Meetings</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/bulletins">Safety Bulletins</Link></nav></header>
       {error ? <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
       {message ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{message}</p> : null}
       {organizationId ? <SafetyReportsArea organizationId={organizationId} canReview={canReview} /> : null}
@@ -128,7 +128,7 @@ export function SmsPage() {
           {canManage ? <button className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={saving}>{saving ? 'Saving...' : 'Save SMS Language'}</button> : <p className="text-sm text-slate-500">Only the organization owner can edit SMS program language.</p>}
         </form>
       </article>
-      <div className="grid gap-4 sm:grid-cols-2">{pillars.map((pillar) => <article key={pillar.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><h2 className="font-semibold text-brand-900">{pillar.title}</h2><div className="mt-3 space-y-2">{pillar.items.map((item) => <div key={item} className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3"><span className="text-sm text-slate-700">{item}</span><span className="shrink-0 text-xs font-semibold uppercase text-slate-400">Coming Soon</span></div>)}</div></article>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2">{pillars.map((pillar) => <article key={pillar.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><h2 className="font-semibold text-brand-900">{pillar.title}</h2><div className="mt-3 space-y-2">{pillar.items.map((item) => item.to ? <Link key={item.label} to={item.to} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 hover:border-brand-700"><span className="text-sm font-medium text-brand-800">{item.label}</span><span className="shrink-0 text-xs font-semibold uppercase text-brand-700">{item.note ?? 'Open'}</span></Link> : <div key={item.label} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3"><span className="text-sm text-slate-700">{item.label}</span><span className="shrink-0 text-xs font-semibold uppercase text-slate-500">{item.note}</span></div>)}</div></article>)}</div>
     </section>
   );
 }

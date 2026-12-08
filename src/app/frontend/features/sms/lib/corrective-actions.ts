@@ -29,7 +29,7 @@ export const correctiveActionTypes = [
 ] as const;
 
 export const correctiveActionStatuses = ['Open', 'In Progress', 'Complete', 'Verified', 'Cancelled'] as const;
-export const correctiveActionSourceTypes = ['Safety Report', 'Safety Event', 'Safety Assurance Review', 'Other'] as const;
+export const correctiveActionSourceTypes = ['Safety Report', 'Safety Event', 'Safety Assurance Review', 'Internal Audit', 'Other'] as const;
 
 export type CorrectiveActionStatus = (typeof correctiveActionStatuses)[number];
 export type CorrectiveActionSourceType = (typeof correctiveActionSourceTypes)[number];
@@ -63,6 +63,18 @@ export function correctiveActionRpcArgs(sourceType: CorrectiveActionSourceType, 
   return {
     source_type_value: sourceType,
     source_record_id: sourceRecordId || undefined,
+    title_value: draft.title.trim(),
+    action_type_value: draft.actionType,
+    description_value: draft.description.trim() || undefined,
+    owner_personnel_id_value: draft.ownerPersonnelId || undefined,
+    due_date_value: draft.dueDate || undefined,
+  };
+}
+
+/** Arguments for the raise_audit_finding_action database function. */
+export function auditFindingActionRpcArgs(findingId: string, draft: CorrectiveActionDraft) {
+  return {
+    target_finding_id: findingId,
     title_value: draft.title.trim(),
     action_type_value: draft.actionType,
     description_value: draft.description.trim() || undefined,
