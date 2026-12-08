@@ -54,6 +54,12 @@ test('only the latest validated record of a course counts', () => {
   assert.equal(currencyStatus(pilot, [record({ status: 'Cancelled', expires_on: '2020-01-01' })], daysUntil).level, 'green');
 });
 
+test('the same course on another aircraft class does not renew an expired one', () => {
+  const heavy = record({ id: 'h', course_name: 'Type refresher', training_category: 'Aircraft type', aircraft_class: 'Heavy multirotor', completed_on: '2025-01-01', expires_on: '2026-01-01' });
+  const vtol = record({ id: 'v', course_name: 'Type refresher', training_category: 'Aircraft type', aircraft_class: 'VTOL', completed_on: '2026-06-01', expires_on: '2028-06-01' });
+  assert.deepEqual(currencyStatus(pilot, [heavy, vtol], daysUntil), { level: 'red', issues: [{ level: 'red', message: 'Type refresher: expired 2026-01-01' }] });
+});
+
 test('qualifications and wind limits', () => {
   const qualifications = [
     { id: 'q1', personnel_id: 'p', aircraft_class: 'Heavy multirotor', tier: 'Supervised', max_wind_mph: 12, notes: null, granted_at: '', revoked_at: '2026-01-01', revoke_reason: 'Superseded' },

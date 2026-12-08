@@ -32,6 +32,8 @@ type Flight = {
   logged_by: string | null;
   voided_at: string | null;
   void_reason: string | null;
+  pilot: { full_name: string } | null;
+  aircraft: { name: string } | null;
 };
 type CrewMember = { personnel_id: string; assigned_role: string; personnel: { id: string; full_name: string } | null };
 type Aircraft = { equipment_id: string; equipment: { id: string; name: string; equipment_type: string; aircraft_class: string | null; maximum_wind_speed_mph: number | string | null } | null };
@@ -62,7 +64,7 @@ export function JobFlightLog({ jobId, organizationId }: { jobId: string; organiz
 
   const load = useCallback(async () => {
     const [flightResult, crewResult, aircraftResult] = await Promise.all([
-      supabase.from('job_flights').select('id,flight_number,pilot_personnel_id,aircraft_equipment_id,takeoff_at,landed_at,duration_minutes,had_anomaly,anomaly_description,notes,logged_by,voided_at,void_reason')
+      supabase.from('job_flights').select('id,flight_number,pilot_personnel_id,aircraft_equipment_id,takeoff_at,landed_at,duration_minutes,had_anomaly,anomaly_description,notes,logged_by,voided_at,void_reason,pilot:personnel!pilot_personnel_id(full_name),aircraft:equipment!aircraft_equipment_id(name)')
         .eq('job_id', jobId).order('takeoff_at'),
       supabase.from('job_personnel').select('personnel_id,assigned_role,personnel(id,full_name)').eq('job_id', jobId),
       supabase.from('job_equipment').select('equipment_id,equipment(id,name,equipment_type,aircraft_class,maximum_wind_speed_mph)').eq('job_id', jobId),
@@ -93,8 +95,9 @@ export function JobFlightLog({ jobId, organizationId }: { jobId: string; organiz
     return Array.from(seen.values());
   }, [crew]);
   const pilots = people.filter((person) => person.isRpic);
-  const nameOf = (id: string) => people.find((person) => person.id === id)?.name || 'Former crew member';
-  const aircraftName = (id: string) => aircraft.find((row) => row.equipment_id === id)?.equipment?.name || 'Aircraft no longer assigned';
+  // Names come from each flight's own pilot and aircraft, so flights keep them after the crew or aircraft leaves the job.
+  const nameOf = (flight: Flight) => flight.pilot?.full_name || people.find((person) => person.id === flight.pilot_personnel_id)?.name || 'Pilot record unavailable';
+  const aircraftName = (flight: Flight) => flight.aircraft?.name || aircraft.find((row) => row.equipment_id === flight.aircraft_equipment_id)?.equipment?.name || 'Aircraft record unavailable';
   const activeFlights = flights.filter((flight) => !flight.voided_at);
   const totalMinutes = totalFlightMinutes(flights);
 
@@ -241,7 +244,7 @@ export function JobFlightLog({ jobId, organizationId }: { jobId: string; organiz
             <article key={flight.id} className={`rounded-lg border p-3 text-sm ${flight.voided_at ? 'border-slate-200 bg-slate-50 text-slate-500' : 'border-slate-200 bg-white'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <b className={flight.voided_at ? 'line-through' : 'text-slate-900'}>
-                  Flight {flight.flight_number} · {nameOf(flight.pilot_personnel_id)} · {aircraftName(flight.aircraft_equipment_id)}
+                  Flight {flight.flight_number} · {nameOf(flight)} · {aircraftName(flight)}
                 </b>
                 <span className="text-xs text-slate-500">
                   {new Date(flight.takeoff_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · {formatDuration(flight.duration_minutes)}

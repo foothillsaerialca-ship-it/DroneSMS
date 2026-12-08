@@ -86,6 +86,19 @@ describe('Job flight log', () => {
     expect(supabaseMock.rpcCalls.find((item) => item.name === 'void_job_flight')?.args).toEqual({ target_flight_id: 'f1', reason: 'Wrong aircraft' });
   });
 
+  it('keeps pilot and aircraft names on flights after they leave the job', async () => {
+    seed();
+    supabaseMock.setTable('job_personnel', []);
+    supabaseMock.setTable('job_equipment', []);
+    supabaseMock.setTable('job_flights', [{
+      job_id: 'job-1', id: 'f9', flight_number: 9, pilot_personnel_id: 'p-gone', aircraft_equipment_id: 'd-gone', takeoff_at: '2026-12-01T16:00:00Z', landed_at: '2026-12-01T16:20:00Z',
+      duration_minutes: '20.0', had_anomaly: false, anomaly_description: null, notes: null, logged_by: 'user-2', voided_at: null, void_reason: null,
+      pilot: { full_name: 'Former Pilot' }, aircraft: { name: 'Retired Mapper' },
+    }]);
+    mount();
+    expect(await screen.findByText('Flight 9 · Former Pilot · Retired Mapper')).toBeInTheDocument();
+  });
+
   it('lets a Safety Manager void any active flight', async () => {
     seed({ reviewer: true });
     mount();

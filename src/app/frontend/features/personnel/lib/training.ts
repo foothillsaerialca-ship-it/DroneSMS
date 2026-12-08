@@ -82,7 +82,7 @@ function dateIssue(label: string, date: string | null, missingIsRed: boolean, da
 
 /**
  * Red when something required has lapsed, yellow when something is due soon or waiting on someone, green otherwise.
- * Only the latest validated record of each course counts, so renewing a course clears an older expiry.
+ * Only the latest validated record of each course (per aircraft class) counts, so renewing a course clears an older expiry.
  */
 export function currencyStatus(person: CurrencyPerson, records: TrainingRecord[], daysUntil: (date: string) => number = daysUntilLocalDate): CurrencyStatus {
   const issues: CurrencyStatus['issues'] = [];
@@ -97,7 +97,8 @@ export function currencyStatus(person: CurrencyPerson, records: TrainingRecord[]
 
   const latestByCourse = new Map<string, TrainingRecord>();
   for (const record of records.filter((item) => item.status === 'Validated')) {
-    const key = `${record.training_category}|${record.course_name.trim().toLowerCase()}`;
+    // Same course on a different aircraft class is a separate requirement, not a renewal.
+    const key = `${record.training_category}|${record.aircraft_class ?? ''}|${record.course_name.trim().toLowerCase()}`;
     const current = latestByCourse.get(key);
     if (!current || String(record.completed_on) > String(current.completed_on)) latestByCourse.set(key, record);
   }
