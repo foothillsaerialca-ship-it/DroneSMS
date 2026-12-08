@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(20);
+select plan(21);
 
 insert into auth.users(id,email,aud,role) values
   ('1c000000-0000-0000-0000-000000000001','sp-owner-a@example.test','authenticated','authenticated'),
@@ -91,10 +91,10 @@ select is((select jsonb_array_length(public.safety_bulletin_draft(date_trunc('qu
 create temp table bulletin on commit drop as
   select * from public.publish_safety_bulletin(
     date_trunc('quarter', current_date)::date, 'Q bulletin', 'What we learned',
-    array['6c000000-0000-0000-0000-000000000002']::uuid[], '{}'::uuid[],
+    array['6c000000-0000-0000-0000-000000000001']::uuid[], '{}'::uuid[],
     jsonb_build_object('6c000000-0000-0000-0000-000000000001', 'Survey the area for structures before launch.'));
 grant select on bulletin to authenticated;
-select is((select jsonb_array_length(content -> 'lessons') from bulletin), 1, 'excluded lessons are left out');
+select is((select jsonb_array_length(content -> 'lessons') from bulletin), 1, 'only the lessons the Safety Manager chose are published');
 select is((select content -> 'lessons' -> 0 ->> 'lesson' from bulletin), 'Survey the area for structures before launch.', 'a rewritten lesson replaces the closure summary');
 select ok((select content::text not like '%6c000000%' and content::text not like '%Smith%' from bulletin),
   'published content has no record ids or reporter text');
@@ -103,8 +103,10 @@ select throws_ok(
   'P0001','A bulletin is already published for this quarter. Withdraw it before publishing again.','one bulletin per quarter'
 );
 select public.withdraw_safety_bulletin((select id from bulletin), 'Wrong lesson');
-select lives_ok($$select public.publish_safety_bulletin(date_trunc('quarter', current_date)::date, 'Corrected', 'Second try')$$,
-  'a withdrawn bulletin can be replaced');
+select is((select jsonb_array_length(content -> 'lessons') from public.publish_safety_bulletin(date_trunc('quarter', current_date)::date, 'Corrected', 'Second try')), 0,
+  'a withdrawn bulletin can be replaced, and lessons nobody chose are left out');
+select is((select jsonb_array_length(content -> 'improvements') from public.safety_bulletins where title = 'Corrected'), 0,
+  'improvements nobody chose are left out');
 
 select * from finish();
 rollback;

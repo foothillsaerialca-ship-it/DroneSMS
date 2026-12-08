@@ -58,7 +58,7 @@ describe('Safety Bulletins page', () => {
     await user.click(within(form).getByRole('button', { name: 'Publish Bulletin' }));
 
     const call = supabaseMock.rpcCalls.find((entry) => entry.name === 'publish_safety_bulletin');
-    expect(call?.args).toMatchObject({ excluded_report_ids: ['r2'], lesson_overrides: { r1: 'Walk the site before launch.' } });
+    expect(call?.args).toMatchObject({ included_report_ids: ['r1'], included_action_ids: [], lesson_overrides: { r1: 'Walk the site before launch.' } });
     expect(await screen.findByRole('status')).toHaveTextContent('Safety bulletin published to all members.');
   });
 });

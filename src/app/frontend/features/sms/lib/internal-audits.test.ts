@@ -45,7 +45,7 @@ test('meeting validation and the regular meeting schedule', () => {
   assert.equal(meetingSchedule([], 30, today).state, 'None held');
 });
 
-test('publishing sends exclusions and only changed rewrites of included lessons', () => {
+test('publishing sends only the reviewed, included items and changed rewrites', () => {
   const draft: BulletinDraft = {
     period_start: '2026-10-01', period_end: '2026-12-31',
     totals: { flights: 1, flight_hours: 1, safety_events: 0, reports: 2, near_misses: 1, reports_closed: 2, actions_completed: 1 },
@@ -62,7 +62,8 @@ test('publishing sends exclusions and only changed rewrites of included lessons'
   assert.equal(args.title_value, 'Q4');
   assert.equal(args.introduction_value, undefined);
   assert.deepEqual(args.lesson_overrides, { r1: 'Survey the site first.' });
-  assert.deepEqual(args.excluded_report_ids, ['r2']);
+  assert.deepEqual(args.included_report_ids, ['r1', 'r3']);
+  assert.deepEqual(args.included_action_ids, []);
   assert.deepEqual(hazardCategoryCounts(draft.lessons)[0], { category: 'Site or obstacles', count: 2 });
   assert.equal(defaultBulletinTitle('Q4 2026'), 'Safety Bulletin — Q4 2026');
 });

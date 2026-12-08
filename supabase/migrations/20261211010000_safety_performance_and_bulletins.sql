@@ -208,8 +208,8 @@ begin
 end $$;
 
 -- The de-identified bulletin content for one quarter, as a Safety Manager would review it before
--- publishing. Lessons carry their report id only so the Safety Manager can leave one out or
--- rewrite it; publish_safety_bulletin removes the ids.
+-- publishing. Lessons carry their report id so the Safety Manager can choose and rewrite them;
+-- publish_safety_bulletin publishes only the chosen ids and removes them from the content.
 create or replace function public.safety_bulletin_draft(target_period_start date)
 returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $$
@@ -266,14 +266,16 @@ begin
 end $$;
 
 -- Publishes the bulletin for one quarter. The content is rebuilt here from the records, so it
--- holds only what safety_bulletin_draft would show, minus the excluded items, with any rewritten
--- lessons, and with the record ids removed. lesson_overrides maps a report id to replacement text.
+-- holds only what safety_bulletin_draft would show, limited to the lessons and improvements the
+-- Safety Manager reviewed and chose (included_report_ids, included_action_ids), with any rewritten
+-- lessons, and with the record ids removed. A report closed after the draft was reviewed is left
+-- out, because nobody has checked its lesson. lesson_overrides maps a report id to replacement text.
 create or replace function public.publish_safety_bulletin(
   target_period_start date,
   title_value text,
   introduction_value text default null,
-  excluded_report_ids uuid[] default '{}',
-  excluded_action_ids uuid[] default '{}',
+  included_report_ids uuid[] default '{}',
+  included_action_ids uuid[] default '{}',
   lesson_overrides jsonb default '{}'
 ) returns public.safety_bulletins
 language plpgsql security definer set search_path = pg_catalog, public as $$
@@ -302,12 +304,12 @@ begin
     order by ordinality), '[]'::jsonb)
   into lessons
   from jsonb_array_elements(draft -> 'lessons') with ordinality as l(item, ordinality)
-  where not ((item ->> 'report_id')::uuid = any(coalesce(excluded_report_ids, '{}')));
+  where (item ->> 'report_id')::uuid = any(coalesce(included_report_ids, '{}'));
 
   select coalesce(jsonb_agg(item - 'action_id' order by ordinality), '[]'::jsonb)
   into improvements
   from jsonb_array_elements(draft -> 'improvements') with ordinality as i(item, ordinality)
-  where not ((item ->> 'action_id')::uuid = any(coalesce(excluded_action_ids, '{}')));
+  where (item ->> 'action_id')::uuid = any(coalesce(included_action_ids, '{}'));
 
   if jsonb_array_length(lessons) = 0 and jsonb_array_length(improvements) = 0
     and nullif(btrim(coalesce(introduction_value, '')), '') is null then

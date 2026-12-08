@@ -23,21 +23,30 @@ export type SafetyBulletin = {
 
 export type BulletinChoices = { excludedReports: string[]; excludedActions: string[]; rewrites: Record<string, string> };
 
-/** Arguments for publish_safety_bulletin. Rewrites are sent only for included lessons that were changed. */
+/**
+ * Arguments for publish_safety_bulletin. Only the lessons and improvements shown in this draft and not left out are
+ * sent, so anything added to the records after the draft was built is not published unreviewed. Rewrites are sent
+ * only for included lessons that were changed.
+ */
 export function publishBulletinArgs(periodStart: string, title: string, introduction: string, draft: BulletinDraft, choices: BulletinChoices) {
   const overrides: Record<string, string> = {};
+  const includedReports: string[] = [];
   for (const lesson of draft.lessons) {
     const id = lesson.report_id;
     if (!id || choices.excludedReports.includes(id)) continue;
+    includedReports.push(id);
     const rewrite = choices.rewrites[id]?.trim();
     if (rewrite && rewrite !== lesson.lesson.trim()) overrides[id] = rewrite;
   }
+  const includedActions = draft.improvements
+    .map((item) => item.action_id)
+    .filter((id): id is string => Boolean(id) && !choices.excludedActions.includes(id as string));
   return {
     target_period_start: periodStart,
     title_value: title.trim(),
     introduction_value: introduction.trim() || undefined,
-    excluded_report_ids: choices.excludedReports,
-    excluded_action_ids: choices.excludedActions,
+    included_report_ids: includedReports,
+    included_action_ids: includedActions,
     lesson_overrides: overrides,
   };
 }

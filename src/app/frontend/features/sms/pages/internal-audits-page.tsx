@@ -26,7 +26,7 @@ import {
 
 const input = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm';
 const card = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6';
-type Person = { id: string; full_name: string };
+type Person = { id: string; full_name: string; status?: string | null };
 type AuditDraft = { id: string | null; title: string; plannedOn: string; scope: string; areas: string[]; auditorId: string };
 
 const statusTone: Record<string, string> = {
@@ -167,7 +167,8 @@ export function InternalAuditsPage() {
     const organizationId = userId ? await getCurrentOrganizationId(userId).catch(() => null) : null;
     const [auditResult, peopleResult, managerResult] = await Promise.all([
       supabase.from('internal_audits').select('id,audit_number,title,scope,areas,planned_on,auditor_personnel_id,status,summary,completed_on,cancel_reason').order('planned_on', { ascending: false }),
-      supabase.from('personnel').select('id,full_name').eq('status', 'Active').order('full_name'),
+      // Everyone, so a former auditor keeps their name on past audits; only active people can be chosen.
+      supabase.from('personnel').select('id,full_name,status').order('full_name'),
       organizationId ? supabase.rpc('is_organization_safety_manager', { target_organization_id: organizationId }) : Promise.resolve({ data: false, error: null }),
     ]);
     if (auditResult.error || peopleResult.error) return setError((auditResult.error || peopleResult.error)!.message);
@@ -225,7 +226,7 @@ export function InternalAuditsPage() {
             <label className="block font-medium text-slate-700">Auditor
               <select className={input} value={draft.auditorId} onChange={(event) => setDraft({ ...draft, auditorId: event.target.value })}>
                 <option value="">Not assigned</option>
-                {people.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
+                {people.filter((person) => person.status === 'Active' || person.id === draft.auditorId).map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
               </select>
             </label>
             <fieldset className="sm:col-span-2">

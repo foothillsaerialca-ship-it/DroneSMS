@@ -23,7 +23,7 @@ import {
 
 const input = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm';
 const card = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6';
-type Person = { id: string; full_name: string };
+type Person = { id: string; full_name: string; status: string | null };
 type JobOption = { id: string; name: string };
 
 const scheduleText = {
@@ -56,7 +56,8 @@ export function SafetyMeetingsPage() {
     if (!organizationId) return setError('Organization setup is required.');
     const [meetingResult, peopleResult, jobResult, organizationResult, managerResult] = await Promise.all([
       supabase.from('safety_meetings').select('id,held_on,meeting_type,topics,notes,led_by_personnel_id,job_id,recorded_by,voided_at,void_reason,safety_meeting_attendees(personnel_id),jobs(name)').order('held_on', { ascending: false }),
-      supabase.from('personnel').select('id,full_name').eq('status', 'Active').order('full_name'),
+      // Everyone, so former members keep their names in past meetings; only active people can be chosen.
+      supabase.from('personnel').select('id,full_name,status').order('full_name'),
       supabase.from('jobs').select('id,name').order('planned_date', { ascending: false }).limit(50),
       supabase.from('organizations').select('safety_meeting_interval_days').eq('id', organizationId).maybeSingle(),
       supabase.rpc('is_organization_safety_manager', { target_organization_id: organizationId }),
@@ -116,7 +117,8 @@ export function SafetyMeetingsPage() {
   }
 
   const schedule = meetingSchedule(meetings, intervalDays, today);
-  const nameOf = (id: string | null) => people.find((person) => person.id === id)?.full_name ?? 'Former member';
+  const nameOf = (id: string | null) => people.find((person) => person.id === id)?.full_name ?? 'Unknown person';
+  const activePeople = people.filter((person) => person.status === 'Active');
   const visible = meetings.filter((meeting) => showVoided || !meeting.voided_at);
 
   return (
@@ -161,7 +163,7 @@ export function SafetyMeetingsPage() {
             <fieldset className="sm:col-span-2">
               <legend className="font-medium text-slate-700">Attendees</legend>
               <div className="mt-1 grid gap-1 sm:grid-cols-3">
-                {people.map((person) => (
+                {activePeople.map((person) => (
                   <label key={person.id} className="flex items-center gap-2"><input type="checkbox" checked={draft.attendeeIds.includes(person.id)} onChange={() => setDraft({ ...draft, attendeeIds: draft.attendeeIds.includes(person.id) ? draft.attendeeIds.filter((id) => id !== person.id) : [...draft.attendeeIds, person.id] })} />{person.full_name}</label>
                 ))}
               </div>
@@ -169,7 +171,7 @@ export function SafetyMeetingsPage() {
             <label className="block font-medium text-slate-700">Led by
               <select className={input} value={draft.ledBy} onChange={(event) => setDraft({ ...draft, ledBy: event.target.value })}>
                 <option value="">Not recorded</option>
-                {people.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
+                {activePeople.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
               </select>
             </label>
             <label className="block font-medium text-slate-700">Job (optional)
