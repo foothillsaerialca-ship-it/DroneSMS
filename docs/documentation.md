@@ -96,7 +96,9 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/jobs/:jobId/templates/jha` | Authenticated | Multi-step JHA |
 | `/jobs/:jobId/templates/preflight` | Authenticated | Pre-flight checklist |
 | `/personnel`, `/equipment` | Authenticated | Resource repositories |
-| `/sms` | Authenticated | SMS role and program language |
+| `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
+| `/sms/actions` | Authenticated | Corrective action register: open, overdue, assigned to me, and awaiting verification |
+| `/sms/report` | Authenticated | Quick near-miss, hazard, and safety-concern report (optionally anonymous) and the reporter's own report status |
 | `/settings/account` | Authenticated | Account security and future placeholders |
 | `/settings/organization` | Authenticated | Organization settings |
 | `/reports` | Authenticated | Placeholder report page |
@@ -212,6 +214,39 @@ from granted g join auth.users u on u.id = g.user_id;
 ```
 
 This also records the grant in the admin activity log, like every later grant. After that, admins add and remove other admins from the Admin page.
+
+### `20261208010000_phase1_quick_wins.sql`
+
+Phase 1 quick wins from `docs/roadmap.md`: adds `organizations.just_culture_statement` (default text matches `DEFAULT_JUST_CULTURE_STATEMENT`), adds the MOC change type "Software, firmware, or automation update", and makes `save_preflight_checklist` require the first aid kit, fire extinguisher, and PPE items on completion. Checklists completed earlier stay valid; their packets show those items as "Not recorded".
+
+### `20261208020000_safety_reports.sql`
+
+Adds `safety_reports` (SR-### numbers) for low-friction near-miss, hazard, and safety-concern reports.
+
+- `submit_safety_report` is open to every member. Two prompts are required; categories, date, job, and location are optional. An anonymous report stores no reporter identity, so it cannot be followed or traced.
+- Named reporters can read their own reports; Safety Managers (owner, admin, safety_manager roles, and the designated Safety Manager) read all of the organization's reports.
+- `acknowledge_safety_report` (New → Acknowledged, message required) and `close_safety_report` (summary required) are Safety Manager only. The reporter sees the acknowledgment and the closure summary.
+- Injury and damage incidents stay on job Safety Events, which carry the Part 107 reportability assessment.
+
+### `20261208030000_corrective_actions.sql`
+
+Adds investigations and corrective actions (CA-### numbers).
+
+- `safety_reports` and `hazard_library_reviews` (safety event reviews) gain `root_cause` and `contributing_factors`. `valid_contributing_factors` holds the factor list, which must match `contributingFactorOptions`. `record_safety_report_investigation` moves a report to Investigating.
+- `corrective_actions` links to exactly one source: a safety report, a safety event, a Safety Assurance review, or Other. Each action has a type, an optional owner from active personnel, and a due date. The job is copied from the source for context.
+- Workflow: Safety Managers create actions (`create_corrective_action`). The owner or a Safety Manager starts and completes them (`update_corrective_action_progress`); completion needs evidence. A Safety Manager verifies effectiveness or returns the action for more work (`verify_corrective_action`), or cancels it with a reason (`cancel_corrective_action`).
+- `corrective_action_activity` logs every step.
+- `close_safety_report` now refuses while any of the report's actions is not verified or cancelled.
+- Every member can read the organization's actions; all writes go through the functions.
+
+### `20261208040000_post_incident_checklist.sql`
+
+Adds a post-incident checklist to job Safety Events.
+
+- `post_incident_checklist` is JSON. Each item is `done` or `not_applicable`; a missing item is outstanding. The items are: scene made safe, injured people cared for, site secured, evidence preserved, photos taken, conditions recorded, witnesses recorded, and notifications made.
+- `post_incident_notes` holds free-text notes.
+- `valid_post_incident_checklist` checks the JSON on insert and update. Its keys must match `postIncidentChecklistItems`.
+- The checklist can be started when the event is recorded. It is finished later through `save_post_incident_checklist`, which needs the owner, admin, safety_manager, or operator role.
 
 ## Dependencies
 

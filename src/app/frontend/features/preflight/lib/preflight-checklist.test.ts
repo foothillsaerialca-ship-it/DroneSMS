@@ -54,3 +54,17 @@ test('incomplete or failed checklist completion does not offer the readiness nex
 test('successful and previously completed checklists link to the existing readiness section', () => {
   assert.equal(getPostChecklistDestination('job-123', 'Complete'), '/jobs/job-123/hub#ready-to-operate');
 });
+
+test('safety equipment items are required to complete a new checklist', () => {
+  assert.match(getCompletionError({ ...resolved(), first_aid_kit_on_site: null }) ?? '', /First aid kit on site/);
+  assert.match(getCompletionError({ ...resolved(), required_ppe_worn: 'not_confirmed' }) ?? '', /Required PPE worn by crew/);
+  assert.equal(getCompletionError({ ...resolved(), fire_extinguisher_on_site: 'not_applicable' }), null);
+});
+
+test('checklists completed before the safety equipment items say so in the packet', () => {
+  const legacyComplete = buildPreflightPacketRows({ status: 'Complete', checklist_states: { aircraft_selected: 'confirmed' } });
+  const equipmentRows = legacyComplete.filter(([label]) => ['First aid kit on site', 'Fire extinguisher on site', 'Required PPE worn by crew'].includes(label));
+  assert.deepEqual(equipmentRows.map((row) => row[1]), Array(3).fill('Not recorded (checklist predates this item)'));
+  const draft = buildPreflightPacketRows({ status: 'Draft', checklist_states: {} });
+  assert.equal(draft.find(([label]) => label === 'First aid kit on site')?.[1], 'Unresolved');
+});

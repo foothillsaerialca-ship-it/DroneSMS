@@ -24,6 +24,8 @@ import { SettingsPage } from './frontend/features/settings/pages/settings-page';
 import { AccountSettingsPage } from './frontend/features/settings/pages/account-settings-page';
 import { SmsPage } from './frontend/features/sms/pages/sms-page';
 import { MocRegisterPage } from './frontend/features/sms/pages/moc-register-page';
+import { SafetyReportPage } from './frontend/features/sms/pages/safety-report-page';
+import { CorrectiveActionsPage } from './frontend/features/sms/pages/corrective-actions-page';
 import { MocDetailPage } from './frontend/features/sms/pages/moc-detail-page';
 import { ReportsPage } from './frontend/features/reports/pages/reports-page';
 import { AboutPage } from './frontend/features/information/team';
@@ -80,6 +82,8 @@ export function AppRouter() {
           <Route path="/settings/account" element={<AccountSettingsPage />} />
           <Route path="/settings/organization" element={<SettingsPage />} />
           <Route path="/sms" element={<SmsPage />} />
+          <Route path="/sms/report" element={<SafetyReportPage />} />
+          <Route path="/sms/actions" element={<CorrectiveActionsPage />} />
           <Route path="/sms/moc" element={<MocRegisterPage />} />
           <Route path="/sms/moc/:mocId" element={<MocDetailPage />} />
         </Route>

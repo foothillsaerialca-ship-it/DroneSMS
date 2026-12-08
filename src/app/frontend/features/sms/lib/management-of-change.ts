@@ -4,7 +4,7 @@
  * Known limitation: Server-side MOC state transitions and authorization are enforced by Supabase functions and policies.
  */
 export const mocSources = ['Equipment', 'Safety Event', 'Manual'] as const;
-export const mocChangeTypes = ['New operational capability', 'Equipment or configuration change', 'Change resulting from a safety event', 'Organizational change', 'Other safety-relevant change'] as const;
+export const mocChangeTypes = ['New operational capability', 'Equipment or configuration change', 'Change resulting from a safety event', 'Organizational change', 'Software, firmware, or automation update', 'Other safety-relevant change'] as const;
 export const mocStatuses = ['Draft', 'Under Review', 'Actions Required', 'Approved for Operational Use', 'Monitoring', 'Complete', 'Cancelled'] as const;
 export const pendingMocStatuses = new Set(['Draft', 'Under Review', 'Actions Required']);
 /** Impact-review questions; answers are stored in management_of_change.impact_review keyed by question index. */

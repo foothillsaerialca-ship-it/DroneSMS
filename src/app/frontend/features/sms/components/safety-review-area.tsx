@@ -9,6 +9,8 @@ import { supabase } from "../../../lib/supabase";
 import { HazardLibrarySelector } from "../../safety/components/hazard-library-selector";
 import { type HazardLibraryRecord } from "../../safety/lib/hazard-library";
 import { loadHazardLibrary } from "../../safety/lib/hazard-library-service";
+import { contributingFactorOptions } from "../lib/corrective-actions";
+import { CorrectiveActionsPanel } from "./corrective-actions";
 import {
   eventReviewRoute,
   formatMocName,
@@ -28,6 +30,14 @@ type Review = {
   created_at: string;
   status: "Pending" | "Reviewed";
   resolution: string | null;
+  known_hazard_answer: string | null;
+  existing_control_answer: string | null;
+  control_result: string | null;
+  new_hazard_or_control: string | null;
+  change_needed: string | null;
+  investigation_notes: string | null;
+  root_cause: string | null;
+  contributing_factors: string[];
   jobs: { name: string } | null;
   job_safety_events: {
     category: string;
@@ -55,8 +65,10 @@ const blankForm = {
 
 export function SafetyReviewArea({
   organizationId,
+  canReview = false,
 }: {
   organizationId: string;
+  canReview?: boolean;
 }) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [library, setLibrary] = useState<HazardLibraryRecord[]>([]);
@@ -77,6 +89,8 @@ export function SafetyReviewArea({
     newHazardOrControl: "",
     changeNeeded: "",
     investigationNotes: "",
+    rootCause: "",
+    contributingFactors: [] as string[],
   });
 
   async function load(offset = 0) {
@@ -85,7 +99,7 @@ export function SafetyReviewArea({
       supabase
         .from("hazard_library_reviews")
         .select(
-          "id,source_type,source_job_id,safety_event_id,hazard_name_snapshot,description_snapshot,category_snapshot,mitigations_snapshot,rpic_name_snapshot,created_at,status,resolution,jobs(name),job_safety_events(category,description,immediate_actions_taken,outcome)",
+          "id,source_type,source_job_id,safety_event_id,hazard_name_snapshot,description_snapshot,category_snapshot,mitigations_snapshot,rpic_name_snapshot,created_at,status,resolution,known_hazard_answer,existing_control_answer,control_result,new_hazard_or_control,change_needed,investigation_notes,root_cause,contributing_factors,jobs(name),job_safety_events(category,description,immediate_actions_taken,outcome)",
         )
         .eq("organization_id", organizationId)
         .order("created_at", { ascending: false })
@@ -142,16 +156,18 @@ export function SafetyReviewArea({
         : [""],
     });
     setEventAnswers({
-      knownHazard: "",
-      existingControl: "",
-      controlResult: "",
-      newHazardOrControl: "",
-      changeNeeded: "",
-      investigationNotes: "",
+      knownHazard: review.known_hazard_answer || "",
+      existingControl: review.existing_control_answer || "",
+      controlResult: review.control_result || "",
+      newHazardOrControl: review.new_hazard_or_control || "",
+      changeNeeded: review.change_needed || "",
+      investigationNotes: review.investigation_notes || "",
+      rootCause: review.root_cause || "",
+      contributingFactors: review.contributing_factors || [],
     });
   }
 
-  async function saveEventFindings(startMoc = false) {
+  async function saveEventFindings(startMoc = false, nextStep?: "corrective-action") {
     if (!selected?.safety_event_id) return;
     setBusy(true);
     setError(null);
@@ -181,18 +197,20 @@ export function SafetyReviewArea({
           control_result: eventAnswers.controlResult || null,
           new_hazard_or_control: eventAnswers.newHazardOrControl || null,
           change_needed: eventAnswers.changeNeeded || null,
-          investigation_notes: eventAnswers.investigationNotes || null,
-          linked_moc_id: linkedMocId,
+          investigation_notes: eventAnswers.investigationNotes.trim() || null,
+          root_cause: eventAnswers.rootCause.trim() || null,
+          contributing_factors: eventAnswers.contributingFactors,
+          ...(linkedMocId ? { linked_moc_id: linkedMocId } : {}),
         })
         .eq("id", selected.id);
       if (error) throw error;
       setFeedback(
         startMoc
           ? "Management of Change review started and linked to this event."
+          : nextStep === "corrective-action" || route === "corrective-action"
+            ? "Findings saved. Add the corrective action below."
           : route === "candidate-hazard"
             ? "Route this finding through candidate hazard review."
-            : route === "corrective-action"
-              ? "Add a corrective action, training, or follow-up."
               : route === "investigate"
                 ? "Continue investigation before deciding on organizational change."
                 : "Event review findings saved.",
@@ -574,6 +592,66 @@ export function SafetyReviewArea({
                   setEventAnswers({ ...eventAnswers, changeNeeded })
                 }
               />
+              <label className="block text-sm font-medium text-slate-700">
+                Root cause
+                <span className="block text-xs font-normal text-slate-500">
+                  Why did this happen? Look past the individual to the
+                  conditions that allowed it.
+                </span>
+                <textarea
+                  className="mt-1 min-h-16 w-full rounded-lg border p-2"
+                  value={eventAnswers.rootCause}
+                  onChange={(e) =>
+                    setEventAnswers({ ...eventAnswers, rootCause: e.target.value })
+                  }
+                />
+              </label>
+              <div role="group" aria-label="Contributing factors">
+                <p className="text-sm font-medium text-slate-700">
+                  Contributing factors
+                </p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {contributingFactorOptions.map((factor) => {
+                    const checked =
+                      eventAnswers.contributingFactors.includes(factor);
+                    return (
+                      <label
+                        key={factor}
+                        className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setEventAnswers({
+                              ...eventAnswers,
+                              contributingFactors: checked
+                                ? eventAnswers.contributingFactors.filter(
+                                    (item) => item !== factor,
+                                  )
+                                : [...eventAnswers.contributingFactors, factor],
+                            })
+                          }
+                        />
+                        {factor}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <label className="block text-sm font-medium text-slate-700">
+                Investigation notes
+                <textarea
+                  className="mt-1 min-h-16 w-full rounded-lg border p-2"
+                  value={eventAnswers.investigationNotes}
+                  onChange={(e) =>
+                    setEventAnswers({
+                      ...eventAnswers,
+                      investigationNotes: e.target.value,
+                    })
+                  }
+                />
+              </label>
               {eventReviewRoute(eventAnswers) === "offer-moc" ? (
                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
                   <p className="text-sm">
@@ -590,7 +668,7 @@ export function SafetyReviewArea({
                     </button>
                     <button
                       type="button"
-                      onClick={() => void saveEventFindings()}
+                      onClick={() => void saveEventFindings(false, "corrective-action")}
                       className="rounded-lg border px-3 py-2 text-sm"
                     >
                       Add corrective action only
@@ -621,6 +699,15 @@ export function SafetyReviewArea({
                 </button>
               )}
             </fieldset>
+          ) : null}
+          {selected.safety_event_id ? (
+            <div className="mt-4">
+              <CorrectiveActionsPanel
+                sourceType="Safety Event"
+                sourceRecordId={selected.safety_event_id}
+                canReview={canReview}
+              />
+            </div>
           ) : null}
           <fieldset className="mt-4">
             <legend className="text-sm font-semibold text-slate-800">

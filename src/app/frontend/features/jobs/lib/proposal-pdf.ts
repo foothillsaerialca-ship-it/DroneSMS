@@ -25,6 +25,7 @@ import { buildProposalPersonnelLanguage, resolveProposalRpic, type ProposalOpera
 import { containImage, type ImageBounds } from '@frontend/features/jobs/lib/organization-logo-layout';
 import { packetBriefRows, type PacketBriefRows } from '@frontend/features/site-intel/lib/packet-brief-rows';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
+import { PACKET_DISCLAIMER, PACKET_DISCLAIMER_HEADING } from '@frontend/features/jobs/lib/packet-disclaimer';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -590,6 +591,10 @@ class ProposalPdfRenderer {
       this.pdf.drawWrappedText(this.currentPage, value, blockX + 168, rowY, blockWidth - 196, { size: 9.2, color: NAVY, lineHeight: 11 });
       rowY -= rowHeight;
     });
+    // The legal notice sits below the record block and above the footer on every job packet cover.
+    const noticeY = Math.min(startY - blockHeight - 28, 150);
+    this.pdf.drawText(this.currentPage, PACKET_DISCLAIMER_HEADING.toUpperCase(), blockX, noticeY, { size: 7.6, font: 'bold', color: GRAY });
+    this.pdf.drawWrappedText(this.currentPage, PACKET_DISCLAIMER, blockX, noticeY - 13, blockWidth, { size: 7.4, color: GRAY, lineHeight: 9.6 });
     this.footer(this.currentPage, this.pageNumber);
   }
 
