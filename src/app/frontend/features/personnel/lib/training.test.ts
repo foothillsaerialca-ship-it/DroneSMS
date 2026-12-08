@@ -61,6 +61,13 @@ test('the same course on another aircraft class does not renew an expired one', 
   assert.deepEqual(currencyStatus(pilot, [heavy, vtol], daysUntil), { level: 'red', issues: [{ level: 'red', message: 'Type refresher: expired 2026-01-01' }] });
 });
 
+test('newer Part 107 recurrent training renews older records under any course name', () => {
+  const old = record({ id: 'o', course_name: 'Recurrent 2022', training_category: 'Part 107 recurrent', completed_on: '2022-03-01', expires_on: '2024-03-31' });
+  const renewed = record({ id: 'n', course_name: 'FAA ALC-677', training_category: 'Part 107 recurrent', completed_on: '2026-06-01', expires_on: '2028-06-30' });
+  assert.equal(currencyStatus(pilot, [old, renewed], daysUntil).level, 'green');
+  assert.equal(currencyStatus(pilot, [old], daysUntil).level, 'red');
+});
+
 test('qualifications and wind limits', () => {
   const qualifications = [
     { id: 'q1', personnel_id: 'p', aircraft_class: 'Heavy multirotor', tier: 'Supervised', max_wind_mph: 12, notes: null, granted_at: '', revoked_at: '2026-01-01', revoke_reason: 'Superseded' },

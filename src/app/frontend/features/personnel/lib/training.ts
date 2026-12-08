@@ -97,8 +97,11 @@ export function currencyStatus(person: CurrencyPerson, records: TrainingRecord[]
 
   const latestByCourse = new Map<string, TrainingRecord>();
   for (const record of records.filter((item) => item.status === 'Validated')) {
-    // Same course on a different aircraft class is a separate requirement, not a renewal.
-    const key = `${record.training_category}|${record.aircraft_class ?? ''}|${record.course_name.trim().toLowerCase()}`;
+    // Same course on a different aircraft class is a separate requirement, not a renewal. Every Part 107 recurrent
+    // completion renews the same requirement, whatever the course was called.
+    const key = record.training_category === 'Part 107 recurrent'
+      ? record.training_category
+      : `${record.training_category}|${record.aircraft_class ?? ''}|${record.course_name.trim().toLowerCase()}`;
     const current = latestByCourse.get(key);
     if (!current || String(record.completed_on) > String(current.completed_on)) latestByCourse.set(key, record);
   }
