@@ -43,3 +43,12 @@ export function setPostIncidentAnswer(states: PostIncidentStates, key: PostIncid
   else delete next[key];
   return next;
 }
+
+/** One-line summary for the job packet, naming outstanding items. */
+export function postIncidentSummary(value: unknown) {
+  const states = normalizePostIncidentStates(value);
+  const { addressed, total, complete } = postIncidentProgress(states);
+  if (complete) return `Post-incident checklist: all ${total} items addressed.`;
+  const outstanding = postIncidentChecklistItems.filter((item) => !states[item.key]).map((item) => item.label);
+  return `Post-incident checklist: ${addressed} of ${total} addressed; outstanding: ${outstanding.join(', ')}.`;
+}

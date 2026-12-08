@@ -11,6 +11,7 @@ import { type ReadinessState } from '@frontend/lib/readiness';
 import { Link } from 'react-router-dom';
 import { conciseEquipmentTitle } from '../../sms/lib/management-of-change';
 import { aircraftClasses } from '../lib/aircraft-classes';
+import { maintenanceDue, type MaintenanceIntervalStatus, maintenanceLabel, maintenanceTone, worstMaintenance } from '../../compliance/lib/authorizations';
 
 /**
  * Purpose: Defines the ordered type options used for UI choices and workflow decisions in equipment page.
@@ -93,6 +94,7 @@ type Equipment = {
   maximum_wind_speed_mph: number | null;
   aircraft_class: string | null;
   flight_hours?: { flight_count: number; flight_hours: number | string; last_flight_at: string | null } | null;
+  maintenance_intervals?: MaintenanceIntervalStatus[];
   assigned_location: string | null;
   status: string;
   maintenance_due_date: string | null;
@@ -379,12 +381,21 @@ export function EquipmentPage() {
           hoursByEquipmentId.set(row.equipment_id, row);
         }
       }
+      // Interval status is a reminder; a failure here also leaves the list usable.
+      const intervalsByEquipmentId = new Map<string, MaintenanceIntervalStatus[]>();
+      if (equipmentIds.length > 0) {
+        const { data: intervalRows } = await supabase.from('maintenance_interval_status').select('*').in('equipment_id', equipmentIds);
+        for (const row of (intervalRows ?? []) as unknown as MaintenanceIntervalStatus[]) {
+          intervalsByEquipmentId.set(row.equipment_id, [...(intervalsByEquipmentId.get(row.equipment_id) ?? []), row]);
+        }
+      }
 
       setEquipment(
         equipmentRows.map((item) => ({
           ...item,
           equipment_reference_documents: documentsByEquipmentId.get(item.id) ?? [],
           flight_hours: hoursByEquipmentId.get(item.id) ?? null,
+          maintenance_intervals: intervalsByEquipmentId.get(item.id) ?? [],
         })),
       );
       return null;
@@ -1139,6 +1150,17 @@ export function EquipmentPage() {
                       </div>
                     </>
                   ) : null}
+                  <div>
+                    <dt className="font-medium text-slate-500">Maintenance Intervals</dt>
+                    <dd className="text-slate-800">
+                      {item.maintenance_intervals?.length ? (() => {
+                        const level = worstMaintenance(item.maintenance_intervals);
+                        const due = item.maintenance_intervals.filter((interval) => maintenanceDue(interval).level !== 'ok').map((interval) => interval.task_name);
+                        return <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${maintenanceTone[level]}`}>{maintenanceLabel[level]}{due.length ? `: ${due.join(', ')}` : ''}</span>;
+                      })() : 'None set'}
+                      {' '}<Link className="text-xs font-semibold text-brand-700 underline" to={`/equipment/${item.id}`}>Maintenance &amp; history</Link>
+                    </dd>
+                  </div>
                   <div className="sm:col-span-2">
                     <dt className="font-medium text-slate-500">Location</dt>
                     <dd className="text-slate-800">{item.assigned_location || 'Not assigned'}</dd>

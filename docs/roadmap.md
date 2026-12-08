@@ -38,7 +38,7 @@ what to build next and why.
 
 ### Phase 1 — Reporting and learning loop (built 2026-12-08)
 
-Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations through `20261208040000` are applied. Still open: the post-incident checklist and corrective actions are not yet printed in the job packet.
+Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations through `20261208040000` are applied. The post-incident checklist and corrective actions print in the job packet as of Phase 3.
 
 
 - Quick safety report for near misses and hazards: mobile-friendly, two required prompts ("What happened?" and "What should we know?"), hazard category checkboxes, optional job link, optional anonymous submission.
@@ -58,7 +58,10 @@ Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations `20
 - Pilot qualification tiers by aircraft class (small multirotor, heavy multirotor, VTOL, fixed-wing, tethered, dock-based) and tier-based operating limits such as wind.
 - Crew training summary in the job packet.
 
-### Phase 3 — Fleet and authorizations
+### Phase 3 — Fleet and authorizations (built 2026-12-08)
+
+Built locally after Phase 2; it ships when the migrations `20261210010000` and `20261210020000` are applied. Overdue maintenance remains a reminder, as decided after beta feedback; authorization problems block Ready to Operate only for jobs that link an authorization.
+
 
 - Equipment status and registration history logs instead of overwritten fields.
 - Maintenance intervals by flight hours or cycles.

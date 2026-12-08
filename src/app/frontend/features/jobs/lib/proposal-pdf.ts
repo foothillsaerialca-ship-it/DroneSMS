@@ -28,6 +28,8 @@ import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/
 import { PACKET_DISCLAIMER, PACKET_DISCLAIMER_HEADING } from '@frontend/features/jobs/lib/packet-disclaimer';
 import { crewTrainingRows, type Qualification, type TrainingRecord } from '@frontend/features/personnel/lib/training';
 import { formatDuration } from '@frontend/features/jobs/lib/flight-log';
+import { postIncidentSummary } from '@frontend/features/jobs/lib/post-incident-checklist';
+import { type AdditionalInsured, authorizationState, formatMoney, type InsurancePolicy, insuranceForJob, localToday } from '@frontend/features/compliance/lib/authorizations';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -1046,7 +1048,7 @@ type JobPacketEquipmentAssignment = { equipment: { name: string | null; equipmen
  * Fallback/error behavior: This declaration is compile-time only; nullable and optional fields are handled by the owning loader, normalizer, or UI fallback.
  * Known limitation: TypeScript does not generate runtime validation from this declaration, so untrusted service data still requires explicit normalization.
  */
-type JobPacketSafetyEvent = { category: string | null; description: string | null; immediate_actions_taken: string | null; outcome: string | null; created_at: string | null; occurred_at: string | null; faa_report_deadline: string | null; faa_reported_at: string | null; faa_report_reference: string | null };
+type JobPacketSafetyEvent = { category: string | null; description: string | null; immediate_actions_taken: string | null; outcome: string | null; created_at: string | null; occurred_at: string | null; faa_report_deadline: string | null; faa_reported_at: string | null; faa_report_reference: string | null; post_incident_checklist?: unknown; post_incident_notes?: string | null };
 type JobPacketJha = { status: string | null; safety_manager_name: string | null; safety_manager_role_label: string | null; safety_manager_reviewed_at: string | null; safety_manager_review_stale: boolean | null; rpic_name: string | null; rpic_role_label: string | null; rpic_accepted_at: string | null; rpic_acceptance_stale: boolean | null; faa_airspace_class: string | null; laanc_required: string | null; relevant_airport_heliport: string | null; nearby_airport_heliport?: string | null; known_airspace_restrictions: string | null; additional_authorization_required: string | null; nearest_hospital: string | null; emergency_facility_address: string | null; crew_briefed: boolean | null; controls_in_place: boolean | null; certified_at: string | null; hazard_entries: unknown; ppe_requirements: unknown; runoff_risk: boolean | null; containment_plan: string | null; water_body_proximity: boolean | null; secondary_containment_in_place: boolean | null; reclamation_method: string | null; reclamation_volume_estimate: number | string | null; disposal_vendor_name_contact: string | null; water_body_distance: number | string | null; water_body_type: string | null; wind_speed?: number | string | null; weather?: string | null; visibility?: string | null; weather_conditions?: string | null; site_brief_snapshot_id?: string | null };
 type JobPacketPreflight = Record<string, unknown> & { status: string | null; notes?: string | null; checklist_states?: unknown; final_rpic_approval?: boolean | null };
 type JobPacketReadiness = OperationReadinessRecord & { rpic_name: string | null; approved_by_name: string | null; approved_by_user_id: string | null };
@@ -1104,6 +1106,22 @@ export async function generateJobPacketPdf(jobId: string) {
     flight.had_anomaly ? clean(flight.anomaly_description) || 'Yes' : 'None',
   ]) : [['—', 'No flights logged for this job.', '', '', '']])], [42, 150, 110, 60, 125]);
   if (packet.crewTraining.flights.length) renderer.keyValueTable([['Total flight time', formatDuration(packet.crewTraining.flights.reduce((sum, flight) => sum + (Number(flight.duration_minutes) || 0), 0))]]);
+  renderer.section('AUTHORIZATIONS');
+  renderer.table([['Authorization', 'Type / Title', 'In Effect', 'Conditions'], ...(packet.compliance.authorizations.length ? packet.compliance.authorizations.map((item) => [
+    clean(item.reference_number),
+    `${clean(item.authorization_type)}: ${clean(item.title)}`,
+    `${formatDate(item.effective_on)} to ${item.expires_on ? formatDate(item.expires_on) : 'no expiry'}${authorizationState(item, packet.compliance.jobDate) === 'Active' || authorizationState(item, packet.compliance.jobDate) === 'Expiring' ? '' : ` (${authorizationState(item, packet.compliance.jobDate).toLowerCase()} on the job date)`}`,
+    clean(item.conditions) || 'None recorded',
+  ]) : [['None linked', 'No waiver, airspace authorization, or permit was linked to this job.', '', '']])], [90, 140, 110, 147]);
+  renderer.section('INSURANCE');
+  renderer.keyValueTable([
+    ...(packet.compliance.insurance.active.length
+      ? packet.compliance.insurance.active.map((policy) => [policy.coverage_type, `${clean(policy.carrier)} ${clean(policy.policy_number)} · ${formatMoney(policy.per_occurrence_limit)} per occurrence / ${formatMoney(policy.aggregate_limit)} aggregate · ${formatDate(policy.effective_on)} to ${formatDate(policy.expires_on)}`] as [string, string])
+      : [['Coverage on job date', 'No insurance policy recorded for the job date.'] as [string, string]]),
+    ['Additional insured', packet.compliance.insurance.endorsements.length
+      ? `${clean(packet.job.client_name)} named${packet.compliance.insurance.endorsements[0].endorsement_reference ? ` (${clean(packet.compliance.insurance.endorsements[0].endorsement_reference)})` : ''}`
+      : clean(packet.job.client_name) ? `${clean(packet.job.client_name)} not named` : 'No client recorded'],
+  ]);
   renderer.section('EQUIPMENT ASSIGNMENT');
   renderer.table([['Equipment', 'Type / Purpose'], ...(packet.equipmentAssignments.length ? packet.equipmentAssignments.map((a) => [clean(a.equipment?.name) || 'Equipment record unavailable', clean(a.equipment?.equipment_type) || 'Unknown type']) : [['Not assigned', 'Equipment was not assigned in the job record.']])], [220, 267]);
   renderer.section('JHA SUMMARY');
@@ -1137,7 +1155,16 @@ export async function generateJobPacketPdf(jobId: string) {
     renderer.table([['Item', 'Accepted By', 'Reason'], ...packet.overrides.map((o) => [`${clean(o.item_name)}: ${o.item_type === 'maintenance_overdue' ? `maintenance due ${formatDate(o.item_date)}` : `training expired ${formatDate(o.item_date)}`}`, `${clean(o.approved_by_name)}, ${formatAttestationDateTime(o.approved_at)}`, clean(o.reason)])], [150, 120, 217]);
   }
   renderer.section('SAFETY EVENTS');
-  renderer.table([['Category', 'Outcome', 'Details', 'FAA reportability'], ...(packet.safetyEvents.length ? packet.safetyEvents.map((e) => [clean(e.category) || 'Safety Event', clean(e.outcome) || 'Recorded', `${clean(e.description) || 'No description.'}${e.immediate_actions_taken ? ` Immediate actions: ${e.immediate_actions_taken}` : ''}`, e.faa_report_deadline ? `Report due ${formatDate(e.faa_report_deadline)}${e.faa_reported_at ? `; filed ${formatDate(e.faa_reported_at)}; reference ${clean(e.faa_report_reference) || 'not recorded'}` : '; not marked filed'}` : 'No reportability threshold identified']) : [['None', 'None', 'No safety events recorded.', 'Not applicable']])], [75, 75, 210, 127]);
+  renderer.table([['Category', 'Outcome', 'Details', 'FAA reportability'], ...(packet.safetyEvents.length ? packet.safetyEvents.map((e) => [clean(e.category) || 'Safety Event', clean(e.outcome) || 'Recorded', `${clean(e.description) || 'No description.'}${e.immediate_actions_taken ? ` Immediate actions: ${e.immediate_actions_taken}` : ''} ${postIncidentSummary(e.post_incident_checklist)}${clean(e.post_incident_notes) ? ` Notes: ${clean(e.post_incident_notes)}` : ''}`, e.faa_report_deadline ? `Report due ${formatDate(e.faa_report_deadline)}${e.faa_reported_at ? `; filed ${formatDate(e.faa_reported_at)}; reference ${clean(e.faa_report_reference) || 'not recorded'}` : '; not marked filed'}` : 'No reportability threshold identified']) : [['None', 'None', 'No safety events recorded.', 'Not applicable']])], [75, 75, 210, 127]);
+  if (packet.compliance.correctiveActions.length) {
+    renderer.section('CORRECTIVE ACTIONS', 'Actions raised from this job\'s safety events and reports, as of packet generation.');
+    renderer.table([['Action', 'Title', 'Status', 'Due / Closed'], ...packet.compliance.correctiveActions.map((action) => [
+      `CA-${String(action.action_number).padStart(3, '0')}`,
+      clean(action.title) || 'Corrective action',
+      clean(action.status) || 'Open',
+      action.verified_at ? `Verified ${formatDate(action.verified_at)}` : action.cancelled_at ? `Cancelled ${formatDate(action.cancelled_at)}` : action.due_date ? `Due ${formatDate(action.due_date)}` : 'No due date',
+    ])], [60, 237, 90, 100]);
+  }
   const documentationPhotos = packetPhotos.filter((photo) => !photo.hazardId);
   if (documentationPhotos.length) renderPhotoDocumentation(renderer, pdf, documentationPhotos);
   renderer.section('CLOSEOUT SUMMARY');
@@ -1237,12 +1264,37 @@ async function loadCrewTrainingForPacket(jobId: string, assignments: JobPacketPe
   };
 }
 
+type JobPacketAuthorization = { reference_number: string; authorization_type: string; title: string; conditions: string | null; effective_on: string; expires_on: string | null; revoked_at: string | null };
+type JobPacketCorrectiveAction = { action_number: number; title: string; status: string; due_date: string | null; verified_at: string | null; cancelled_at: string | null };
+
+/**
+ * Loads linked authorizations, insurance in force on the job date, and the job's corrective actions.
+ * Fallback/error behavior: These sections are supplementary, so a failed read leaves them empty instead of blocking the packet.
+ */
+async function loadComplianceForPacket(jobId: string, clientName: string | null, plannedDate: string | null) {
+  const jobDate = plannedDate ?? localToday();
+  const [linkResult, policyResult, insuredResult, actionResult] = await Promise.all([
+    supabase.from('job_authorizations').select('operating_authorizations(reference_number, authorization_type, title, conditions, effective_on, expires_on, revoked_at)').eq('job_id', jobId),
+    supabase.from('insurance_policies').select('id, coverage_type, carrier, policy_number, per_occurrence_limit, aggregate_limit, effective_on, expires_on, notes, archived_at').is('archived_at', null),
+    supabase.from('insurance_additional_insureds').select('id, policy_id, client_name, endorsement_reference, removed_at').is('removed_at', null),
+    supabase.from('corrective_actions').select('action_number, title, status, due_date, verified_at, cancelled_at').eq('job_id', jobId).order('action_number', { ascending: true }),
+  ]);
+  const authorizations = (linkResult.error ? [] : (linkResult.data ?? []) as unknown as { operating_authorizations: JobPacketAuthorization | null }[])
+    .flatMap((row) => (row.operating_authorizations ? [row.operating_authorizations] : []));
+  return {
+    authorizations,
+    insurance: insuranceForJob((policyResult.error ? [] : policyResult.data ?? []) as InsurancePolicy[], (insuredResult.error ? [] : insuredResult.data ?? []) as AdditionalInsured[], clientName, jobDate),
+    jobDate,
+    correctiveActions: (actionResult.error ? [] : actionResult.data ?? []) as JobPacketCorrectiveAction[],
+  };
+}
+
 async function loadJobPacketForPdf(jobId: string) {
   const [jobResult, assignmentsResult, equipmentResult, safetyResult, jhaResult, preflightResult, readinessResult, closeoutResult, documentsResult, photosResult, overridesResult] = await Promise.all([
     supabase.from('jobs').select('id, organization_id, user_id, name, service_type, location, planned_date, status, source_proposal_id, source_proposal_number, client_name, site_address').eq('id', jobId).single(),
     supabase.from('job_personnel').select('assigned_role, personnel:personnel_id(id, full_name, role, part_107_certificate_number, part_107_expiration_date, training_expiration_date, status)').eq('job_id', jobId).order('created_at', { ascending: true }),
     supabase.from('job_equipment').select('equipment:equipment_id(name, equipment_type, status, make, product_category, typical_mix_ratio, application_notes, equipment_reference_documents(document_type, file_name, display_file_name, storage_path, mime_type, created_at))').eq('job_id', jobId).order('created_at', { ascending: true }),
-    supabase.from('job_safety_events').select('category, description, immediate_actions_taken, outcome, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference').eq('job_id', jobId).order('created_at', { ascending: false }),
+    supabase.from('job_safety_events').select('category, description, immediate_actions_taken, outcome, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference, post_incident_checklist, post_incident_notes').eq('job_id', jobId).order('created_at', { ascending: false }),
     supabase.from('jha_assessments').select('status, safety_manager_name, safety_manager_role_label, safety_manager_reviewed_at, safety_manager_review_stale, rpic_name, rpic_role_label, rpic_accepted_at, rpic_acceptance_stale, faa_airspace_class, laanc_required, relevant_airport_heliport, nearby_airport_heliport, known_airspace_restrictions, additional_authorization_required, nearest_hospital, emergency_facility_address, crew_briefed, controls_in_place, certified_at, hazard_entries, ppe_requirements, runoff_risk, containment_plan, water_body_proximity, secondary_containment_in_place, reclamation_method, reclamation_volume_estimate, disposal_vendor_name_contact, water_body_distance, water_body_type, wind_speed, weather, visibility, weather_conditions, site_brief_snapshot_id').eq('job_id', jobId).maybeSingle(),
     supabase.from('preflight_checklists').select('*').eq('job_id', jobId).maybeSingle(),
     supabase.from('job_operation_readiness').select('approved_at, approval_stale, fitness_for_duty_confirmed, rpic_personnel_id, approved_by_user_id, rpic:personnel!rpic_personnel_id(full_name, email, user_id)').eq('job_id', jobId).maybeSingle(),
@@ -1265,8 +1317,8 @@ async function loadJobPacketForPdf(jobId: string) {
   const jha = jhaResult.data as JobPacketJha | null;
   const acceptedBrief = await loadAcceptedSiteBrief(jha?.site_brief_snapshot_id ?? null);
   const assignments = (assignmentsResult.data ?? []) as unknown as JobPacketPersonnelAssignment[];
-  const crewTraining = await loadCrewTrainingForPacket(jobId, assignments);
-  return { acceptedBrief, crewTraining, job, proposal, assignments, equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
+  const [crewTraining, compliance] = await Promise.all([loadCrewTrainingForPacket(jobId, assignments), loadComplianceForPacket(jobId, job.client_name ?? null, job.planned_date)]);
+  return { acceptedBrief, crewTraining, compliance, job, proposal, assignments, equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
 }
 
 
@@ -1466,8 +1518,8 @@ function buildCloseoutTableOfContents(packet: Awaited<ReturnType<typeof loadJobP
   const environmentalRows = buildEnvironmentalRows(packet.jha);
   return [
     { title: 'PROPOSAL', items: ['Executive Summary', 'Scope of Work', 'Personnel', 'Equipment', 'Preliminary Hazard Assessment', 'Airspace Review', 'Pricing', 'Acceptance'] },
-    { title: 'COMPLETED JOB RECORD', items: ['Job Information', 'Crew Assignment', 'Crew Training & Qualifications', 'Flight Log', 'Equipment Assignment', ...(getJobHazardEntries(packet.jha).length ? ['JHA Summary'] : []), 'Emergency Planning / Crew Briefing', ...(photos.some((photo) => photo.hazardId) ? ['Hazard Mitigation Verification Photos'] : [])] },
-    { title: 'CLOSEOUT & SUPPORTING DOCUMENTATION', items: [...(environmentalRows.length ? ['Environmental Controls'] : []), ...(buildSiteConditionRows(packet.jha, packet.acceptedBrief).length ? ['Site Conditions'] : []), 'Airspace Review', 'Preflight Checklist', 'Ready to Operate', ...(packet.overrides.length ? ['Safety Manager Overrides'] : []), 'Safety Events', ...(photos.some((photo) => !photo.hazardId) ? ['Photo Documentation'] : []), 'Closeout Summary', ...(packet.documents.length ? ['Generated Documents / Attachments Summary'] : []), ...(packet.equipmentAssignments.some((assignment) => assignment.equipment?.equipment_type === 'Chemical / Material' && assignment.equipment.equipment_reference_documents?.some((document) => document.document_type === 'Safety Data Sheet (SDS)')) ? ['Chemical Documentation'] : [])] },
+    { title: 'COMPLETED JOB RECORD', items: ['Job Information', 'Crew Assignment', 'Crew Training & Qualifications', 'Flight Log', 'Authorizations', 'Insurance', 'Equipment Assignment', ...(getJobHazardEntries(packet.jha).length ? ['JHA Summary'] : []), 'Emergency Planning / Crew Briefing', ...(photos.some((photo) => photo.hazardId) ? ['Hazard Mitigation Verification Photos'] : [])] },
+    { title: 'CLOSEOUT & SUPPORTING DOCUMENTATION', items: [...(environmentalRows.length ? ['Environmental Controls'] : []), ...(buildSiteConditionRows(packet.jha, packet.acceptedBrief).length ? ['Site Conditions'] : []), 'Airspace Review', 'Preflight Checklist', 'Ready to Operate', ...(packet.overrides.length ? ['Safety Manager Overrides'] : []), 'Safety Events', ...(packet.compliance.correctiveActions.length ? ['Corrective Actions'] : []), ...(photos.some((photo) => !photo.hazardId) ? ['Photo Documentation'] : []), 'Closeout Summary', ...(packet.documents.length ? ['Generated Documents / Attachments Summary'] : []), ...(packet.equipmentAssignments.some((assignment) => assignment.equipment?.equipment_type === 'Chemical / Material' && assignment.equipment.equipment_reference_documents?.some((document) => document.document_type === 'Safety Data Sheet (SDS)')) ? ['Chemical Documentation'] : [])] },
   ];
 }
 

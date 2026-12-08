@@ -151,7 +151,10 @@ test('every effective readiness helper caller is a locked-down security-definer 
   const callers = allMigrations
     .flatMap(({ sql }) => [...sql.matchAll(/perform\s+public\.mark_job_operation_readiness_stale\s*\(/gi)])
     .length;
-  assert.equal(callers, 8, 'review the execution context of every new helper call site');
+  // 8 trigger wrappers, plus 3 call sites in 20261210020000_authorizations_and_insurance.sql (save and revoke an
+  // authorization, link a job). Those run only after the function confirms the caller's organization and role, and
+  // only mark jobs in that organization; the test below keeps those checks in place.
+  assert.equal(callers, 11, 'review the execution context of every new helper call site');
 
   const { functions } = deriveFinalMigrationState();
 
@@ -181,4 +184,20 @@ test('effective JHA, preflight, job, RPIC/crew, equipment, and briefing triggers
     assert.equal(triggers.get(trigger)?.enabled, true, `${trigger} must remain enabled`);
   }
 
+});
+
+test('register functions that mark readiness stale check the caller before doing so', () => {
+  const sql = allMigrations.find(({ name }) => name === '20261210020000_authorizations_and_insurance.sql')?.sql ?? '';
+  const body = (name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\nend \\$\\$;`, 'i'))?.[0] ?? '';
+  for (const [name, check] of [
+    ['save_operating_authorization', /is_organization_safety_manager\(org\)/],
+    ['revoke_operating_authorization', /is_organization_safety_manager\(result\.organization_id\)/],
+    ['set_job_authorization', /has_organization_role\(target_job\.organization_id/],
+  ] as const) {
+    const text = body(name);
+    assert.ok(text, `${name} must exist`);
+    assert.match(text, /current_user_organization_id\(\)/, `${name} must scope to the caller's organization`);
+    assert.match(text, check, `${name} must check the caller's role`);
+    assert.ok(text.search(check) < text.search(/perform\s+public\.mark_job_operation_readiness_stale/i), `${name} must check before marking stale`);
+  }
 });
