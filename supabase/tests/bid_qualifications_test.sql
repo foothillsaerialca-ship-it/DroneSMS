@@ -80,6 +80,8 @@ select lives_ok(
 select is((select public.set_insurance_certificate('6c000000-0000-0000-0000-000000000001',
   '2c000000-0000-0000-0000-000000000001/6c000000-0000-0000-0000-000000000001/coi-final.pdf','COI final.pdf','application/pdf')).certificate_file_name,
   'COI final.pdf', 'and attaches it');
+-- Supabase Storage refuses direct SQL deletes unless this is set; the Storage API deletes under the same policies.
+select set_config('storage.allow_delete_query', 'true', true);
 delete from storage.objects where bucket_id='insurance-certificates';
 reset role;
 select is((select array_agg(name order by name) from storage.objects where bucket_id='insurance-certificates'),
