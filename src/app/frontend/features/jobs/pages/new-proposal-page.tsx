@@ -28,6 +28,8 @@ import { loadOrganizationSettingsForUser, type OrganizationSettings } from '@fro
 import { getProposalScopeDefaults, hasCustomizedProposalScope } from '@frontend/features/jobs/lib/proposal-scope';
 import { getCrewCredentialLabel, getCrewCredentialWarnings, getEquipmentMaintenanceLabel } from '@frontend/features/jobs/lib/operation-readiness';
 import { formatIsoDate, todayIsoDate } from '@frontend/lib/date-utils';
+import { ProposalQualifications } from '@frontend/features/jobs/components/proposal-qualifications';
+import { normalizeQualificationSections, type QualificationSectionKey } from '@frontend/features/jobs/lib/bid-qualifications';
 import {
   applyPrimaryServiceTypeDefault,
   normalizeProposalEquipment,
@@ -128,6 +130,7 @@ const initialFormState: ProposalFormState = {
  * Known limitation: TypeScript does not generate runtime validation from this declaration, so untrusted service data still requires explicit normalization.
  */
 type ProposalRecord = {
+  qualification_sections?: string[] | null;
   id: string;
   organization_id: string;
   user_id: string;
@@ -339,6 +342,7 @@ export function NewProposalPage() {
   const [equipment, setEquipment] = useState<RepositoryEquipment[]>([]);
   const [selectedEquipment, setSelectedEquipment] = useState<ProposalEquipmentAssignment[]>([]);
   const [selectedPersonnel, setSelectedPersonnel] = useState<ProposalPersonnelAssignment[]>([]);
+  const [qualificationSections, setQualificationSections] = useState<QualificationSectionKey[]>([]);
   const [loadedProposal, setLoadedProposal] = useState<ProposalRecord | null>(null);
   const [isLoadingProposal, setIsLoadingProposal] = useState(Boolean(proposalId));
   const [isLoadingOrganization, setIsLoadingOrganization] = useState(true);
@@ -453,7 +457,7 @@ export function NewProposalPage() {
       try {
         const { data, error: proposalLoadError } = await supabase
           .from('proposals')
-          .select('id, organization_id, user_id, client_name, contact_name, phone, email, proposal_number, proposal_name, service_type, site_address, description, deliverables, exclusions, proposed_rpic_id, proposed_rpic_name, proposed_rpic_credentials, proposed_rpic_bio, airspace_class, relevant_airport_heliport, known_airspace_restrictions, laanc_required, additional_authorization_required, hazard_assessment, proposal_equipment, proposal_personnel, proposal_amount, estimated_duration, payment_terms, valid_until, status')
+          .select('id, organization_id, user_id, client_name, contact_name, phone, email, proposal_number, proposal_name, service_type, site_address, description, deliverables, exclusions, proposed_rpic_id, proposed_rpic_name, proposed_rpic_credentials, proposed_rpic_bio, airspace_class, relevant_airport_heliport, known_airspace_restrictions, laanc_required, additional_authorization_required, hazard_assessment, proposal_equipment, proposal_personnel, proposal_amount, estimated_duration, payment_terms, valid_until, status, qualification_sections')
           .eq('id', proposalId)
           .is('deleted_at', null)
           .single();
@@ -466,6 +470,7 @@ export function NewProposalPage() {
           setFormData(mapProposalToFormState(proposal));
           setSelectedHazards(normalizeSelectedHazards(proposal.hazard_assessment));
           setSelectedEquipment(normalizeProposalEquipment(proposal.proposal_equipment));
+          setQualificationSections(normalizeQualificationSections(proposal.qualification_sections));
           const staffing = normalizeProposalPersonnel(proposal.proposal_personnel);
           setSelectedPersonnel(staffing.length ? staffing : proposal.proposed_rpic_id && proposal.proposed_rpic_name ? [{ personnel_id: proposal.proposed_rpic_id, personnel_name: proposal.proposed_rpic_name, proposed_role: 'RPIC', qualifications_summary: proposal.proposed_rpic_credentials }] : []);
         }
@@ -805,6 +810,7 @@ export function NewProposalPage() {
           purpose: purpose.trim()
         })),
         proposal_personnel: selectedPersonnel,
+        qualification_sections: normalizeQualificationSections(qualificationSections),
         proposal_amount: formData.proposalAmount ? Number(formData.proposalAmount) : null,
         estimated_duration: formData.estimatedDuration.trim() || null,
         payment_terms: formData.paymentTerms.trim() || null,
@@ -963,6 +969,15 @@ export function NewProposalPage() {
           <TextField label="Proposal Valid Until Date" type="date" value={formData.validUntil} onChange={(value) => updateField('validUntil', value)} disabled={isFormDisabled} />
           <SelectField label="Status" value={formData.status} options={proposalStatuses} onChange={(value) => updateField('status', value)} disabled={isFormDisabled} />
         </FormSection>
+
+        <ProposalQualifications
+          selected={qualificationSections}
+          onChange={setQualificationSections}
+          personnel={selectedPersonnel}
+          equipment={selectedEquipment}
+          clientName={formData.clientName}
+          disabled={isFormDisabled}
+        />
 
         <ProposalEquipmentSummary selectedEquipment={selectedEquipment} />
 

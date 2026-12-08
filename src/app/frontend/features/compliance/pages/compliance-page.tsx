@@ -7,13 +7,16 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../auth/components/use-auth';
 import { getCurrentOrganizationId } from '../../../lib/organization';
+import { validateReferenceDocument } from '../../../lib/file-validation';
 import {
   type AdditionalInsured,
   type Authorization,
   authorizationState,
   authorizationTypes,
+  certificateStoragePath,
   coverageTypes,
   formatMoney,
+  INSURANCE_CERTIFICATE_BUCKET,
   type InsurancePolicy,
   policyState,
   stateTone,
@@ -56,14 +59,16 @@ export function CompliancePage() {
   const [revokeReason, setRevokeReason] = useState('');
   const [insuredDraft, setInsuredDraft] = useState({ policyId: '', client: '', endorsement: '' });
   const [showPast, setShowPast] = useState(false);
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const organizationId = userId ? await getCurrentOrganizationId(userId).catch(() => null) : null;
+    setOrganizationId(organizationId);
     const [authorizationResult, policyResult, insuredResult, pilotResult, droneResult, managerResult] = await Promise.all([
       supabase.from('operating_authorizations')
         .select('id,register_number,authorization_type,reference_number,title,issued_by,waived_regulations,conditions,effective_on,expires_on,revoked_at,revoke_reason,operating_authorization_pilots(personnel_id),operating_authorization_aircraft(equipment_id)')
         .order('expires_on', { ascending: true, nullsFirst: false }),
-      supabase.from('insurance_policies').select('id,coverage_type,carrier,policy_number,per_occurrence_limit,aggregate_limit,effective_on,expires_on,notes,archived_at').order('expires_on'),
+      supabase.from('insurance_policies').select('id,coverage_type,carrier,policy_number,per_occurrence_limit,aggregate_limit,effective_on,expires_on,notes,archived_at,certificate_path,certificate_file_name,certificate_mime_type,certificate_uploaded_at').order('expires_on'),
       supabase.from('insurance_additional_insureds').select('id,policy_id,client_name,endorsement_reference,removed_at').is('removed_at', null).order('client_name'),
       supabase.from('personnel').select('id,full_name').eq('role', 'Remote Pilot in Command').is('archived_at', null).order('full_name'),
       supabase.from('equipment').select('id,name').eq('equipment_type', 'Drone').order('name'),
@@ -156,6 +161,45 @@ export function CompliancePage() {
       notes_value: draft.notes.trim() || undefined,
     }), draft.id ? 'Policy updated.' : 'Policy added.');
     if (ok) setPolicyDraft(null);
+  }
+
+  /** Uploads a certificate of insurance and attaches it to the policy, replacing any earlier one. */
+  async function uploadCertificate(policy: InsurancePolicy, file: File | undefined) {
+    if (!file) return;
+    if (!organizationId) return setError('Your organization could not be found. Reload the page and try again.');
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    let mimeType: string;
+    try {
+      mimeType = (await validateReferenceDocument(file)).mimeType;
+    } catch (validationError) {
+      setBusy(false);
+      return setError(validationError instanceof Error ? validationError.message : 'Upload the certificate as a PDF, JPEG, PNG, or WebP file.');
+    }
+    const path = certificateStoragePath(organizationId, policy.id, file.name, crypto.randomUUID());
+    const bucket = supabase.storage.from(INSURANCE_CERTIFICATE_BUCKET);
+    const { error: uploadError } = await bucket.upload(path, file, { contentType: mimeType, upsert: false });
+    if (uploadError) { setBusy(false); return setError(`The certificate could not be uploaded: ${uploadError.message}`); }
+    const { error: attachError } = await supabase.rpc('set_insurance_certificate', {
+      target_policy_id: policy.id, storage_path_value: path, file_name_value: file.name, mime_type_value: mimeType,
+    });
+    if (attachError) {
+      await bucket.remove([path]);
+      setBusy(false);
+      return setError(attachError.message);
+    }
+    setBusy(false);
+    setMessage(`Certificate attached to ${policy.carrier} ${policy.policy_number}.`);
+    await load();
+  }
+
+  async function viewCertificate(policy: InsurancePolicy) {
+    if (!policy.certificate_path) return;
+    setError(null);
+    const { data, error: urlError } = await supabase.storage.from(INSURANCE_CERTIFICATE_BUCKET).createSignedUrl(policy.certificate_path, 300);
+    if (urlError || !data?.signedUrl) return setError(urlError?.message || 'The certificate could not be opened.');
+    window.open(data.signedUrl, '_blank', 'noopener');
   }
 
   async function addInsured(event: FormEvent) {
@@ -316,7 +360,7 @@ export function CompliancePage() {
               <input type="date" className={input} value={policyDraft.expiresOn} onChange={(event) => setPolicyDraft({ ...policyDraft, expiresOn: event.target.value })} />
             </label>
             <label className="block font-medium text-slate-700 sm:col-span-2">Notes
-              <input className={input} value={policyDraft.notes} maxLength={2000} onChange={(event) => setPolicyDraft({ ...policyDraft, notes: event.target.value })} placeholder="Broker, where the certificate is kept, exclusions" />
+              <input className={input} value={policyDraft.notes} maxLength={2000} onChange={(event) => setPolicyDraft({ ...policyDraft, notes: event.target.value })} placeholder="Broker, exclusions" />
             </label>
             <div className="flex gap-2 sm:col-span-2">
               <button className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 font-semibold text-white disabled:bg-slate-400" disabled={busy}>{policyDraft.id ? 'Save Changes' : 'Add Policy'}</button>
@@ -339,6 +383,31 @@ export function CompliancePage() {
                   {policy.effective_on} to {policy.expires_on} · {formatMoney(policy.per_occurrence_limit)} per occurrence · {formatMoney(policy.aggregate_limit)} aggregate
                 </p>
                 {policy.notes ? <p className="mt-1 text-slate-700">{policy.notes}</p> : null}
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-label={`Certificate of insurance for ${policy.policy_number}`} role="group">
+                  <span className="font-semibold text-slate-700">Certificate of insurance:</span>
+                  {policy.certificate_path ? (
+                    <>
+                      <span className="text-slate-700">{policy.certificate_file_name}{policy.certificate_uploaded_at ? ` (uploaded ${policy.certificate_uploaded_at.slice(0, 10)})` : ''}</span>
+                      <button type="button" className="font-semibold text-brand-700" onClick={() => void viewCertificate(policy)}>View</button>
+                    </>
+                  ) : <span className="text-amber-800">Not uploaded. Proposals that include insurance list the policy without the certificate.</span>}
+                  {canManage && !policy.archived_at ? (
+                    <>
+                      <label className="cursor-pointer font-semibold text-brand-700">
+                        {policy.certificate_path ? 'Replace' : 'Upload certificate'}
+                        <input type="file" className="sr-only" accept="application/pdf,image/jpeg,image/png,image/webp" disabled={busy}
+                          aria-label={`${policy.certificate_path ? 'Replace' : 'Upload'} certificate for ${policy.policy_number}`}
+                          onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void uploadCertificate(policy, file); }} />
+                      </label>
+                      {policy.certificate_path ? (
+                        <button type="button" className="font-semibold text-red-700" disabled={busy}
+                          onClick={() => void run(() => supabase.rpc('set_insurance_certificate', { target_policy_id: policy.id }), 'Certificate removed.')}>
+                          Remove
+                        </button>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
                 <div className="mt-2">
                   <p className="text-xs font-semibold text-slate-700">Additional insureds</p>
                   {named.length ? (

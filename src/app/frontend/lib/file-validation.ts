@@ -40,7 +40,15 @@ function jpegDimensions(bytes: Uint8Array) {
 }
 
 async function readHeader(file: File) {
-  return new Uint8Array(await file.slice(0, Math.min(file.size, MiB)).arrayBuffer());
+  const head = file.slice(0, Math.min(file.size, MiB));
+  if (typeof head.arrayBuffer === 'function') return new Uint8Array(await head.arrayBuffer());
+  // Older browsers (and jsdom) have no Blob.arrayBuffer.
+  return new Uint8Array(await new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error ?? new Error('The file could not be read.'));
+    reader.readAsArrayBuffer(head);
+  }));
 }
 
 export async function validateImageUpload(file: File, options: { maxBytes?: number; maxPixels?: number } = {}) {

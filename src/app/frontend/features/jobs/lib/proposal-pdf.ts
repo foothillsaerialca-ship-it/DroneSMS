@@ -29,7 +29,14 @@ import { PACKET_DISCLAIMER, PACKET_DISCLAIMER_HEADING } from '@frontend/features
 import { crewTrainingRows, type Qualification, type TrainingRecord } from '@frontend/features/personnel/lib/training';
 import { formatDuration } from '@frontend/features/jobs/lib/flight-log';
 import { postIncidentSummary } from '@frontend/features/jobs/lib/post-incident-checklist';
-import { type AdditionalInsured, authorizationState, formatMoney, type InsurancePolicy, insuranceForJob, localToday } from '@frontend/features/compliance/lib/authorizations';
+import { type AdditionalInsured, authorizationState, formatMoney, INSURANCE_CERTIFICATE_BUCKET, type InsurancePolicy, insuranceForJob, localToday } from '@frontend/features/compliance/lib/authorizations';
+import {
+  buildQualificationSections,
+  certificatesToAppend,
+  normalizeQualificationSections,
+  type QualificationSectionKey,
+} from '@frontend/features/jobs/lib/bid-qualifications';
+import { loadBidQualificationData } from '@frontend/features/jobs/lib/bid-qualifications-data';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -119,6 +126,7 @@ type ProposalPdfRecord = {
   payment_terms: string | null;
   valid_until: string | null;
   created_at: string | null;
+  qualification_sections?: string[] | null;
 };
 
 /**
@@ -999,7 +1007,10 @@ export async function generateProposalPdf(proposalId: string) {
   const organization = proposal.organization_id ? await loadOrganizationSettingsById(proposal.organization_id) : null;
   const logo = await loadLogoImage(organization);
   const pdf = new PdfBuilder(logo);
-  new ProposalPdfRenderer(pdf, proposal, organization, await loadProposalOperationalPersonnel(proposal)).render();
+  const renderer = new ProposalPdfRenderer(pdf, proposal, organization, await loadProposalOperationalPersonnel(proposal));
+  renderer.render();
+  const sections = normalizeQualificationSections(proposal.qualification_sections);
+  if (sections.length) await renderQualificationAppendix(renderer, pdf, proposal, sections);
   const blob = pdf.save();
   const fileName = buildProposalPdfFileName(proposal, proposal.user_id);
   const displayFileName = buildProposalPdfDisplayFileName(proposal);
@@ -1395,6 +1406,68 @@ async function renderChemicalReferenceAppendix(renderer: ProposalPdfRenderer, as
   }
 }
 
+/** The proposal's crew, falling back to the proposed RPIC on proposals saved before crew lists. */
+function proposalCrewAssignments(proposal: ProposalPdfRecord) {
+  const staffing = normalizeProposalPersonnel(proposal.proposal_personnel);
+  if (staffing.length) return staffing;
+  const name = clean(proposal.proposed_rpic_name) || clean(proposal.proposed_rpic);
+  return proposal.proposed_rpic_id && name ? [{ personnel_id: proposal.proposed_rpic_id, personnel_name: name, proposed_role: 'RPIC' }] : [];
+}
+
+/**
+ * Prints the bid qualification sections chosen on the proposal after its acceptance page, then the certificates of
+ * insurance in force when insurance is chosen.
+ * Fallback/error behavior: A certificate that cannot be downloaded or embedded is listed with that status instead of
+ * stopping the proposal.
+ */
+async function renderQualificationAppendix(renderer: ProposalPdfRenderer, pdf: PdfBuilder, proposal: ProposalPdfRecord, keys: QualificationSectionKey[]) {
+  const data = await loadBidQualificationData({
+    today: localToday(),
+    clientName: proposal.client_name,
+    personnel: proposalCrewAssignments(proposal),
+    equipment: normalizeProposalEquipment(proposal.proposal_equipment),
+    includeSafetyRecord: keys.includes('safety_record'),
+  });
+  renderer.startContentPage();
+  renderer.majorSection('QUALIFICATIONS');
+  for (const section of buildQualificationSections(keys, data)) {
+    renderer.section(section.title, section.subtitle, 60);
+    for (const block of section.blocks) {
+      if (block.kind === 'table') renderer.table(block.rows, block.widths, { avoidSingleRowContinuation: true });
+      else if (block.kind === 'keyValue') renderer.keyValueTable(block.rows);
+      else if (block.kind === 'paragraph') renderer.paragraph(block.text, 10);
+      else renderer.bullets(block.items);
+    }
+  }
+  for (const policy of certificatesToAppend(keys, data)) {
+    const rows: Array<[string, string]> = [
+      ['Coverage', policy.coverage_type],
+      ['Carrier / Policy', `${policy.carrier} · ${policy.policy_number}`],
+      ['Policy Period', `${policy.effective_on} to ${policy.expires_on}`],
+    ];
+    try {
+      const { data: file, error } = await supabase.storage.from(INSURANCE_CERTIFICATE_BUCKET).download(policy.certificate_path as string);
+      if (error || !file) throw error ?? new Error('The certificate download returned no data.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytesToBinaryString(bytes.slice(0, 5)) === '%PDF-') {
+        renderer.startContentPage();
+        renderer.section('CERTIFICATE OF INSURANCE');
+        renderer.keyValueTable(rows);
+        pdf.appendPdfPages(bytes);
+        continue;
+      }
+      const image = await decodeReferenceImage(bytes, policy.certificate_mime_type ?? null, policy.certificate_file_name ?? '');
+      if (!image) throw new Error('Unsupported certificate format.');
+      renderer.imageDocumentPage('CERTIFICATE OF INSURANCE', rows, image);
+    } catch (error) {
+      console.error('Certificate of insurance could not be embedded.', { policy: policy.id, error });
+      renderer.startContentPage();
+      renderer.section('CERTIFICATE OF INSURANCE');
+      renderer.keyValueTable([...rows, ['Certificate', 'Could not be attached; available on request.']]);
+    }
+  }
+}
+
 /**
  * Performs download equipment reference document for the surrounding workflow.
  * Fallback/error behavior: Service, storage, browser, or authentication failures are returned or thrown to the caller for user-visible handling.
@@ -1691,7 +1764,7 @@ async function retainProposalPdf(
 async function loadProposalForPdf(proposalId: string) {
   const { data, error } = await supabase
     .from('proposals')
-    .select('id, organization_id, user_id, proposal_number, proposal_name, client_name, contact_name, phone, email, service_type, site_address, description, deliverables, exclusions, proposed_rpic, proposed_rpic_id, converted_job_id, proposed_crew, proposed_aircraft, proposed_rpic_name, proposed_rpic_credentials, proposed_rpic_bio, airspace_class, relevant_airport_heliport, known_airspace_restrictions, laanc_required, additional_authorization_required, hazard, proposed_mitigation, hazard_assessment, proposal_equipment, proposal_personnel, proposal_amount, estimated_duration, payment_terms, valid_until, created_at')
+    .select('id, organization_id, user_id, proposal_number, proposal_name, client_name, contact_name, phone, email, service_type, site_address, description, deliverables, exclusions, proposed_rpic, proposed_rpic_id, converted_job_id, proposed_crew, proposed_aircraft, proposed_rpic_name, proposed_rpic_credentials, proposed_rpic_bio, airspace_class, relevant_airport_heliport, known_airspace_restrictions, laanc_required, additional_authorization_required, hazard, proposed_mitigation, hazard_assessment, proposal_equipment, proposal_personnel, proposal_amount, estimated_duration, payment_terms, valid_until, created_at, qualification_sections')
     .eq('id', proposalId)
     .is('deleted_at', null)
     .single();

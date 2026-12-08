@@ -1,11 +1,12 @@
 /**
- * File purpose: Verifies the authorization and insurance register: status badges, hiding past records, Safety Manager edits, revoking, and additional insureds.
+ * File purpose: Verifies the authorization and insurance register: status badges, hiding past records, Safety Manager edits, revoking, additional insureds,
+ * and certificate of insurance upload, view, replace, and remove.
  * Fallback/error behavior: Register rows and RPC results come from the in-memory Supabase stand-in; no credentials are used.
  * Known limitation: Who may change the register is enforced by the database and covered by supabase/tests/authorizations_and_insurance_test.sql.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { supabaseMock } from '../../../../../test/supabase-mock';
 import { renderWithRouter, signInCompletedUser } from '../../../../../test/render';
 import { localToday } from '../lib/authorizations';
@@ -87,5 +88,62 @@ describe('Authorizations & Insurance register', () => {
     expect(supabaseMock.rpcCalls.find((call) => call.name === 'set_additional_insured')?.args).toEqual({
       target_policy_id: 'pol1', client_name_value: 'Sutter Farms LLC', endorsement_reference_value: undefined,
     });
+  });
+
+  it('lets a Safety Manager upload and attach a certificate of insurance', async () => {
+    seed(true);
+    supabaseMock.respondRpc('set_insurance_certificate', () => ({ data: null, error: null }));
+    renderWithRouter('/compliance');
+    const user = userEvent.setup();
+
+    const group = await screen.findByRole('group', { name: 'Certificate of insurance for AV-9' });
+    expect(within(group).getByText(/Not uploaded/)).toBeInTheDocument();
+    const file = new File(['%PDF-1.7 certificate'], 'ACORD 25.pdf', { type: 'application/pdf' });
+    await user.upload(within(group).getByLabelText('Upload certificate for AV-9'), file);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Certificate attached to Global Aerospace AV-9.');
+    const upload = supabaseMock.storageCalls.find((call) => call.method === 'upload');
+    expect(upload?.bucket).toBe('insurance-certificates');
+    expect(upload?.paths[0]).toMatch(/^org-1\/pol1\/.+-ACORD-25\.pdf$/);
+    expect(supabaseMock.rpcCalls.find((call) => call.name === 'set_insurance_certificate')?.args).toEqual({
+      target_policy_id: 'pol1', storage_path_value: upload?.paths[0], file_name_value: 'ACORD 25.pdf', mime_type_value: 'application/pdf',
+    });
+  });
+
+  it('removes the uploaded file when attaching the certificate fails, and refuses other file types', async () => {
+    seed(true);
+    supabaseMock.respondRpc('set_insurance_certificate', () => ({ data: null, error: { message: 'Policy not found, or it has been archived.' } }));
+    renderWithRouter('/compliance');
+    const user = userEvent.setup({ applyAccept: false });
+
+    const group = await screen.findByRole('group', { name: 'Certificate of insurance for AV-9' });
+    await user.upload(within(group).getByLabelText('Upload certificate for AV-9'), new File(['hello'], 'notes.txt', { type: 'text/plain' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/PNG, JPEG, and WebP/);
+    expect(supabaseMock.storageCalls).toEqual([]);
+
+    await user.upload(within(group).getByLabelText('Upload certificate for AV-9'), new File(['%PDF-1.7'], 'coi.pdf', { type: 'application/pdf' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Policy not found, or it has been archived.');
+    const [upload, remove] = supabaseMock.storageCalls;
+    expect(remove).toEqual({ bucket: 'insurance-certificates', method: 'remove', paths: upload.paths });
+  });
+
+  it('shows an attached certificate with view, replace, and remove actions', async () => {
+    seed(true);
+    supabaseMock.setTable('insurance_policies', [
+      { id: 'pol1', coverage_type: 'Aviation liability', carrier: 'Global Aerospace', policy_number: 'AV-9', per_occurrence_limit: '1000000', aggregate_limit: null, effective_on: shift(-10), expires_on: shift(300), notes: null, archived_at: null,
+        certificate_path: 'org-1/pol1/x-coi.pdf', certificate_file_name: 'coi.pdf', certificate_mime_type: 'application/pdf', certificate_uploaded_at: '2026-12-01T10:00:00Z' },
+    ]);
+    renderWithRouter('/compliance');
+    const user = userEvent.setup();
+
+    const group = await screen.findByRole('group', { name: 'Certificate of insurance for AV-9' });
+    expect(within(group).getByText('coi.pdf (uploaded 2026-12-01)')).toBeInTheDocument();
+    expect(within(group).getByLabelText('Replace certificate for AV-9')).toBeInTheDocument();
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null);
+    await user.click(within(group).getByRole('button', { name: 'View' }));
+    expect(opened).toHaveBeenCalledWith('https://storage.test/insurance-certificates/org-1/pol1/x-coi.pdf?signed', '_blank', 'noopener');
+    opened.mockRestore();
+    await user.click(within(group).getByRole('button', { name: 'Remove' }));
+    expect(supabaseMock.rpcCalls.find((call) => call.name === 'set_insurance_certificate')?.args).toEqual({ target_policy_id: 'pol1' });
   });
 });

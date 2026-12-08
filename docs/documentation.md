@@ -97,7 +97,7 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/jobs/:jobId/templates/preflight` | Authenticated | Pre-flight checklist |
 | `/personnel`, `/equipment` | Authenticated | Resource repositories; the roster shows each person's training currency (Current / Attention / Not current) |
 | `/equipment/:equipmentId` | Authenticated | One equipment item's record: maintenance intervals and what is due, maintenance performed, flight time, change history, and authorizations naming it |
-| `/compliance` | Authenticated | Authorization register (waivers, airspace authorizations, COAs, permits) and insurance policies with additional insureds |
+| `/compliance` | Authenticated | Authorization register (waivers, airspace authorizations, COAs, permits) and insurance policies with additional insureds and certificates of insurance |
 | `/personnel/:personnelId` | Authenticated | One person's record: currency status, aircraft-class qualifications, training history with assign/complete/validate steps, and flight time |
 | `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
 | `/sms/actions` | Authenticated | Corrective action register: open, overdue, assigned to me, and awaiting verification |
@@ -325,6 +325,24 @@ Part 107 recurrent training (14 CFR 107.65) lasts 24 calendar months, but comple
 
 - Safety reports: a refused action on an open report (such as closing it without a summary) now shows its message inside the report, next to the buttons, instead of at the top of the page.
 - Pilot record: when currency is lapsed, lapsed items are listed first and items that are only coming up are listed under "Coming up", so they do not read as lapsed.
+
+### `20261213010000_bid_qualifications.sql` (bid qualifications)
+
+For clients and agencies that ask for qualifications with a bid. The proposal form has **Qualifications to Include**: one checkbox per section, saved in `proposals.qualification_sections` (checked against the seven known keys). Each chosen section prints in the proposal PDF after the acceptance page, under a QUALIFICATIONS heading, for the crew and aircraft selected on the proposal:
+
+| Section | Prints | Warns on the proposal form when |
+| --- | --- | --- |
+| Pilot certificates & currency | Part 107 certificate number, recurrent-training due date, status | No crew; a pilot's certificate number or due date is missing; recurrent training expired or due within 30 days |
+| Training & qualifications | Latest validated completion of each course, aircraft-class qualifications with wind limits | No crew; a red currency issue; a pilot with no aircraft-class qualification |
+| Aircraft registration & maintenance | Serial and FAA registration numbers, maintenance status from intervals and the inspection due date | No aircraft; registration number missing; maintenance overdue |
+| Insurance | Policies in force today with limits, additional-insured status for the client (or "endorsement available on award"), then the uploaded certificates | No policy in force; a policy without a certificate; a policy expiring within 30 days; client not named as additional insured |
+| Waivers & authorizations | Current authorizations whose pilot and aircraft lists (when they have them) include proposed crew or aircraft | None cover the proposal; one expiring within 30 days |
+| Safety program summary | How the SMS works, limited to what DroneSMS enforces | Never |
+| Safety record | Last 12 months of flights, hours, events, near misses, reports, on-time corrective actions, and each active objective judged over its own period | The record cannot be read; no flights in 12 months |
+
+Warnings are advisory and never block saving. The builder is `features/jobs/lib/bid-qualifications.ts` (pure, Node-tested); the loader is `bid-qualifications-data.ts`; the form control is `features/jobs/components/proposal-qualifications.tsx`.
+
+**Certificates of insurance.** Each insurance policy on `/compliance` can carry the carrier-issued certificate (PDF, JPEG, PNG, or WebP, up to 20 MB) in the private `insurance-certificates` bucket at `<organization id>/<policy id>/<file>`. Members of the organization can read them; only an owner, admin, or Safety Manager can upload, and only under a current policy of their organization. `set_insurance_certificate(policy, path, file name, mime type)` attaches a file that has already been uploaded (null path removes it); the replaced or removed file is queued in `storage_cleanup_queue` for deletion after 7 days. Attached files cannot be deleted directly; an upload that failed to attach can be removed by its uploader. When insurance is chosen on a proposal, the certificate of each policy in force is appended after the qualification sections (PDF pages as-is, images as a page); one that cannot be downloaded is listed as "available on request". Covered by `supabase/tests/bid_qualifications_test.sql`.
 
 ### Form question review (Phase 4)
 
