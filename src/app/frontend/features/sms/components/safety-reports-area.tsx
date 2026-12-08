@@ -47,6 +47,8 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
   const [factors, setFactors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Problems with the open report's own buttons, shown beside them so they are not off screen. */
+  const [detailError, setDetailError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   // Open reports are always loaded in full so none can fall out of the queue; closed history is paged.
@@ -95,19 +97,20 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
     setRootCause(report.root_cause || '');
     setFactors(report.contributing_factors || []);
     setError(null);
+    setDetailError(null);
     setMessage(null);
   }
 
   async function act(kind: 'acknowledge' | 'close') {
     if (!selected) return;
-    if (!response.trim()) return setError(kind === 'acknowledge' ? 'Write an acknowledgment for the reporter.' : 'Summarize what was done before closing the report.');
+    if (!response.trim()) return setDetailError(kind === 'acknowledge' ? 'Write an acknowledgment for the reporter.' : 'Summarize what was done before closing the report.');
     setBusy(true);
-    setError(null);
+    setDetailError(null);
     const { error: actionError } = kind === 'acknowledge'
       ? await supabase.rpc('acknowledge_safety_report', { target_report_id: selected.id, message: response.trim() })
       : await supabase.rpc('close_safety_report', { target_report_id: selected.id, summary: response.trim() });
     setBusy(false);
-    if (actionError) return setError(actionError.message);
+    if (actionError) return setDetailError(actionError.message);
     setMessage(`${formatSafetyReportNumber(selected.report_number)} ${kind === 'acknowledge' ? 'acknowledged' : 'closed'}.`);
     setResponse('');
     await reload();
@@ -116,12 +119,12 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
   async function saveInvestigation() {
     if (!selected) return;
     setBusy(true);
-    setError(null);
+    setDetailError(null);
     const { error: saveError } = await supabase.rpc('record_safety_report_investigation', {
       target_report_id: selected.id, root_cause_value: rootCause.trim() || undefined, contributing_factors_value: factors,
     });
     setBusy(false);
-    if (saveError) return setError(saveError.message);
+    if (saveError) return setDetailError(saveError.message);
     setMessage(`Investigation saved for ${formatSafetyReportNumber(selected.report_number)}.`);
     await reload();
   }
@@ -193,6 +196,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
                     {report.status !== 'New' ? (
                       <CorrectiveActionsPanel sourceType="Safety Report" sourceRecordId={report.id} canReview={canReview} canAdd={report.status !== 'Closed'} onChanged={() => void reload()} />
                     ) : null}
+                    {detailError ? <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{detailError}</p> : null}
                     {report.status !== 'Closed' ? (
                       <div className="space-y-2">
                         <label className="block font-medium text-slate-700">

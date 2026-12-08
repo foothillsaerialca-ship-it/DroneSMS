@@ -313,6 +313,19 @@ Adds the internal audit program and safety meeting records.
 - Corrective actions gain the source `Internal Audit` and `audit_finding_id`. `raise_audit_finding_action` creates one from a nonconformity or observation, on an open or completed audit, so a cancelled action can be replaced. An audit cannot be completed while any nonconformity has no corrective action that is not cancelled. The page reminds when the yearly audit is due, a year after the last completed one.
 - `safety_meetings` and `safety_meeting_attendees` record date, type (regular safety meeting, job safety briefing, post-event review, training session), topics, notes, who led it, optional job, and attendees from the organization's personnel. Owners, admins, Safety Managers, and operators record them (`record_safety_meeting`); the recorder or a Safety Manager voids one with a reason (`void_safety_meeting`). `organizations.safety_meeting_interval_days` (set by `set_safety_meeting_interval`) drives the "next regular meeting due" reminder.
 
+### `20261212010000_organization_owner_can_read_new_organization.sql`
+
+Fixes company onboarding on a new account. Onboarding inserts the organization and reads back its id in the same statement; Postgres checks the returned row against the select policy before the after-insert trigger adds the owner's membership, so "Members can view their organizations" refused it ("new row violates row-level security policy"). The policy now also lets the owner (`owner_user_id = auth.uid()`) read the organization. Members still see only their own organizations. Covered by `supabase/tests/organization_onboarding_test.sql`.
+
+### `20261212020000_part107_recurrent_default_expiry.sql`
+
+Part 107 recurrent training (14 CFR 107.65) lasts 24 calendar months, but completing it without typing an expiry left `expires_on` empty, so validating it never moved the person's recurrent-training due date. `public.part_107_recurrent_expiry(date)` returns the last day of the 24th calendar month after completion, and `complete_training` uses it when a Part 107 recurrent record is completed without an expiry. An expiry entered by hand is kept; other categories are unchanged. Records already completed or validated without an expiry get one, and validated ones move `personnel.part_107_expiration_date` forward when that is later. The pilot record page fills in the same date (`part107RecurrentExpiry` in `features/personnel/lib/training.ts`) when the completion date is entered, until the expiry is edited. The currency status counts only the latest validated Part 107 recurrent record, whatever its course name, so a backfilled older record does not show as lapsed once newer recurrent training was validated. Covered by `supabase/tests/part107_recurrent_expiry_test.sql` and `features/personnel/lib/training.test.ts`.
+
+### Walkthrough usability fixes
+
+- Safety reports: a refused action on an open report (such as closing it without a summary) now shows its message inside the report, next to the buttons, instead of at the top of the page.
+- Pilot record: when currency is lapsed, lapsed items are listed first and items that are only coming up are listed under "Coming up", so they do not read as lapsed.
+
 ### Form question review (Phase 4)
 
 The UC gap analysis found that inconsistent questions across forms made safety data hard to combine. DroneSMS forms were reviewed for the same question asked with different answers:

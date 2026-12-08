@@ -7,6 +7,7 @@ import {
   crewTrainingRows,
   currencyStatus,
   effectiveWindLimit,
+  part107RecurrentExpiry,
   qualificationTiers,
   trainingCategories,
   type TrainingRecord,
@@ -60,6 +61,13 @@ test('the same course on another aircraft class does not renew an expired one', 
   assert.deepEqual(currencyStatus(pilot, [heavy, vtol], daysUntil), { level: 'red', issues: [{ level: 'red', message: 'Type refresher: expired 2026-01-01' }] });
 });
 
+test('newer Part 107 recurrent training renews older records under any course name', () => {
+  const old = record({ id: 'o', course_name: 'Recurrent 2022', training_category: 'Part 107 recurrent', completed_on: '2022-03-01', expires_on: '2024-03-31' });
+  const renewed = record({ id: 'n', course_name: 'FAA ALC-677', training_category: 'Part 107 recurrent', completed_on: '2026-06-01', expires_on: '2028-06-30' });
+  assert.equal(currencyStatus(pilot, [old, renewed], daysUntil).level, 'green');
+  assert.equal(currencyStatus(pilot, [old], daysUntil).level, 'red');
+});
+
 test('qualifications and wind limits', () => {
   const qualifications = [
     { id: 'q1', personnel_id: 'p', aircraft_class: 'Heavy multirotor', tier: 'Supervised', max_wind_mph: 12, notes: null, granted_at: '', revoked_at: '2026-01-01', revoke_reason: 'Superseded' },
@@ -94,4 +102,12 @@ test('crewTrainingRows summarizes each crew member once with currency and qualif
     ['Pat (RPIC)', 'Current', 'Heavy multirotor: Qualified (max wind 20 mph)'],
     ['Val (Visual Observer)', 'Attention; CPR: due 2026-12-20', 'None on file'],
   ]);
+});
+
+test('Part 107 recurrent expiry is the last day of the 24th calendar month after completion', () => {
+  assert.equal(part107RecurrentExpiry('2026-12-08'), '2028-12-31');
+  assert.equal(part107RecurrentExpiry('2026-01-31'), '2028-01-31');
+  assert.equal(part107RecurrentExpiry('2026-02-01'), '2028-02-29');
+  const migration = readFileSync(new URL('../../../../../../supabase/migrations/20261212020000_part107_recurrent_default_expiry.sql', import.meta.url), 'utf8');
+  assert.match(migration, /date_trunc\('month', completed\) \+ interval '25 months' - interval '1 day'/);
 });

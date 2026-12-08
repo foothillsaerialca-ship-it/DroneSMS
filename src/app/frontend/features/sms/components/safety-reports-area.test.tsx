@@ -1,9 +1,10 @@
 /**
- * File purpose: Verifies the Safety Manager's safety report queue loads every open report and pages closed history separately.
+ * File purpose: Verifies the Safety Manager's safety report queue loads every open report and pages closed history separately, and
+ * shows a refused close beside the report's own buttons.
  * Fallback/error behavior: Reports come from the in-memory Supabase stand-in; no credentials are used.
  * Known limitation: Reviewer-only access is enforced by the database and covered by supabase/tests/safety_reports_test.sql.
  */
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { supabaseMock } from '../../../../../test/supabase-mock';
@@ -37,5 +38,25 @@ describe('Safety report review queue', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Show closed' }));
     expect(await screen.findByText(/SR-002 · Hazard/)).toBeInTheDocument();
     expect(screen.getByText(/SR-001 · Hazard/)).toBeInTheDocument();
+  });
+
+  it('shows a refused close inside the open report, next to Close Report', async () => {
+    signInCompletedUser();
+    supabaseMock.setTable('safety_reports', [
+      { ...report, id: 'investigating', report_number: 3, what_happened: 'Loose gravel pad', status: 'Investigating', acknowledgment_message: 'Thanks',
+        created_at: '2026-12-01T00:00:00.000Z' },
+    ]);
+    supabaseMock.setTable('corrective_actions', []);
+    supabaseMock.respondRpc('close_safety_report', () => ({ data: null, error: { message: 'Verify or cancel every corrective action before closing the report.' } }));
+    renderWithRouter('/', <SafetyReportsArea organizationId={testOrganizationId} canReview />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /SR-003/ }));
+    const item = screen.getByRole('button', { name: /SR-003/ }).closest('li') as HTMLElement;
+    await user.click(within(item).getByRole('button', { name: 'Close Report' }));
+    expect(within(item).getByRole('alert')).toHaveTextContent('Summarize what was done before closing the report.');
+    await user.type(within(item).getByRole('textbox', { name: /Closure summary/ }), 'Bought landing mats.');
+    await user.click(within(item).getByRole('button', { name: 'Close Report' }));
+    expect(await within(item).findByRole('alert')).toHaveTextContent('Verify or cancel every corrective action before closing the report.');
   });
 });

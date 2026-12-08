@@ -12,6 +12,7 @@ import { formatDuration, formatHours } from '../../jobs/lib/flight-log';
 import {
   currencyLabel,
   currencyStatus,
+  part107RecurrentExpiry,
   type Qualification,
   qualificationTiers,
   tierDescriptions,
@@ -60,7 +61,7 @@ export function PersonnelRecordPage() {
   const [assignDraft, setAssignDraft] = useState({ courseName: '', category: 'Part 107 recurrent', aircraftClass: '', dueDate: '' });
   const [grantDraft, setGrantDraft] = useState({ aircraftClass: aircraftClasses[0] as string, tier: 'Qualified' as QualificationTier, maxWind: '', notes: '' });
   const [openRecordId, setOpenRecordId] = useState('');
-  const [stepDraft, setStepDraft] = useState({ completedOn: '', evidence: '', expiresOn: '', note: '' });
+  const [stepDraft, setStepDraft] = useState({ completedOn: '', evidence: '', expiresOn: '', expiresEdited: false, note: '' });
   const [revokingId, setRevokingId] = useState('');
   const [revokeReason, setRevokeReason] = useState('');
 
@@ -153,7 +154,7 @@ export function PersonnelRecordPage() {
 
   function openRecord(record: TrainingRecord) {
     setOpenRecordId(openRecordId === record.id ? '' : record.id);
-    setStepDraft({ completedOn: '', evidence: '', expiresOn: '', note: '' });
+    setStepDraft({ completedOn: '', evidence: '', expiresOn: '', expiresEdited: false, note: '' });
     setError(null);
   }
 
@@ -199,7 +200,16 @@ export function PersonnelRecordPage() {
       <article className={`rounded-xl border p-4 ${badge[status.level]}`} aria-label="Currency status">
         <h2 className="text-lg font-semibold">{currencyLabel[status.level]}</h2>
         {status.issues.length ? (
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{status.issues.map((issue) => <li key={issue.message}>{issue.message}</li>)}</ul>
+          <>
+            {/* Lapsed items first; items that are only coming up are listed separately so they do not read as lapsed. */}
+            {status.level === 'red' ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{status.issues.filter((issue) => issue.level === 'red').map((issue) => <li key={issue.message}>{issue.message}</li>)}</ul> : null}
+            {status.issues.some((issue) => issue.level === 'yellow') ? (
+              <>
+                {status.level === 'red' ? <h3 className="mt-3 text-sm font-semibold">Coming up</h3> : null}
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{status.issues.filter((issue) => issue.level === 'yellow').map((issue) => <li key={issue.message}>{issue.message}</li>)}</ul>
+              </>
+            ) : null}
+          </>
         ) : <p className="mt-1 text-sm">Certificate, recurrent training, and recorded training are all current.</p>}
         <p className="mt-2 text-xs opacity-80">Part 107 recurrent due: {person.part_107_expiration_date || 'not recorded'} · Other training due: {person.training_expiration_date || 'not recorded'}</p>
       </article>
@@ -322,10 +332,18 @@ export function PersonnelRecordPage() {
                     {canComplete ? (
                       <div className="grid gap-2 sm:grid-cols-3">
                         <label className="block font-medium text-slate-700">Completed on
-                          <input type="date" className={input} value={stepDraft.completedOn} onChange={(event) => setStepDraft({ ...stepDraft, completedOn: event.target.value })} />
+                          <input type="date" className={input} value={stepDraft.completedOn} onChange={(event) => {
+                            const completedOn = event.target.value;
+                            // Part 107 recurrent training always lasts 24 calendar months, so its expiry is filled in unless edited.
+                            const expiresOn = record.training_category === 'Part 107 recurrent' && !stepDraft.expiresEdited
+                              ? (completedOn ? part107RecurrentExpiry(completedOn) : '') : stepDraft.expiresOn;
+                            setStepDraft({ ...stepDraft, completedOn, expiresOn });
+                          }} />
                         </label>
-                        <label className="block font-medium text-slate-700">Expires on <span className="font-normal text-slate-500">(if any)</span>
-                          <input type="date" className={input} value={stepDraft.expiresOn} onChange={(event) => setStepDraft({ ...stepDraft, expiresOn: event.target.value })} />
+                        <label className="block font-medium text-slate-700">Expires on {record.training_category === 'Part 107 recurrent'
+                          ? <span className="block text-xs font-normal text-slate-500">24 calendar months after completion; updates the recurrent-training due date once validated.</span>
+                          : <span className="font-normal text-slate-500">(if any)</span>}
+                          <input type="date" className={input} value={stepDraft.expiresOn} onChange={(event) => setStepDraft({ ...stepDraft, expiresOn: event.target.value, expiresEdited: true })} />
                         </label>
                         <label className="block font-medium text-slate-700 sm:col-span-3">Evidence
                           <input className={input} value={stepDraft.evidence} maxLength={2000} onChange={(event) => setStepDraft({ ...stepDraft, evidence: event.target.value })} placeholder="Certificate number, instructor, or where the record is kept" />

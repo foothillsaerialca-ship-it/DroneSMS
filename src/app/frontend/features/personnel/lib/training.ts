@@ -97,8 +97,11 @@ export function currencyStatus(person: CurrencyPerson, records: TrainingRecord[]
 
   const latestByCourse = new Map<string, TrainingRecord>();
   for (const record of records.filter((item) => item.status === 'Validated')) {
-    // Same course on a different aircraft class is a separate requirement, not a renewal.
-    const key = `${record.training_category}|${record.aircraft_class ?? ''}|${record.course_name.trim().toLowerCase()}`;
+    // Same course on a different aircraft class is a separate requirement, not a renewal. Every Part 107 recurrent
+    // completion renews the same requirement, whatever the course was called.
+    const key = record.training_category === 'Part 107 recurrent'
+      ? record.training_category
+      : `${record.training_category}|${record.aircraft_class ?? ''}|${record.course_name.trim().toLowerCase()}`;
     const current = latestByCourse.get(key);
     if (!current || String(record.completed_on) > String(current.completed_on)) latestByCourse.set(key, record);
   }
@@ -116,6 +119,16 @@ export function currencyStatus(person: CurrencyPerson, records: TrainingRecord[]
 
   const level: CurrencyLevel = issues.some((issue) => issue.level === 'red') ? 'red' : issues.length ? 'yellow' : 'green';
   return { level, issues };
+}
+
+/**
+ * When Part 107 recurrent training completed on `completedOn` (YYYY-MM-DD) runs out: the last day of the 24th calendar
+ * month after the month it was completed (14 CFR 107.65). Must match complete_training's default in the database.
+ */
+export function part107RecurrentExpiry(completedOn: string): string {
+  const [year, month] = completedOn.split('-').map(Number);
+  const end = new Date(Date.UTC(year, month - 1 + 25, 0));
+  return end.toISOString().slice(0, 10);
 }
 
 export const currencyLabel: Record<CurrencyLevel, string> = { green: 'Current', yellow: 'Attention', red: 'Not current' };
