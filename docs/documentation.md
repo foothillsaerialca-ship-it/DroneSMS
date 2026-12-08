@@ -92,10 +92,12 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/jobs/new`, `/proposals/new` | Authenticated | New records |
 | `/proposals/:proposalId/edit` | Authenticated | Proposal editing |
 | `/jobs/:jobId` | Authenticated | Job editing |
-| `/jobs/:jobId/hub` | Authenticated | Assignments, flight log, events, closeout, and exports |
+| `/jobs/:jobId/hub` | Authenticated | Assignments, linked authorizations and insurance, flight log, events, closeout, and exports |
 | `/jobs/:jobId/templates/jha` | Authenticated | Multi-step JHA |
 | `/jobs/:jobId/templates/preflight` | Authenticated | Pre-flight checklist |
 | `/personnel`, `/equipment` | Authenticated | Resource repositories; the roster shows each person's training currency (Current / Attention / Not current) |
+| `/equipment/:equipmentId` | Authenticated | One equipment item's record: maintenance intervals and what is due, maintenance performed, flight time, change history, and authorizations naming it |
+| `/compliance` | Authenticated | Authorization register (waivers, airspace authorizations, COAs, permits) and insurance policies with additional insureds |
 | `/personnel/:personnelId` | Authenticated | One person's record: currency status, aircraft-class qualifications, training history with assign/complete/validate steps, and flight time |
 | `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
 | `/sms/actions` | Authenticated | Corrective action register: open, overdue, assigned to me, and awaiting verification |
@@ -268,6 +270,26 @@ Adds the training log and pilot qualification tiers.
 - `pilot_qualifications` grants a tier (Supervised, Qualified, Senior) per person and aircraft class, with an optional wind limit. One active grant per class; a new grant supersedes the old one, and revoking needs a reason. Safety Managers grant and revoke, never for themselves.
 - Currency status (red/yellow/green) is computed in the client by `currencyStatus` in `features/personnel/lib/training.ts`. Qualification checks in the job flight log are advisory and do not block Ready to Operate.
 - The job packet adds Crew Training & Qualifications (currency as of packet generation) and Flight Log sections.
+
+### `20261210010000_equipment_history_and_maintenance.sql`
+
+Adds equipment change history and maintenance intervals.
+
+- `equipment_history` is written by a trigger on `equipment` whenever status, FAA registration, serial number, Remote ID, airworthiness, or aircraft class changes, keeping the old and new values and who changed them. Existing equipment starts with an `Added` row.
+- `maintenance_intervals` set a task per equipment item by flight hours, flights, days, or any combination; Safety Managers set and retire them (`save_maintenance_interval`, `retire_maintenance_interval`).
+- `maintenance_records` are recorded by the owner, admin, safety_manager, or operator roles (`record_maintenance`) with the aircraft's logged hours at that date. Records are voided with a reason, never deleted (`void_maintenance_record`).
+- `maintenance_interval_status` (a `security_invoker` view) gives hours, flights, and days since each active interval was last done, counting non-voided flights from the service date. Due status is computed in the client by `maintenanceDue`: due soon at 90%, overdue at 100%. Overdue maintenance stays a reminder and does not block Ready to Operate.
+
+### `20261210020000_authorizations_and_insurance.sql`
+
+Adds the authorization register and insurance records.
+
+- `operating_authorizations` holds Part 107 waivers, airspace authorizations, COAs, Section 44807 exemptions, and agency or landowner permits: number, title, issuer, regulations waived, conditions, and effective and expiry dates. Optional `operating_authorization_pilots` and `operating_authorization_aircraft` lists limit who and what it approves; an empty list means any. Safety Managers add, edit, and revoke with a reason (`save_operating_authorization`, `revoke_operating_authorization`).
+- `job_authorizations` links jobs to the authorizations they rely on (`set_job_authorization`, writer roles). Linking, unlinking, editing, or revoking marks the job's Ready to Operate stale.
+- Ready to Operate (`zz_enforce_authorization_readiness`) refuses when a linked authorization is revoked, not yet in effect, or expired, when it lists pilots and the RPIC is not one of them, or when it lists aircraft and an assigned drone is not one of them. Jobs with no linked authorization are unaffected.
+- `insurance_policies` (coverage, carrier, policy number, limits, dates) and `insurance_additional_insureds` (client and endorsement) are maintained by owners, admins, and Safety Managers. Insurance is shown on the job and in the packet; it does not block Ready to Operate.
+- Fix: `z_enforce_regulatory_readiness` re-ran its checks when an approval was only being marked stale, so a change meant to mark Ready to Operate stale failed instead whenever the job no longer passed. Both readiness triggers now let stale updates through.
+- The job packet adds Authorizations and Insurance sections, the post-incident checklist status on each Safety Event, and a Corrective Actions table.
 
 ## Dependencies
 

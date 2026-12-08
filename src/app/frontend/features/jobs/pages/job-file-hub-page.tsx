@@ -17,6 +17,7 @@ import { followUpAreas, validateSafetyAssurance, type SafetyAssuranceInput } fro
 import { normalizePostIncidentStates, postIncidentProgress, type PostIncidentStates } from '@frontend/features/jobs/lib/post-incident-checklist';
 import { PostIncidentChecklistFields, PostIncidentChecklistSummary } from '@frontend/features/jobs/components/post-incident-checklist';
 import { JobFlightLog } from '@frontend/features/jobs/components/job-flight-log';
+import { JobAuthorizations } from '@frontend/features/jobs/components/job-authorizations';
 
 /**
  * Purpose: Defines the ordered operation result options used for UI choices and workflow decisions in job file hub page.
@@ -87,6 +88,7 @@ type Job = {
   source_proposal_id: string | null;
   source_proposal_number: string | null;
   crew_acknowledgment_required_at: string | null;
+  client_name?: string | null;
 };
 
 /**
@@ -426,6 +428,12 @@ export function JobFileHubPage() {
    * Performs load assignments for the surrounding workflow.
    * Fallback/error behavior: Service, storage, browser, or authentication failures are returned or thrown to the caller for user-visible handling.
    */
+  /** Re-reads Ready to Operate after a change elsewhere on the page (such as linking an authorization) may have marked it stale. */
+  async function refreshOperationReadiness(currentJobId: string) {
+    const { data, error: readinessError } = await supabase.from('job_operation_readiness').select('approved_at, approval_stale, fitness_for_duty_confirmed, rpic_personnel_id').eq('job_id', currentJobId).maybeSingle();
+    if (!readinessError) setOperationReadiness(data as OperationReadinessRecord | null);
+  }
+
   async function loadAssignments(currentJobId: string) {
     const { data, error: assignmentsError } = await supabase
       .from('job_personnel')
@@ -519,7 +527,7 @@ export function JobFileHubPage() {
       try {
         const jobQuery = supabase
           .from('jobs')
-          .select('id, organization_id, name, service_type, location, planned_date, status, source_proposal_id, source_proposal_number, crew_acknowledgment_required_at')
+          .select('id, organization_id, name, service_type, location, planned_date, status, source_proposal_id, source_proposal_number, crew_acknowledgment_required_at, client_name')
           .eq('id', jobId)
           .maybeSingle();
         const personnelQuery = supabase
@@ -1236,6 +1244,7 @@ export function JobFileHubPage() {
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#equipment-assignment">Equipment</a>
           <Link className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" to={`/jobs/${job.id}/templates/jha`}>JHA</Link>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#crew-briefing">Briefing</a>
+          <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#authorizations">Authorizations</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#ready-to-operate">Pre-flight / readiness</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#flight-log">Flight Log</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#safety-events">Safety Events</a>
@@ -1717,6 +1726,8 @@ export function JobFileHubPage() {
           </Link>
         </div>
       </section>
+
+      {job ? <JobAuthorizations jobId={job.id} clientName={job.client_name ?? null} plannedDate={job.planned_date} onLinksChanged={() => void refreshOperationReadiness(job.id)} /> : null}
 
       <section id="ready-to-operate" className="scroll-mt-4 rounded-xl border border-brand-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="ready-to-operate-heading">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

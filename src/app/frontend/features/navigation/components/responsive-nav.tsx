@@ -21,6 +21,7 @@ const navItems = [
   { to: '/jobs', label: 'Jobs', end: true },
   { to: '/personnel', label: 'Personnel', end: true },
   { to: '/equipment', label: 'Equipment', end: true },
+  { to: '/compliance', label: 'Authorizations', end: true },
   { to: '/reports', label: 'Reports', end: true },
   { to: '/sms', label: 'SMS', end: true },
   { to: '/sms/report', label: 'Report Safety Issue', end: true },

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+  postIncidentSummary,
   normalizePostIncidentStates,
   postIncidentChecklistItems,
   postIncidentProgress,
@@ -28,4 +29,11 @@ test('progress counts done and not-applicable items', () => {
   assert.equal(postIncidentProgress(states).addressed, 1);
   const all = Object.fromEntries(postIncidentChecklistItems.map((item) => [item.key, 'done']));
   assert.equal(postIncidentProgress(normalizePostIncidentStates(all)).complete, true);
+});
+
+test('postIncidentSummary names outstanding items for the packet', () => {
+  assert.equal(postIncidentSummary(null), 'Post-incident checklist: 0 of 8 addressed; outstanding: Scene made safe, Injured people cared for, Site secured, Evidence preserved, Photos taken, Conditions recorded, Witnesses recorded, Notifications made.');
+  const all = Object.fromEntries(['scene_made_safe', 'injured_people_cared_for', 'site_secured', 'evidence_preserved', 'photos_taken', 'conditions_recorded', 'witnesses_recorded', 'notifications_made'].map((key) => [key, 'done']));
+  assert.equal(postIncidentSummary(all), 'Post-incident checklist: all 8 items addressed.');
+  assert.equal(postIncidentSummary({ ...all, photos_taken: 'bogus' }), 'Post-incident checklist: 7 of 8 addressed; outstanding: Photos taken.');
 });
