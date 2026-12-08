@@ -84,6 +84,7 @@ See [documentation.md](documentation.md) for the latest Part 107 implementation 
 
 ## Documentation
 
+- [Roadmap and source analysis](roadmap.md)
 - [Complete documentation and history](documentation.md)
 - [Installation and local setup](install.md)
 - [Authentication deployment configuration](authentication-deployment.md)
