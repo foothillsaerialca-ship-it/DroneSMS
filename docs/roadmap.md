@@ -47,7 +47,10 @@ Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations thr
 - Structured post-incident checklist on safety events: site secured, evidence preserved, photos taken, conditions recorded, notifications made.
 - Quick wins: legal disclaimer on generated packets, Just Culture statement in the organization's safety policy language, a firmware/software or automation update change type in Management of Change, and minimum safety equipment in the preflight checklist.
 
-### Phase 2 — People and flights
+### Phase 2 — People and flights (built 2026-12-08)
+
+Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations `20261209010000` and `20261209020000` are applied. Qualification checks are advisory for now; making them block Ready to Operate is a later decision.
+
 
 - Flight log per job: pilot, aircraft, takeoff and landing times, anomalies; flight hours per pilot and per aircraft.
 - Training log with assignment, completion, and administrator validation as separate history records.

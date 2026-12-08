@@ -92,10 +92,11 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/jobs/new`, `/proposals/new` | Authenticated | New records |
 | `/proposals/:proposalId/edit` | Authenticated | Proposal editing |
 | `/jobs/:jobId` | Authenticated | Job editing |
-| `/jobs/:jobId/hub` | Authenticated | Assignments, events, closeout, and exports |
+| `/jobs/:jobId/hub` | Authenticated | Assignments, flight log, events, closeout, and exports |
 | `/jobs/:jobId/templates/jha` | Authenticated | Multi-step JHA |
 | `/jobs/:jobId/templates/preflight` | Authenticated | Pre-flight checklist |
-| `/personnel`, `/equipment` | Authenticated | Resource repositories |
+| `/personnel`, `/equipment` | Authenticated | Resource repositories; the roster shows each person's training currency (Current / Attention / Not current) |
+| `/personnel/:personnelId` | Authenticated | One person's record: currency status, aircraft-class qualifications, training history with assign/complete/validate steps, and flight time |
 | `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
 | `/sms/actions` | Authenticated | Corrective action register: open, overdue, assigned to me, and awaiting verification |
 | `/sms/report` | Authenticated | Quick near-miss, hazard, and safety-concern report (optionally anonymous) and the reporter's own report status |
@@ -247,6 +248,26 @@ Adds a post-incident checklist to job Safety Events.
 - `post_incident_notes` holds free-text notes.
 - `valid_post_incident_checklist` checks the JSON on insert and update. Its keys must match `postIncidentChecklistItems`.
 - The checklist can be started when the event is recorded. It is finished later through `save_post_incident_checklist`, which needs the owner, admin, safety_manager, or operator role.
+
+### `20261209010000_flight_log.sql`
+
+Adds a per-job flight log and flight-hour totals.
+
+- `equipment.aircraft_class` records one of six classes: Small multirotor, Heavy multirotor, VTOL, Fixed-wing, Tethered, Dock-based. The list must match `aircraftClasses`.
+- `job_flights` records pilot, aircraft (a Drone in the organization), takeoff and landing, a generated `duration_minutes`, an anomaly flag with a required description, and notes. Flights are numbered from a sequence and cannot land before takeoff, last over 24 hours, or be logged in the future.
+- `log_job_flight` needs the owner, admin, safety_manager, or operator role. `void_job_flight` (reason required) is open to whoever logged the flight or a Safety Manager. Flights are never deleted; voided flights stay on record and stop counting.
+- `pilot_flight_hours` and `aircraft_flight_hours` are `security_invoker` views that total non-voided flights.
+
+### `20261209020000_training_and_qualifications.sql`
+
+Adds the training log and pilot qualification tiers.
+
+- `training_records` holds a course, category, optional aircraft class, due date, completion date and evidence, and expiry. Status moves Assigned → Completed → Validated, or to Cancelled; `training_record_events` keeps one row per step (Assigned, Completed, Validated, Returned, Cancelled).
+- Workflow: Safety Managers assign (`assign_training`). The trainee or a Safety Manager completes with evidence (`complete_training`). A Safety Manager other than the trainee validates or returns it with a note (`validate_training`), or cancels it with a reason (`cancel_training`).
+- Validating Part 107 recurrent training that has an expiry moves `personnel.part_107_expiration_date` forward, so the existing Ready to Operate check uses it.
+- `pilot_qualifications` grants a tier (Supervised, Qualified, Senior) per person and aircraft class, with an optional wind limit. One active grant per class; a new grant supersedes the old one, and revoking needs a reason. Safety Managers grant and revoke, never for themselves.
+- Currency status (red/yellow/green) is computed in the client by `currencyStatus` in `features/personnel/lib/training.ts`. Qualification checks in the job flight log are advisory and do not block Ready to Operate.
+- The job packet adds Crew Training & Qualifications (currency as of packet generation) and Flight Log sections.
 
 ## Dependencies
 

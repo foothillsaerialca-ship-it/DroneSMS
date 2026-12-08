@@ -16,6 +16,7 @@ import { crewAcknowledgmentSendErrorMessage, crewAcknowledgmentsCurrent, crewBri
 import { followUpAreas, validateSafetyAssurance, type SafetyAssuranceInput } from '@frontend/features/sms/lib/safety-assurance';
 import { normalizePostIncidentStates, postIncidentProgress, type PostIncidentStates } from '@frontend/features/jobs/lib/post-incident-checklist';
 import { PostIncidentChecklistFields, PostIncidentChecklistSummary } from '@frontend/features/jobs/components/post-incident-checklist';
+import { JobFlightLog } from '@frontend/features/jobs/components/job-flight-log';
 
 /**
  * Purpose: Defines the ordered operation result options used for UI choices and workflow decisions in job file hub page.
@@ -1236,6 +1237,7 @@ export function JobFileHubPage() {
           <Link className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" to={`/jobs/${job.id}/templates/jha`}>JHA</Link>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#crew-briefing">Briefing</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#ready-to-operate">Pre-flight / readiness</a>
+          <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#flight-log">Flight Log</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#safety-events">Safety Events</a>
           <a className="rounded-md px-3 py-2 text-brand-700 hover:bg-brand-50" href="#operation-closeout">Closeout</a>
         </div>
@@ -1805,6 +1807,8 @@ export function JobFileHubPage() {
           </div>
         </div>
       </section>
+
+      {job ? <JobFlightLog jobId={job.id} organizationId={job.organization_id} /> : null}
 
       <div id="safety-events" className="scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
