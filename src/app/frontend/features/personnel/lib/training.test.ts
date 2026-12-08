@@ -85,7 +85,7 @@ test('crewTrainingRows summarizes each crew member once with currency and qualif
     days,
   );
   assert.deepEqual(rows, [
-    ['Pat (RPIC)', 'Current', 'Heavy multirotor: Qualified (wind ≤ 20 mph)'],
+    ['Pat (RPIC)', 'Current', 'Heavy multirotor: Qualified (max wind 20 mph)'],
     ['Val (Visual Observer)', 'Attention; CPR: due 2026-12-20', 'None on file'],
   ]);
 });

@@ -145,7 +145,7 @@ export function crewTrainingRows(crew: CrewTrainingInput[], records: TrainingRec
     const more = status.issues.length > 2 ? [`+${status.issues.length - 2} more`] : [];
     const held = qualifications
       .filter((item) => item.personnel_id === member.personnelId && !item.revoked_at)
-      .map((item) => `${item.aircraft_class}: ${item.tier}${item.max_wind_mph ? ` (wind ≤ ${Number(item.max_wind_mph)} mph)` : ''}`);
+      .map((item) => `${item.aircraft_class}: ${item.tier}${item.max_wind_mph ? ` (max wind ${Number(item.max_wind_mph)} mph)` : ''}`);
     return [
       `${member.name} (${member.jobRole})`,
       [currencyLabel[status.level], ...issues, ...more].join('; '),
