@@ -30,9 +30,12 @@ what to build next and why.
 ## Decisions still open
 
 1. **Risk scoring.** Scope v3, the JHA Template, and the C1 manual use severity × likelihood scoring; the application deliberately removed it (`legacy-risk-scoring-audit.md`). The Caltrans and UC documents emphasize structured data, trend analysis, and reporting culture instead. If scoring returns, use the MIL-STD-882E adapted method from the JHA Template, optional per organization, with initial and residual risk.
-2. **Caltrans contract work as a target market.** If yes, client submittal packages and waiver tracking move earlier.
-3. **Billing timing.** Before or after Phases 2–4.
-4. **First market.** Cleaning or agriculture, which decides the priority of service-specific addenda.
+2. **Billing timing.** Before or after Phases 2–4.
+3. **First market.** Cleaning or agriculture, which decides the priority of service-specific addenda.
+
+## Decisions made
+
+- **Caltrans contract work is not a target market** (2026-12-08). What its bids ask for is still useful to any client that wants qualifications with a proposal, so proposals can include bid qualification sections and the certificate of insurance (built 2026-12-08, see Phase 5).
 
 ## Phases
 
@@ -81,7 +84,8 @@ Built after Phase 3; it ships when the migrations `20261211010000` and `20261211
 ### Phase 5 — Go to market
 
 - Stripe billing and plan gating (can move ahead of Phases 2–4; it has no dependency on them).
-- Client submittal packages, starting with the Caltrans contractor/permittee format (pilot certificate, aircraft registration, preflight and post-flight data, incident report).
+- Bid qualifications (built 2026-12-08): proposals can include pilot certificates and currency, training and qualifications, aircraft registration and maintenance, insurance with the uploaded certificate of insurance, waivers and authorizations, a safety program summary, and the 12-month safety record, with warnings on the proposal form for missing or expired records.
+- Later: saved qualification presets per client type (for example "Public agency bid").
 
 ### Phase 6 — SMS manual and SOP library
 

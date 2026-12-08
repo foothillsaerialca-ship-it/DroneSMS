@@ -76,6 +76,7 @@ function createSupabaseMock() {
   let rpcCalls: { name: string; args: unknown }[] = [];
   let rpcResponders: Record<string, RpcResponder> = {};
   let functionCalls: { name: string; body: unknown }[] = [];
+  let storageCalls: { bucket: string; method: 'upload' | 'remove'; paths: string[] }[] = [];
   let functionResponders: Record<string, FunctionResponder> = {};
   let session: Session | null = null;
   let sessionLoader: (() => Promise<Session | null>) | null = null;
@@ -219,8 +220,8 @@ function createSupabaseMock() {
       return {
         getPublicUrl: (path: string) => ({ data: { publicUrl: `https://storage.test/${bucket}/${path}` } }),
         createSignedUrl: async (path: string) => ({ data: { signedUrl: `https://storage.test/${bucket}/${path}?signed` }, error: null }),
-        upload: async () => ({ data: null, error: null }),
-        remove: async () => ({ data: null, error: null }),
+        upload: async (path: string) => { storageCalls.push({ bucket, method: 'upload', paths: [path] }); return { data: null, error: null }; },
+        remove: async (paths: string[]) => { storageCalls.push({ bucket, method: 'remove', paths }); return { data: null, error: null }; },
         download: async () => ({ data: null, error: { message: 'Storage downloads are not available in tests.' } })
       };
     }
@@ -255,6 +256,7 @@ function createSupabaseMock() {
       rpcCalls = [];
       rpcResponders = {};
       functionCalls = [];
+      storageCalls = [];
       functionResponders = {};
       session = null;
       sessionLoader = null;
@@ -297,6 +299,10 @@ function createSupabaseMock() {
     },
     get functionCalls() {
       return functionCalls;
+    },
+    /** Storage uploads and removals, in order. */
+    get storageCalls() {
+      return storageCalls;
     },
     writes() {
       return calls.filter((call) => call.operation !== 'select');

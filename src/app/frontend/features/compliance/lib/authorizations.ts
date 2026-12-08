@@ -110,7 +110,21 @@ export type InsurancePolicy = {
   expires_on: string;
   notes: string | null;
   archived_at: string | null;
+  /** The carrier-issued certificate of insurance, when one is attached (bucket insurance-certificates). */
+  certificate_path?: string | null;
+  certificate_file_name?: string | null;
+  certificate_mime_type?: string | null;
+  certificate_uploaded_at?: string | null;
 };
+
+/** Where certificates of insurance are stored: <organization id>/<policy id>/<file>. */
+export const INSURANCE_CERTIFICATE_BUCKET = 'insurance-certificates';
+
+/** A storage path for a new certificate file, keeping a readable, storage-safe version of the file name. */
+export function certificateStoragePath(organizationId: string, policyId: string, fileName: string, id: string) {
+  const safe = fileName.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(-120) || 'certificate';
+  return `${organizationId}/${policyId}/${id}-${safe}`;
+}
 
 export type AdditionalInsured = { id: string; policy_id: string; client_name: string; endorsement_reference: string | null; removed_at: string | null };
 
