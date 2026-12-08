@@ -42,6 +42,21 @@ describe('Internal Audits page', () => {
     expect(supabaseMock.rpcCalls.find((call) => call.name === 'raise_audit_finding_action')?.args).toMatchObject({ target_finding_id: 'f1', title_value: 'Schedule recurrent training' });
   });
 
+  it('counts only actions raised on this audit\'s findings', async () => {
+    seed();
+    const action = { id: 'ca1', organization_id: 'org-1', action_number: 7, source_type: 'Internal Audit', safety_report_id: null, job_safety_event_id: null, audit_finding_id: 'f1',
+      title: 'Schedule recurrent training', description: null, action_type: 'Training', status: 'Open', owner_personnel_id: null, due_date: '2026-12-20',
+      completion_notes: null, completed_at: null, verified_at: null, verification_notes: null, cancel_reason: null, created_at: '2026-12-02T10:00:00Z' };
+    supabaseMock.setTable('corrective_actions', [action, { ...action, id: 'ca2', action_number: 8, audit_finding_id: 'other-finding', status: 'Cancelled' }]);
+    renderWithRouter('/sms/audits');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /IA-003 · Annual SMS audit/ }));
+    expect(await screen.findByText('Recurrent training expired for two pilots.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Complete Audit' })).toBeEnabled();
+    expect(screen.queryByText(/needs a corrective action/)).not.toBeInTheDocument();
+  });
+
   it('plans an audit and records a finding', async () => {
     seed();
     renderWithRouter('/sms/audits');

@@ -53,12 +53,16 @@ function AuditDetail({ audit, people, canManage, onChanged }: { audit: InternalA
   const open = isAuditOpen(audit.status);
 
   const load = useCallback(async () => {
-    const [findingResult, actionResult] = await Promise.all([
-      supabase.from('internal_audit_findings').select('id,audit_id,finding_type,area,description,created_at').eq('audit_id', audit.id).order('created_at'),
-      supabase.from('corrective_actions').select('audit_finding_id,status').eq('source_type', 'Internal Audit'),
-    ]);
-    if (findingResult.error || actionResult.error) return setError((findingResult.error || actionResult.error)!.message);
-    setFindings((findingResult.data || []) as AuditFinding[]);
+    const findingResult = await supabase.from('internal_audit_findings').select('id,audit_id,finding_type,area,description,created_at').eq('audit_id', audit.id).order('created_at');
+    if (findingResult.error) return setError(findingResult.error.message);
+    const loaded = (findingResult.data || []) as AuditFinding[];
+    // Only this audit's findings' actions, so the organization's action history never crowds them out of the row limit.
+    const findingIds = loaded.map((entry) => entry.id);
+    const actionResult = findingIds.length
+      ? await supabase.from('corrective_actions').select('audit_finding_id,status').in('audit_finding_id', findingIds)
+      : { data: [], error: null };
+    if (actionResult.error) return setError(actionResult.error.message);
+    setFindings(loaded);
     setActions((actionResult.data || []) as FindingAction[]);
   }, [audit.id]);
 
