@@ -9,7 +9,7 @@ export type BulletinTotals = {
   flights: number; flight_hours: number | string; safety_events: number; reports: number; near_misses: number;
   reports_closed: number; actions_completed: number;
 };
-export type BulletinAction = { title: string; action_type: string; status: string };
+export type BulletinAction = { action_id?: string; title: string; action_type: string; status: string };
 export type BulletinLesson = {
   report_id?: string; report_type: string; hazard_categories: string[]; contributing_factors: string[]; lesson: string; actions: BulletinAction[];
 };
@@ -25,24 +25,26 @@ export type BulletinChoices = { excludedReports: string[]; excludedActions: stri
 
 /**
  * Arguments for publish_safety_bulletin. Only the lessons and improvements shown in this draft and not left out are
- * sent, so anything added to the records after the draft was built is not published unreviewed. Rewrites are sent
- * only for included lessons that were changed.
+ * sent, so anything added to the records after the draft was built is not published unreviewed. A lesson's own
+ * corrective actions are sent with the other improvements, only while the lesson is included and the action is not left
+ * out. Rewrites are sent only for included lessons that were changed.
  */
 export function publishBulletinArgs(periodStart: string, title: string, introduction: string, draft: BulletinDraft, choices: BulletinChoices) {
   const overrides: Record<string, string> = {};
   const includedReports: string[] = [];
+  const includedActions: string[] = [];
+  const keepAction = (id: string | undefined): id is string => Boolean(id) && !choices.excludedActions.includes(id as string);
   for (const lesson of draft.lessons) {
     const id = lesson.report_id;
     if (!id || choices.excludedReports.includes(id)) continue;
     includedReports.push(id);
+    for (const action of lesson.actions) if (keepAction(action.action_id)) includedActions.push(action.action_id);
     if (!(id in choices.rewrites)) continue;
     // A cleared lesson is sent as empty so the database refuses it; it never falls back to the original text.
     const rewrite = choices.rewrites[id].trim();
     if (rewrite !== lesson.lesson.trim()) overrides[id] = rewrite;
   }
-  const includedActions = draft.improvements
-    .map((item) => item.action_id)
-    .filter((id): id is string => Boolean(id) && !choices.excludedActions.includes(id as string));
+  for (const item of draft.improvements) if (keepAction(item.action_id)) includedActions.push(item.action_id);
   return {
     target_period_start: periodStart,
     title_value: title.trim(),

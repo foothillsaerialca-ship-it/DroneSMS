@@ -50,20 +50,26 @@ test('publishing sends only the reviewed, included items and changed rewrites', 
     period_start: '2026-10-01', period_end: '2026-12-31',
     totals: { flights: 1, flight_hours: 1, safety_events: 0, reports: 2, near_misses: 1, reports_closed: 2, actions_completed: 1 },
     lessons: [
-      { report_id: 'r1', report_type: 'Near Miss', hazard_categories: ['Site or obstacles', 'Wildlife'], contributing_factors: [], lesson: 'Walk the site.', actions: [] },
-      { report_id: 'r2', report_type: 'Hazard', hazard_categories: ['Site or obstacles'], contributing_factors: [], lesson: 'Use a mat.', actions: [] },
+      { report_id: 'r1', report_type: 'Near Miss', hazard_categories: ['Site or obstacles', 'Wildlife'], contributing_factors: [], lesson: 'Walk the site.', actions: [
+        { action_id: 'a1', title: 'Brief Jane', action_type: 'Training', status: 'Open' },
+        { action_id: 'a2', title: 'Add a site walk', action_type: 'Procedure or checklist change', status: 'Complete' },
+      ] },
+      { report_id: 'r2', report_type: 'Hazard', hazard_categories: ['Site or obstacles'], contributing_factors: [], lesson: 'Use a mat.', actions: [
+        { action_id: 'a3', title: 'Buy mats', action_type: 'Equipment change', status: 'Open' },
+      ] },
       { report_id: 'r3', report_type: 'Hazard', hazard_categories: [], contributing_factors: [], lesson: 'Same.', actions: [] },
     ],
     improvements: [{ action_id: 'c1', title: 'x', action_type: 'Training', source_type: 'Other' }],
   };
   const args = publishBulletinArgs('2026-10-01', ' Q4 ', '', draft, {
-    excludedReports: ['r2'], excludedActions: ['c1'], rewrites: { r1: 'Survey the site first.', r2: 'Ignored', r3: 'Same.' },
+    excludedReports: ['r2'], excludedActions: ['c1', 'a1'], rewrites: { r1: 'Survey the site first.', r2: 'Ignored', r3: 'Same.' },
   });
   assert.equal(args.title_value, 'Q4');
   assert.equal(args.introduction_value, undefined);
   assert.deepEqual(args.lesson_overrides, { r1: 'Survey the site first.' });
   assert.deepEqual(args.included_report_ids, ['r1', 'r3']);
-  assert.deepEqual(args.included_action_ids, []);
+  // a1 was left out; a3 belongs to a lesson that was left out.
+  assert.deepEqual(args.included_action_ids, ['a2']);
   assert.deepEqual(hazardCategoryCounts(draft.lessons)[0], { category: 'Site or obstacles', count: 2 });
   assert.equal(defaultBulletinTitle('Q4 2026'), 'Safety Bulletin — Q4 2026');
   const cleared = { excludedReports: [], excludedActions: [], rewrites: { r3: '  ' } };

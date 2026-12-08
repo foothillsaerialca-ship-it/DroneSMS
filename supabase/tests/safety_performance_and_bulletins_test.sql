@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(23);
+select plan(25);
 
 insert into auth.users(id,email,aud,role) values
   ('1c000000-0000-0000-0000-000000000001','sp-owner-a@example.test','authenticated','authenticated'),
@@ -46,6 +46,11 @@ update public.safety_reports set occurred_on = current_date - 400 where id = '6c
 insert into public.corrective_actions(organization_id,source_type,title,action_type,status,completion_notes,completed_at,created_by) values
   ('2c000000-0000-0000-0000-000000000001','Other','Add obstacle walk to the preflight checklist','Procedure or checklist change','Complete','Done',now(),
    '1c000000-0000-0000-0000-000000000001');
+insert into public.corrective_actions(id,organization_id,source_type,safety_report_id,title,action_type,status,created_by) values
+  ('7c000000-0000-0000-0000-000000000001','2c000000-0000-0000-0000-000000000001','Safety Report','6c000000-0000-0000-0000-000000000001',
+   'Brief Jane about the Smith barn','Training','Open','1c000000-0000-0000-0000-000000000001'),
+  ('7c000000-0000-0000-0000-000000000002','2c000000-0000-0000-0000-000000000001','Safety Report','6c000000-0000-0000-0000-000000000001',
+   'Add an obstacle walk to site surveys','Procedure or checklist change','Open','1c000000-0000-0000-0000-000000000001');
 
 select throws_ok(
   $$insert into public.job_safety_events(organization_id,job_id,created_by,category,description,outcome,occurred_at,
@@ -96,12 +101,18 @@ select is((select jsonb_array_length(public.safety_bulletin_draft(date_trunc('qu
 create temp table bulletin on commit drop as
   select * from public.publish_safety_bulletin(
     date_trunc('quarter', current_date)::date, 'Q bulletin', 'What we learned',
-    array['6c000000-0000-0000-0000-000000000001']::uuid[], '{}'::uuid[],
+    array['6c000000-0000-0000-0000-000000000001']::uuid[], array['7c000000-0000-0000-0000-000000000002']::uuid[],
     jsonb_build_object('6c000000-0000-0000-0000-000000000001', 'Survey the area for structures before launch.'));
 grant select on bulletin to authenticated;
 select is((select jsonb_array_length(content -> 'lessons') from bulletin), 1, 'only the lessons the Safety Manager chose are published');
 select is((select content -> 'lessons' -> 0 ->> 'lesson' from bulletin), 'Survey the area for structures before launch.', 'a rewritten lesson replaces the closure summary');
-select ok((select content::text not like '%6c000000%' and content::text not like '%Smith%' from bulletin),
+select is((select jsonb_array_length(l -> 'actions')
+    from jsonb_array_elements(public.safety_bulletin_draft(date_trunc('quarter', current_date)::date) -> 'lessons') l
+    where l ->> 'report_id' = '6c000000-0000-0000-0000-000000000001'), 2,
+  'the draft shows each lesson''s corrective actions for review');
+select is((select content -> 'lessons' -> 0 -> 'actions' -> 0 ->> 'title' from bulletin), 'Add an obstacle walk to site surveys',
+  'only the lesson actions the Safety Manager kept are published');
+select ok((select content::text not like '%6c000000%' and content::text not like '%7c000000%' and content::text not like '%Smith%' from bulletin),
   'published content has no record ids or reporter text');
 select throws_ok(
   $$select public.publish_safety_bulletin(date_trunc('quarter', current_date)::date, 'Again')$$,

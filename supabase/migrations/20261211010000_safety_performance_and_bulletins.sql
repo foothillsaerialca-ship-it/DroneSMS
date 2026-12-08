@@ -252,7 +252,7 @@ begin
         'contributing_factors', to_jsonb(r.contributing_factors),
         'lesson', r.closure_summary,
         'actions', coalesce((
-          select jsonb_agg(jsonb_build_object('title', ca.title, 'action_type', ca.action_type, 'status', ca.status) order by ca.action_number)
+          select jsonb_agg(jsonb_build_object('action_id', ca.id, 'title', ca.title, 'action_type', ca.action_type, 'status', ca.status) order by ca.action_number)
           from public.corrective_actions ca where ca.safety_report_id = r.id and ca.status <> 'Cancelled'
         ), '[]'::jsonb)
       ) order by r.closed_at)
@@ -273,7 +273,8 @@ end $$;
 
 -- Publishes the bulletin for one quarter. The content is rebuilt here from the records, so it
 -- holds only what safety_bulletin_draft would show, limited to the lessons and improvements the
--- Safety Manager reviewed and chose (included_report_ids, included_action_ids), with any rewritten
+-- Safety Manager reviewed and chose (included_report_ids; included_action_ids covers both other
+-- improvements and each included lesson's own corrective actions), with any rewritten
 -- lessons, and with the record ids removed. A report closed after the draft was reviewed is left
 -- out, because nobody has checked its lesson. lesson_overrides maps a report id to replacement text.
 create or replace function public.publish_safety_bulletin(
@@ -312,8 +313,15 @@ begin
   end if;
 
   select coalesce(jsonb_agg(
-    (item - 'report_id') || jsonb_build_object('lesson',
-      coalesce(nullif(btrim(lesson_overrides ->> (item ->> 'report_id')), ''), item ->> 'lesson'))
+    (item - 'report_id') || jsonb_build_object(
+      'lesson', coalesce(nullif(btrim(lesson_overrides ->> (item ->> 'report_id')), ''), item ->> 'lesson'),
+      -- A lesson's corrective actions are published only when the Safety Manager kept them too,
+      -- because their titles can name a person, client, or place.
+      'actions', coalesce((
+        select jsonb_agg(a - 'action_id' order by o)
+        from jsonb_array_elements(item -> 'actions') with ordinality as la(a, o)
+        where (a ->> 'action_id')::uuid = any(coalesce(included_action_ids, '{}'))
+      ), '[]'::jsonb))
     order by ordinality), '[]'::jsonb)
   into lessons
   from jsonb_array_elements(draft -> 'lessons') with ordinality as l(item, ordinality)

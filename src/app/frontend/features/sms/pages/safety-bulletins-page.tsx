@@ -175,7 +175,7 @@ export function SafetyBulletinsPage() {
               </div>
               {draft ? (
                 <form aria-label="Bulletin draft" className="space-y-3" onSubmit={publish} noValidate>
-                  <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Lessons use your closure summaries, never the reporter’s own words. Before publishing, rewrite any lesson that names a person, client, or place, or leave it out.</p>
+                  <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Lessons use your closure summaries, never the reporter’s own words. Before publishing, rewrite any lesson that names a person, client, or place, or leave it out, and untick any corrective action whose title does.</p>
                   <label className="block font-medium text-slate-700">Title<input className={input} value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} /></label>
                   <label className="block font-medium text-slate-700">Introduction<textarea className={`${input} min-h-20`} value={introduction} onChange={(event) => setIntroduction(event.target.value)} /></label>
                   <fieldset>
@@ -189,6 +189,17 @@ export function SafetyBulletinsPage() {
                           <li key={id} className="rounded-lg border border-slate-200 p-3">
                             <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={included} onChange={() => setChoices({ ...choices, excludedReports: toggle(choices.excludedReports, id) })} />Include lesson {index + 1}: {lesson.report_type}{lesson.hazard_categories.length ? ` · ${lesson.hazard_categories.join(', ')}` : ''}</label>
                             {included ? <label className="mt-2 block text-slate-700">Lesson as published<textarea aria-label={`Lesson ${index + 1}`} className={input} value={choices.rewrites[id] ?? lesson.lesson} onChange={(event) => setChoices({ ...choices, rewrites: { ...choices.rewrites, [id]: event.target.value } })} /></label> : null}
+                            {included && lesson.actions.length ? (
+                              <fieldset className="mt-2">
+                                <legend className="text-slate-700">What changed (published with this lesson)</legend>
+                                <ul className="mt-1 space-y-1">
+                                  {lesson.actions.map((action, actionIndex) => {
+                                    const actionId = action.action_id ?? `${id}-${actionIndex}`;
+                                    return <li key={actionId}><label className="flex items-center gap-2"><input type="checkbox" checked={!choices.excludedActions.includes(actionId)} onChange={() => setChoices({ ...choices, excludedActions: toggle(choices.excludedActions, actionId) })} />{action.title} <span className="text-slate-500">({action.status.toLowerCase()})</span></label></li>;
+                                  })}
+                                </ul>
+                              </fieldset>
+                            ) : null}
                           </li>
                         );
                       })}
