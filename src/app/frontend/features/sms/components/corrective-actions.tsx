@@ -11,6 +11,7 @@ import { useAuth } from '../../auth/components/use-auth';
 import {
   blankCorrectiveAction,
   type CorrectiveActionDraft,
+  auditFindingActionRpcArgs,
   correctiveActionRpcArgs,
   type CorrectiveActionSourceType,
   correctiveActionTypes,
@@ -27,6 +28,7 @@ export type CorrectiveAction = {
   safety_report_id: string | null;
   safety_event_id: string | null;
   assurance_review_id: string | null;
+  audit_finding_id?: string | null;
   job_id: string | null;
   title: string;
   description: string | null;
@@ -47,7 +49,7 @@ export type CorrectiveAction = {
 export type PersonnelOption = { id: string; full_name: string; user_id: string | null; archived_at: string | null };
 
 export const correctiveActionColumns =
-  'id,action_number,source_type,safety_report_id,safety_event_id,assurance_review_id,job_id,title,description,action_type,owner_personnel_id,due_date,status,completion_notes,completed_at,verification_notes,verified_at,cancellation_reason,created_at,jobs(name),safety_reports(report_number)';
+  'id,action_number,source_type,safety_report_id,safety_event_id,assurance_review_id,audit_finding_id,job_id,title,description,action_type,owner_personnel_id,due_date,status,completion_notes,completed_at,verification_notes,verified_at,cancellation_reason,created_at,jobs(name),safety_reports(report_number)';
 
 type Activity = { id: string; activity: string; note: string | null; created_at: string };
 
@@ -202,6 +204,7 @@ const sourceColumn: Record<Exclude<CorrectiveActionSourceType, 'Other'>, string>
   'Safety Report': 'safety_report_id',
   'Safety Event': 'safety_event_id',
   'Safety Assurance Review': 'assurance_review_id',
+  'Internal Audit': 'audit_finding_id',
 };
 
 /** Form for a new corrective action. onSave returns an error message, or null on success. */
@@ -288,7 +291,9 @@ export function CorrectiveActionsPanel({ sourceType, sourceRecordId, canReview, 
   }
 
   async function save(draft: CorrectiveActionDraft) {
-    const { error: createError } = await supabase.rpc('create_corrective_action', correctiveActionRpcArgs(sourceType, sourceRecordId, draft));
+    const { error: createError } = sourceType === 'Internal Audit'
+      ? await supabase.rpc('raise_audit_finding_action', auditFindingActionRpcArgs(sourceRecordId, draft))
+      : await supabase.rpc('create_corrective_action', correctiveActionRpcArgs(sourceType, sourceRecordId, draft));
     if (createError) return createError.message;
     setAdding(false);
     await changed();

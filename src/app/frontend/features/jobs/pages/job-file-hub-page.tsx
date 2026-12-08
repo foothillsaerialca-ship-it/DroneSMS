@@ -18,6 +18,7 @@ import { normalizePostIncidentStates, postIncidentProgress, type PostIncidentSta
 import { PostIncidentChecklistFields, PostIncidentChecklistSummary } from '@frontend/features/jobs/components/post-incident-checklist';
 import { JobFlightLog } from '@frontend/features/jobs/components/job-flight-log';
 import { JobAuthorizations } from '@frontend/features/jobs/components/job-authorizations';
+import { safetyReportCategories } from '@frontend/features/sms/lib/safety-reports';
 
 /**
  * Purpose: Defines the ordered operation result options used for UI choices and workflow decisions in job file hub page.
@@ -69,6 +70,7 @@ const initialSafetyEventFormState = {
   nonSuasPropertyTotalLoss: '',
   nonSuasPropertyFairMarketValueUsd: '',
   promoteToHazardLibrary: false,
+  hazardCategories: [] as string[],
   postIncidentChecklist: {} as PostIncidentStates
 };
 
@@ -1053,6 +1055,7 @@ export function JobFileHubPage() {
         non_suas_property_fair_market_value_usd: fairMarketValue,
         faa_reportability_assessed: true,
         post_incident_checklist: safetyEventFormData.postIncidentChecklist,
+        hazard_categories: safetyEventFormData.hazardCategories,
       };
 
       const { data: userResult, error: userError } = await supabase.auth.getUser();
@@ -1973,6 +1976,25 @@ export function JobFileHubPage() {
                   ))}
                 </select>
               </label>
+
+              <fieldset className="sm:col-span-2">
+                <legend className="text-sm font-medium text-slate-700">Hazards involved <span className="font-normal text-slate-500">(the same list as safety reports, so the two can be trended together)</span></legend>
+                <div className="mt-1 grid gap-1 text-sm sm:grid-cols-2">
+                  {safetyReportCategories.map((category) => (
+                    <label key={category} className="flex items-center gap-2 text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={safetyEventFormData.hazardCategories.includes(category)}
+                        onChange={() => updateSafetyEventField('hazardCategories', safetyEventFormData.hazardCategories.includes(category)
+                          ? safetyEventFormData.hazardCategories.filter((entry) => entry !== category)
+                          : [...safetyEventFormData.hazardCategories, category])}
+                        disabled={isSavingSafetyEvent}
+                      />
+                      {category}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
               <label className="block text-sm font-medium text-slate-700">
                 Date of operation

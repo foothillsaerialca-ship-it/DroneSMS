@@ -30,6 +30,10 @@ import { MocRegisterPage } from './frontend/features/sms/pages/moc-register-page
 import { SafetyReportPage } from './frontend/features/sms/pages/safety-report-page';
 import { CorrectiveActionsPage } from './frontend/features/sms/pages/corrective-actions-page';
 import { MocDetailPage } from './frontend/features/sms/pages/moc-detail-page';
+import { SafetyPerformancePage } from './frontend/features/sms/pages/safety-performance-page';
+import { SafetyBulletinsPage } from './frontend/features/sms/pages/safety-bulletins-page';
+import { InternalAuditsPage } from './frontend/features/sms/pages/internal-audits-page';
+import { SafetyMeetingsPage } from './frontend/features/sms/pages/safety-meetings-page';
 import { ReportsPage } from './frontend/features/reports/pages/reports-page';
 import { AboutPage } from './frontend/features/information/team';
 import { ProtectedRoute } from './frontend/features/auth/components/protected-route';
@@ -91,6 +95,10 @@ export function AppRouter() {
           <Route path="/sms/report" element={<SafetyReportPage />} />
           <Route path="/sms/actions" element={<CorrectiveActionsPage />} />
           <Route path="/sms/moc" element={<MocRegisterPage />} />
+          <Route path="/sms/performance" element={<SafetyPerformancePage />} />
+          <Route path="/sms/bulletins" element={<SafetyBulletinsPage />} />
+          <Route path="/sms/audits" element={<InternalAuditsPage />} />
+          <Route path="/sms/meetings" element={<SafetyMeetingsPage />} />
           <Route path="/sms/moc/:mocId" element={<MocDetailPage />} />
         </Route>
       </Route>

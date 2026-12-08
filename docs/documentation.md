@@ -102,6 +102,10 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
 | `/sms/actions` | Authenticated | Corrective action register: open, overdue, assigned to me, and awaiting verification |
 | `/sms/report` | Authenticated | Quick near-miss, hazard, and safety-concern report (optionally anonymous) and the reporter's own report status |
+| `/sms/performance` | Authenticated | Safety objectives and safety performance indicators: rates per 100 flight hours overall, by aircraft, and by service type |
+| `/sms/bulletins` | Authenticated | Quarterly de-identified safety bulletins; Safety Managers prepare, publish, and withdraw them |
+| `/sms/audits` | Authenticated | Internal audit register, findings, and corrective actions raised from findings; yearly audit reminder |
+| `/sms/meetings` | Authenticated | Safety meeting log with attendees, and the regular meeting schedule |
 | `/settings/account` | Authenticated | Account security and future placeholders |
 | `/settings/organization` | Authenticated | Organization settings |
 | `/reports` | Authenticated | Placeholder report page |
@@ -290,6 +294,35 @@ Adds the authorization register and insurance records.
 - `insurance_policies` (coverage, carrier, policy number, limits, dates) and `insurance_additional_insureds` (client and endorsement) are maintained by owners, admins, and Safety Managers. Insurance is shown on the job and in the packet; it does not block Ready to Operate.
 - Fix: `z_enforce_regulatory_readiness` re-ran its checks when an approval was only being marked stale, so a change meant to mark Ready to Operate stale failed instead whenever the job no longer passed. Both readiness triggers now let stale updates through.
 - The job packet adds Authorizations and Insurance sections, the post-incident checklist status on each Safety Event, and a Corrective Actions table.
+
+### `20261211010000_safety_performance_and_bulletins.sql`
+
+Adds safety objectives, the counts behind the safety performance indicators, and quarterly safety bulletins.
+
+- `safety_objectives` sets a target on one indicator (safety events, near misses, or flight anomalies per 100 flight hours; safety reports submitted; overdue corrective actions; corrective actions completed on time), at most or at least, judged over the current quarter or year to date. Safety Managers save and retire them (`save_safety_objective`, `retire_safety_objective`).
+- `safety_performance_data(period_start, period_end)` returns counts only, for any member: non-voided flights grouped by job and aircraft (flights, minutes, anomalies), safety events and safety reports per job, reports not linked to a job, and corrective-action timeliness. It never returns report text or who reported. The client (`summarizePerformance`) computes rates per 100 flight hours overall, by aircraft, and by service type. Events are recorded per job, so a job's events count against every aircraft that flew it.
+- `safety_bulletin_draft` (Safety Manager) lists the quarter's totals, a lesson for each report closed in the quarter (report type, hazard categories, contributing factors, the Safety Manager's closure summary, and its corrective actions), and other corrective actions completed in the quarter. It never includes the reporter's own words, names, jobs, locations, or exact dates.
+- `publish_safety_bulletin` rebuilds the draft on the server, leaves out the excluded lessons and improvements, applies rewritten lessons, removes record ids, and stores the result in `safety_bulletins`, which every member can read. One bulletin per quarter; `withdraw_safety_bulletin` (with a reason) allows a corrected one.
+- Uniform questions: `job_safety_events.hazard_categories` uses the same list as safety reports (`valid_hazard_categories`), and the safety event form asks for it.
+
+### `20261211020000_internal_audits_and_safety_meetings.sql`
+
+Adds the internal audit program and safety meeting records.
+
+- `internal_audits` (title, areas, scope, date, auditor, status) and `internal_audit_findings` (nonconformity, observation, or good practice, with an area). Safety Managers plan and edit audits (`save_internal_audit`), record findings (`record_audit_finding`, which starts the audit), and complete (`complete_internal_audit`, with a summary) or cancel (`cancel_internal_audit`, only with no findings) them.
+- Corrective actions gain the source `Internal Audit` and `audit_finding_id`. `raise_audit_finding_action` creates one from a nonconformity or observation. An audit cannot be completed while any nonconformity has no corrective action that is not cancelled. The page reminds when the yearly audit is due, a year after the last completed one.
+- `safety_meetings` and `safety_meeting_attendees` record date, type (regular safety meeting, job safety briefing, post-event review, training session), topics, notes, who led it, optional job, and attendees from the organization's personnel. Owners, admins, Safety Managers, and operators record them (`record_safety_meeting`); the recorder or a Safety Manager voids one with a reason (`void_safety_meeting`). `organizations.safety_meeting_interval_days` (set by `set_safety_meeting_interval`) drives the "next regular meeting due" reminder.
+
+### Form question review (Phase 4)
+
+The UC gap analysis found that inconsistent questions across forms made safety data hard to combine. DroneSMS forms were reviewed for the same question asked with different answers:
+
+| Question | Forms | Result |
+| --- | --- | --- |
+| What hazards were involved? | Safety report, safety event | Safety events used only a broad category (Operational, Environmental, Equipment, Personnel, Public). They now also record the safety report hazard categories, so reports and events can be trended together. The broad category is kept for existing records and the Part 107 workflow. |
+| Why did it happen? | Safety report investigation, safety event review | Already one contributing-factor list (`valid_contributing_factors`). |
+| What changed? | Corrective actions from reports, events, assurance reviews, and audits | One corrective-action type list and one register. |
+| Option lists | Every form above, plus audit areas, finding types, meeting types, and objective indicators | `form-vocabulary.test.ts` fails if a form's options differ from the list the database accepts. |
 
 ## Dependencies
 

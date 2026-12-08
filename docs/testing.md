@@ -48,6 +48,10 @@ Supabase returns query errors as plain objects, not `Error` instances. The stand
 | `features/jobs/components/job-authorizations.test.tsx` | Previewing Ready to Operate problems for linked authorizations (RPIC and aircraft not approved), the JHA prompt when an authorization is required, linking, and insurance and additional-insured status for the job |
 | `features/equipment/pages/equipment-record-page.test.tsx` | Overdue maintenance by hours and days, flight time, authorizations naming the aircraft, change history, recording and voiding maintenance, and Safety Manager intervals |
 | `features/jobs/lib/job-packet-pdf.test.tsx` | Builds the job packet PDF end to end and checks it prints crew training, the flight log, authorizations, insurance, the post-incident checklist, and corrective actions |
+| `features/sms/pages/safety-performance-page.test.tsx` | Indicator tiles, rates by aircraft, objectives met and not met, and a Safety Manager adding an objective |
+| `features/sms/pages/safety-bulletins-page.test.tsx` | Members reading a published bulletin; a Safety Manager rewriting and leaving out lessons before publishing |
+| `features/sms/pages/internal-audits-page.test.tsx` | The yearly audit reminder, completion blocked by a nonconformity without an action, raising an action from a finding, planning an audit, and recording a finding |
+| `features/sms/pages/safety-meetings-page.test.tsx` | An overdue regular meeting, recording a meeting with attendees, and voiding a record with a reason |
 | `features/equipment/pages/inline-editing.test.tsx` | Equipment and personnel form saves, personnel identity fields required by RLS, RLS no-row update feedback, and equipment follow-up failures after a successful insert |
 
 Each guarded behavior was checked by temporarily breaking it in a throwaway copy of the source and confirming that a test failed.

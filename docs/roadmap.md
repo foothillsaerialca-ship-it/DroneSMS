@@ -68,7 +68,10 @@ Built locally after Phase 2; it ships when the migrations `20261210010000` and `
 - Waiver and COA register: number, conditions, approved pilots and aircraft, expiry; linked to jobs and checked by Ready to Operate.
 - Insurance certificates: carrier, limits, expiry, and additional-insured endorsements per client.
 
-### Phase 4 — Safety assurance analytics and program pillars
+### Phase 4 — Safety assurance analytics and program pillars (built 2026-12-08)
+
+Built after Phase 3; it ships when the migrations `20261211010000` and `20261211020000` are applied. Objectives, the audit cadence, and the meeting schedule are reminders; none of them blocks Ready to Operate.
+
 
 - Safety Objectives and safety performance indicators, such as events and near misses per 100 flight hours by aircraft and service type (the Scope v3 "compliance health score").
 - Quarterly de-identified safety bulletin generated from closed reports and corrective actions.
