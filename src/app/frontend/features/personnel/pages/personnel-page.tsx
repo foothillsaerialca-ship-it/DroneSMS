@@ -8,6 +8,8 @@ import { supabase } from '@frontend/lib/supabase';
 import { getCurrentOrganizationId } from '@frontend/lib/organization';
 import { daysUntilDate, formatIsoDate } from '@frontend/lib/date-utils';
 import { type ReadinessState } from '@frontend/lib/readiness';
+import { Link } from 'react-router-dom';
+import { currencyLabel, currencyStatus, type TrainingRecord } from '../lib/training';
 
 /**
  * Purpose: Defines the ordered role options used for UI choices and workflow decisions in personnel page.
@@ -266,6 +268,7 @@ function buildPersonnelPayload(formData: PersonnelFormState) {
  * Fallback/error behavior: Loading, empty, validation, and service-error states are delegated to the component UI and its page-level handlers.
  */
 export function PersonnelPage() {
+  const [trainingRecords, setTrainingRecords] = useState<TrainingRecord[]>([]);
   const [personnel, setPersonnel] = useState<Personnel[]>([]);
   const [formData, setFormData] = useState<PersonnelFormState>(initialFormState);
   const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
@@ -298,6 +301,12 @@ export function PersonnelPage() {
       if (personnelError) throw personnelError;
 
       setPersonnel((data ?? []) as Personnel[]);
+      // Currency badges are a convenience; the roster still shows if training records fail to load.
+      const { data: recordData } = await supabase
+        .from('training_records')
+        .select('id,personnel_id,course_name,training_category,aircraft_class,status,due_date,completed_on,completion_evidence,expires_on,validated_at,created_at')
+        .in('status', ['Assigned', 'Completed', 'Validated']);
+      setTrainingRecords((recordData ?? []) as TrainingRecord[]);
     } catch (loadError) {
       setError(getErrorMessage(loadError));
     } finally {
@@ -831,9 +840,15 @@ export function PersonnelPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold text-brand-900">{person.full_name}</h2>
                     <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${readiness.className}`}>{readiness.label}</span>
+                    {(() => {
+                      const currency = currencyStatus(person, trainingRecords.filter((record) => record.personnel_id === person.id));
+                      const tone = { green: 'border-emerald-200 bg-emerald-50 text-emerald-800', yellow: 'border-amber-200 bg-amber-50 text-amber-900', red: 'border-red-200 bg-red-50 text-red-800' }[currency.level];
+                      return <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${tone}`} title={currency.issues.map((issue) => issue.message).join('\n')}>Training: {currencyLabel[currency.level]}</span>;
+                    })()}
                   </div>
                   <p className="mt-1 text-sm font-medium text-slate-600">{person.role}</p>
                   <p className="mt-2 text-sm text-slate-600">{readiness.detail}</p>
+                  <Link className="mt-2 inline-block text-sm font-semibold text-brand-700 underline" to={`/personnel/${person.id}`}>Training, qualifications &amp; flight time</Link>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   {person.archived_at ? null : (

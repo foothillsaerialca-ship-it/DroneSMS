@@ -10,6 +10,7 @@ import { daysUntilDate, formatIsoDate as formatDate } from '@frontend/lib/date-u
 import { type ReadinessState } from '@frontend/lib/readiness';
 import { Link } from 'react-router-dom';
 import { conciseEquipmentTitle } from '../../sms/lib/management-of-change';
+import { aircraftClasses } from '../lib/aircraft-classes';
 
 /**
  * Purpose: Defines the ordered type options used for UI choices and workflow decisions in equipment page.
@@ -58,6 +59,7 @@ const initialFormState = {
   airworthyConfirmed: '',
   remoteIdStatus: '',
   maximumWindSpeedMph: '',
+  aircraftClass: '',
   assignedLocation: '',
   status: statusOptions[0],
   maintenanceDueDate: '',
@@ -89,6 +91,8 @@ type Equipment = {
   airworthy_confirmed: boolean | null;
   remote_id_status: string | null;
   maximum_wind_speed_mph: number | null;
+  aircraft_class: string | null;
+  flight_hours?: { flight_count: number; flight_hours: number | string; last_flight_at: string | null } | null;
   assigned_location: string | null;
   status: string;
   maintenance_due_date: string | null;
@@ -239,6 +243,7 @@ function toFormState(equipment: Equipment): EquipmentFormState {
     airworthyConfirmed: equipment.airworthy_confirmed === true ? 'Yes' : equipment.airworthy_confirmed === false ? 'No' : '',
     remoteIdStatus: equipment.remote_id_status ?? '',
     maximumWindSpeedMph: equipment.maximum_wind_speed_mph?.toString() ?? '',
+    aircraftClass: equipment.aircraft_class ?? '',
     assignedLocation: equipment.assigned_location ?? '',
     status: equipment.status,
     maintenanceDueDate: equipment.maintenance_due_date ?? '',
@@ -287,6 +292,7 @@ function buildEquipmentPayload(formData: EquipmentFormState) {
     airworthy_confirmed: formData.equipmentType === 'Drone' ? (formData.airworthyConfirmed === 'Yes' ? true : formData.airworthyConfirmed === 'No' ? false : null) : null,
     remote_id_status: formData.equipmentType === 'Drone' ? formData.remoteIdStatus || null : null,
     maximum_wind_speed_mph: formData.equipmentType === 'Drone' && formData.maximumWindSpeedMph.trim() ? Number(formData.maximumWindSpeedMph) : null,
+    aircraft_class: formData.equipmentType === 'Drone' ? formData.aircraftClass || null : null,
     assigned_location: formData.assignedLocation.trim() || null,
     status: formData.status,
     maintenance_due_date: formData.maintenanceDueDate || null,
@@ -337,7 +343,7 @@ export function EquipmentPage() {
     try {
       const { data, error: equipmentError } = await supabase
         .from('equipment')
-        .select('id, name, equipment_type, make, model, serial_number, faa_registration_number, airworthy_confirmed, remote_id_status, maximum_wind_speed_mph, assigned_location, status, maintenance_due_date, notes, product_category, typical_mix_ratio, application_notes, epa_registration_number, signal_word, restricted_use_product, purpose, updated_at')
+        .select('id, name, equipment_type, make, model, serial_number, faa_registration_number, airworthy_confirmed, remote_id_status, maximum_wind_speed_mph, aircraft_class, assigned_location, status, maintenance_due_date, notes, product_category, typical_mix_ratio, application_notes, epa_registration_number, signal_word, restricted_use_product, purpose, updated_at')
         .order('status', { ascending: true })
         .order('name', { ascending: true });
 
@@ -362,10 +368,23 @@ export function EquipmentPage() {
         }
       }
 
+      // Flight totals are informational; a failure here leaves the list usable.
+      const hoursByEquipmentId = new Map<string, Equipment['flight_hours']>();
+      if (equipmentIds.length > 0) {
+        const { data: hours } = await supabase
+          .from('aircraft_flight_hours')
+          .select('equipment_id, flight_count, flight_hours, last_flight_at')
+          .in('equipment_id', equipmentIds);
+        for (const row of (hours ?? []) as { equipment_id: string; flight_count: number; flight_hours: number | string; last_flight_at: string | null }[]) {
+          hoursByEquipmentId.set(row.equipment_id, row);
+        }
+      }
+
       setEquipment(
         equipmentRows.map((item) => ({
           ...item,
           equipment_reference_documents: documentsByEquipmentId.get(item.id) ?? [],
+          flight_hours: hoursByEquipmentId.get(item.id) ?? null,
         })),
       );
       return null;
@@ -807,6 +826,19 @@ export function EquipmentPage() {
                 <span className="mt-1 block text-xs text-slate-500">Verify the applicable Part 89 requirements and any exception with current FAA guidance.</span>
               </label>
               <label className="block text-sm font-medium text-slate-700">
+                Aircraft class
+                <select
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base sm:py-2 sm:text-sm"
+                  value={formData.aircraftClass}
+                  onChange={(event) => updateField('aircraftClass', event.target.value)}
+                  disabled={isSaving}
+                >
+                  <option value="">Not set</option>
+                  {aircraftClasses.map((aircraftClass) => <option key={aircraftClass} value={aircraftClass}>{aircraftClass}</option>)}
+                </select>
+                <span className="mt-1 block text-xs text-slate-500">Used to match pilot qualifications for this aircraft.</span>
+              </label>
+              <label className="block text-sm font-medium text-slate-700">
                 Manufacturer maximum wind speed (MPH)
                 <input
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 text-base sm:py-2 sm:text-sm"
@@ -1093,6 +1125,20 @@ export function EquipmentPage() {
                     <dt className="font-medium text-slate-500">FAA Registration</dt>
                     <dd className="text-slate-800">{item.faa_registration_number || 'Not tracked'}</dd>
                   </div>
+                  {item.equipment_type === 'Drone' ? (
+                    <>
+                      <div>
+                        <dt className="font-medium text-slate-500">Aircraft Class</dt>
+                        <dd className="text-slate-800">{item.aircraft_class || 'Not set'}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-medium text-slate-500">Flight Hours</dt>
+                        <dd className="text-slate-800">
+                          {item.flight_hours ? `${Number(item.flight_hours.flight_hours).toFixed(1)} h · ${item.flight_hours.flight_count} ${item.flight_hours.flight_count === 1 ? 'flight' : 'flights'}` : 'No flights logged'}
+                        </dd>
+                      </div>
+                    </>
+                  ) : null}
                   <div className="sm:col-span-2">
                     <dt className="font-medium text-slate-500">Location</dt>
                     <dd className="text-slate-800">{item.assigned_location || 'Not assigned'}</dd>

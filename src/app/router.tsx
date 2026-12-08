@@ -16,6 +16,7 @@ import { JobHazardAnalysisPage } from './frontend/features/jobs/pages/job-hazard
 import { PreflightChecklistPage } from './frontend/features/preflight/pages/preflight-checklist-page';
 import { SiteBriefPage } from './frontend/features/site-intel/pages/site-brief-page';
 import { PersonnelPage } from './frontend/features/personnel/pages/personnel-page';
+import { PersonnelRecordPage } from './frontend/features/personnel/pages/personnel-record-page';
 import { EquipmentPage } from './frontend/features/equipment/pages/equipment-page';
 import { BetaWelcomePage } from './frontend/features/auth/pages/beta-welcome-page';
 import { RegisterPage } from './frontend/features/auth/pages/register-page';
@@ -75,6 +76,7 @@ export function AppRouter() {
           <Route path="/jobs/:jobId/templates/preflight" element={<PreflightChecklistPage />} />
           <Route path="/jobs/:jobId/site-intel" element={<SiteBriefPage />} />
           <Route path="/personnel" element={<PersonnelPage />} />
+          <Route path="/personnel/:personnelId" element={<PersonnelRecordPage />} />
           <Route path="/equipment" element={<EquipmentPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/about" element={<AboutPage />} />

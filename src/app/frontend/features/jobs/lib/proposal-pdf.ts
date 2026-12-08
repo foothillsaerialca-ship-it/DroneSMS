@@ -26,6 +26,8 @@ import { containImage, type ImageBounds } from '@frontend/features/jobs/lib/orga
 import { packetBriefRows, type PacketBriefRows } from '@frontend/features/site-intel/lib/packet-brief-rows';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
 import { PACKET_DISCLAIMER, PACKET_DISCLAIMER_HEADING } from '@frontend/features/jobs/lib/packet-disclaimer';
+import { crewTrainingRows, type Qualification, type TrainingRecord } from '@frontend/features/personnel/lib/training';
+import { formatDuration } from '@frontend/features/jobs/lib/flight-log';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -1026,7 +1028,7 @@ type JobPacketRecord = {
  * Fallback/error behavior: This declaration is compile-time only; nullable and optional fields are handled by the owning loader, normalizer, or UI fallback.
  * Known limitation: TypeScript does not generate runtime validation from this declaration, so untrusted service data still requires explicit normalization.
  */
-type JobPacketPersonnelAssignment = { assigned_role: string | null; personnel: { id: string; full_name: string | null; role: string | null; part_107_expiration_date: string | null; training_expiration_date: string | null; status: string | null } | null };
+type JobPacketPersonnelAssignment = { assigned_role: string | null; personnel: { id: string; full_name: string | null; role: string | null; part_107_certificate_number: string | null; part_107_expiration_date: string | null; training_expiration_date: string | null; status: string | null } | null };
 /**
  * Purpose: Represents job packet equipment reference document data read, written, or rendered by the proposal pdf workflow.
  * Fallback/error behavior: This declaration is compile-time only; nullable and optional fields are handled by the owning loader, normalizer, or UI fallback.
@@ -1091,6 +1093,17 @@ export async function generateJobPacketPdf(jobId: string) {
   ]);
   renderer.section('CREW ASSIGNMENT');
   renderer.table([['Role', 'Crew Member'], ...(packet.assignments.length ? packet.assignments.map((a) => [clean(a.assigned_role) || clean(a.personnel?.role) || 'Crew', clean(a.personnel?.full_name) || 'Personnel record unavailable']) : [['Not assigned', 'No crew assigned.']])], [170, 317]);
+  renderer.section('CREW TRAINING & QUALIFICATIONS', `Training currency and aircraft-class qualifications as of ${formatDate(new Date().toISOString())}.`);
+  renderer.table([['Crew Member', 'Training Currency', 'Qualifications'], ...(packet.crewTraining.rows.length ? packet.crewTraining.rows : [['No crew assigned.', '', '']])], [150, 187, 150]);
+  renderer.section('FLIGHT LOG');
+  renderer.table([['Flight', 'Pilot / Aircraft', 'Takeoff', 'Duration', 'Anomaly'], ...(packet.crewTraining.flights.length ? packet.crewTraining.flights.map((flight) => [
+    String(flight.flight_number),
+    `${clean(flight.pilot?.full_name) || 'Unknown pilot'} / ${clean(flight.aircraft?.name) || 'Unknown aircraft'}`,
+    formatAttestationDateTime(flight.takeoff_at),
+    formatDuration(flight.duration_minutes),
+    flight.had_anomaly ? clean(flight.anomaly_description) || 'Yes' : 'None',
+  ]) : [['—', 'No flights logged for this job.', '', '', '']])], [42, 150, 110, 60, 125]);
+  if (packet.crewTraining.flights.length) renderer.keyValueTable([['Total flight time', formatDuration(packet.crewTraining.flights.reduce((sum, flight) => sum + (Number(flight.duration_minutes) || 0), 0))]]);
   renderer.section('EQUIPMENT ASSIGNMENT');
   renderer.table([['Equipment', 'Type / Purpose'], ...(packet.equipmentAssignments.length ? packet.equipmentAssignments.map((a) => [clean(a.equipment?.name) || 'Equipment record unavailable', clean(a.equipment?.equipment_type) || 'Unknown type']) : [['Not assigned', 'Equipment was not assigned in the job record.']])], [220, 267]);
   renderer.section('JHA SUMMARY');
@@ -1195,10 +1208,39 @@ export function buildSiteConditionRows(jha: Pick<JobPacketJha, 'wind_speed' | 'w
   return [...jhaRows, ...(brief?.conditions ?? [])];
 }
 
+type JobPacketFlight = { flight_number: number; takeoff_at: string; duration_minutes: number | string; had_anomaly: boolean; anomaly_description: string | null; pilot: { full_name: string | null } | null; aircraft: { name: string | null } | null };
+
+/**
+ * Loads training, qualifications, and flights for the packet's crew section.
+ * Fallback/error behavior: These sections are supplementary, so a failed read leaves them empty instead of blocking the packet.
+ */
+async function loadCrewTrainingForPacket(jobId: string, assignments: JobPacketPersonnelAssignment[]) {
+  const personnelIds = Array.from(new Set(assignments.map((assignment) => assignment.personnel?.id).filter((id): id is string => Boolean(id))));
+  const [recordsResult, qualificationsResult, flightsResult] = await Promise.all([
+    personnelIds.length
+      ? supabase.from('training_records').select('id,personnel_id,course_name,training_category,aircraft_class,status,due_date,completed_on,completion_evidence,expires_on,validated_at,created_at').in('personnel_id', personnelIds).in('status', ['Assigned', 'Completed', 'Validated'])
+      : Promise.resolve({ data: [], error: null }),
+    personnelIds.length
+      ? supabase.from('pilot_qualifications').select('id,personnel_id,aircraft_class,tier,max_wind_mph,notes,granted_at,revoked_at,revoke_reason').in('personnel_id', personnelIds).is('revoked_at', null)
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from('job_flights').select('flight_number, takeoff_at, duration_minutes, had_anomaly, anomaly_description, pilot:personnel!pilot_personnel_id(full_name), aircraft:equipment!aircraft_equipment_id(name)').eq('job_id', jobId).is('voided_at', null).order('takeoff_at', { ascending: true }),
+  ]);
+  const crew = assignments.flatMap((assignment) => assignment.personnel ? [{
+    personnelId: assignment.personnel.id,
+    name: clean(assignment.personnel.full_name) || 'Personnel record unavailable',
+    jobRole: clean(assignment.assigned_role) || clean(assignment.personnel.role) || 'Crew',
+    person: { role: assignment.personnel.role ?? '', part_107_certificate_number: assignment.personnel.part_107_certificate_number, part_107_expiration_date: assignment.personnel.part_107_expiration_date, training_expiration_date: assignment.personnel.training_expiration_date },
+  }] : []);
+  return {
+    rows: crewTrainingRows(crew, (recordsResult.error ? [] : recordsResult.data ?? []) as TrainingRecord[], (qualificationsResult.error ? [] : qualificationsResult.data ?? []) as Qualification[]),
+    flights: (flightsResult.error ? [] : flightsResult.data ?? []) as unknown as JobPacketFlight[],
+  };
+}
+
 async function loadJobPacketForPdf(jobId: string) {
   const [jobResult, assignmentsResult, equipmentResult, safetyResult, jhaResult, preflightResult, readinessResult, closeoutResult, documentsResult, photosResult, overridesResult] = await Promise.all([
     supabase.from('jobs').select('id, organization_id, user_id, name, service_type, location, planned_date, status, source_proposal_id, source_proposal_number, client_name, site_address').eq('id', jobId).single(),
-    supabase.from('job_personnel').select('assigned_role, personnel:personnel_id(id, full_name, role, part_107_expiration_date, training_expiration_date, status)').eq('job_id', jobId).order('created_at', { ascending: true }),
+    supabase.from('job_personnel').select('assigned_role, personnel:personnel_id(id, full_name, role, part_107_certificate_number, part_107_expiration_date, training_expiration_date, status)').eq('job_id', jobId).order('created_at', { ascending: true }),
     supabase.from('job_equipment').select('equipment:equipment_id(name, equipment_type, status, make, product_category, typical_mix_ratio, application_notes, equipment_reference_documents(document_type, file_name, display_file_name, storage_path, mime_type, created_at))').eq('job_id', jobId).order('created_at', { ascending: true }),
     supabase.from('job_safety_events').select('category, description, immediate_actions_taken, outcome, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference').eq('job_id', jobId).order('created_at', { ascending: false }),
     supabase.from('jha_assessments').select('status, safety_manager_name, safety_manager_role_label, safety_manager_reviewed_at, safety_manager_review_stale, rpic_name, rpic_role_label, rpic_accepted_at, rpic_acceptance_stale, faa_airspace_class, laanc_required, relevant_airport_heliport, nearby_airport_heliport, known_airspace_restrictions, additional_authorization_required, nearest_hospital, emergency_facility_address, crew_briefed, controls_in_place, certified_at, hazard_entries, ppe_requirements, runoff_risk, containment_plan, water_body_proximity, secondary_containment_in_place, reclamation_method, reclamation_volume_estimate, disposal_vendor_name_contact, water_body_distance, water_body_type, wind_speed, weather, visibility, weather_conditions, site_brief_snapshot_id').eq('job_id', jobId).maybeSingle(),
@@ -1222,7 +1264,9 @@ async function loadJobPacketForPdf(jobId: string) {
   const readiness = rawReadiness ? { ...rawReadiness, rpic_name: rpic?.full_name ?? null, approved_by_name: approvedByName } as JobPacketReadiness : null;
   const jha = jhaResult.data as JobPacketJha | null;
   const acceptedBrief = await loadAcceptedSiteBrief(jha?.site_brief_snapshot_id ?? null);
-  return { acceptedBrief, job, proposal, assignments: (assignmentsResult.data ?? []) as unknown as JobPacketPersonnelAssignment[], equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
+  const assignments = (assignmentsResult.data ?? []) as unknown as JobPacketPersonnelAssignment[];
+  const crewTraining = await loadCrewTrainingForPacket(jobId, assignments);
+  return { acceptedBrief, crewTraining, job, proposal, assignments, equipmentAssignments: (equipmentResult.data ?? []) as unknown as JobPacketEquipmentAssignment[], safetyEvents: (safetyResult.data ?? []) as JobPacketSafetyEvent[], jha, preflight: preflightResult.data as JobPacketPreflight | null, readiness, closeout: closeoutResult.data as JobPacketCloseout | null, documents: (documentsResult.data ?? []) as Array<{document_type: string; file_name: string | null; display_file_name: string | null}>, photos: (photosResult.data ?? []) as JobPacketPhoto[], overrides: (overridesResult.data ?? []) as JobPacketOverride[] };
 }
 
 
@@ -1422,7 +1466,7 @@ function buildCloseoutTableOfContents(packet: Awaited<ReturnType<typeof loadJobP
   const environmentalRows = buildEnvironmentalRows(packet.jha);
   return [
     { title: 'PROPOSAL', items: ['Executive Summary', 'Scope of Work', 'Personnel', 'Equipment', 'Preliminary Hazard Assessment', 'Airspace Review', 'Pricing', 'Acceptance'] },
-    { title: 'COMPLETED JOB RECORD', items: ['Job Information', 'Crew Assignment', 'Equipment Assignment', ...(getJobHazardEntries(packet.jha).length ? ['JHA Summary'] : []), 'Emergency Planning / Crew Briefing', ...(photos.some((photo) => photo.hazardId) ? ['Hazard Mitigation Verification Photos'] : [])] },
+    { title: 'COMPLETED JOB RECORD', items: ['Job Information', 'Crew Assignment', 'Crew Training & Qualifications', 'Flight Log', 'Equipment Assignment', ...(getJobHazardEntries(packet.jha).length ? ['JHA Summary'] : []), 'Emergency Planning / Crew Briefing', ...(photos.some((photo) => photo.hazardId) ? ['Hazard Mitigation Verification Photos'] : [])] },
     { title: 'CLOSEOUT & SUPPORTING DOCUMENTATION', items: [...(environmentalRows.length ? ['Environmental Controls'] : []), ...(buildSiteConditionRows(packet.jha, packet.acceptedBrief).length ? ['Site Conditions'] : []), 'Airspace Review', 'Preflight Checklist', 'Ready to Operate', ...(packet.overrides.length ? ['Safety Manager Overrides'] : []), 'Safety Events', ...(photos.some((photo) => !photo.hazardId) ? ['Photo Documentation'] : []), 'Closeout Summary', ...(packet.documents.length ? ['Generated Documents / Attachments Summary'] : []), ...(packet.equipmentAssignments.some((assignment) => assignment.equipment?.equipment_type === 'Chemical / Material' && assignment.equipment.equipment_reference_documents?.some((document) => document.document_type === 'Safety Data Sheet (SDS)')) ? ['Chemical Documentation'] : [])] },
   ];
 }

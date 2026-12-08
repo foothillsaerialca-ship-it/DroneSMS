@@ -42,6 +42,8 @@ Supabase returns query errors as plain objects, not `Error` instances. The stand
 | `features/sms/pages/safety-report-page.test.tsx` | Required safety-report prompts, anonymous submission arguments and confirmation, and the reporter's own report list with the Safety Manager's acknowledgment |
 | `features/sms/pages/corrective-actions-page.test.tsx` | Corrective action register counts and filters, loading every unfinished action by status with closed history paged in the All view, owner completion requiring evidence, no steps on others' actions for non-reviewers, and Safety Manager verification |
 | `features/sms/components/safety-reports-area.test.tsx` | The safety report queue filters to open reports in the query, so older open reports cannot fall out of it, and loads closed reports only on request |
+| `features/jobs/components/job-flight-log.test.tsx` | Flight totals excluding voided flights, RPIC qualification and wind-limit checks per aircraft class, the missing-class prompt, logging a flight with a required anomaly description and the safety-report prompt, and who is offered voiding |
+| `features/personnel/pages/personnel-record-page.test.tsx` | Pilot record currency status, active and past qualifications, flight time, Safety Manager validate/return/assign and qualification grants, trainee completion with evidence, and no self-grant or self-validation |
 | `features/equipment/pages/inline-editing.test.tsx` | Equipment and personnel form saves, personnel identity fields required by RLS, RLS no-row update feedback, and equipment follow-up failures after a successful insert |
 
 Each guarded behavior was checked by temporarily breaking it in a throwaway copy of the source and confirming that a test failed.
