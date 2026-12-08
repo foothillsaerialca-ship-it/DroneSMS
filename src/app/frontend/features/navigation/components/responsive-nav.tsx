@@ -23,6 +23,7 @@ const navItems = [
   { to: '/equipment', label: 'Equipment', end: true },
   { to: '/reports', label: 'Reports', end: true },
   { to: '/sms', label: 'SMS', end: true },
+  { to: '/sms/report', label: 'Report Safety Issue', end: true },
   { to: '/settings/organization', label: 'Settings' },
   { to: '/about', label: 'About', end: true }
 ];

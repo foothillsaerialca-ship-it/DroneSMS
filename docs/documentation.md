@@ -96,7 +96,8 @@ The complete dependency/license inventory is [licenses.md](licenses.md), generat
 | `/jobs/:jobId/templates/jha` | Authenticated | Multi-step JHA |
 | `/jobs/:jobId/templates/preflight` | Authenticated | Pre-flight checklist |
 | `/personnel`, `/equipment` | Authenticated | Resource repositories |
-| `/sms` | Authenticated | SMS role and program language |
+| `/sms` | Authenticated | SMS role, program language, and the Safety Manager's safety report queue |
+| `/sms/report` | Authenticated | Quick near-miss, hazard, and safety-concern report (optionally anonymous) and the reporter's own report status |
 | `/settings/account` | Authenticated | Account security and future placeholders |
 | `/settings/organization` | Authenticated | Organization settings |
 | `/reports` | Authenticated | Placeholder report page |
@@ -212,6 +213,19 @@ from granted g join auth.users u on u.id = g.user_id;
 ```
 
 This also records the grant in the admin activity log, like every later grant. After that, admins add and remove other admins from the Admin page.
+
+### `20261208010000_phase1_quick_wins.sql`
+
+Phase 1 quick wins from `docs/roadmap.md`: adds `organizations.just_culture_statement` (default text matches `DEFAULT_JUST_CULTURE_STATEMENT`), adds the MOC change type "Software, firmware, or automation update", and makes `save_preflight_checklist` require the first aid kit, fire extinguisher, and PPE items on completion. Checklists completed earlier stay valid; their packets show those items as "Not recorded".
+
+### `20261208020000_safety_reports.sql`
+
+Adds `safety_reports` (SR-### numbers) for low-friction near-miss, hazard, and safety-concern reports.
+
+- `submit_safety_report` is open to every member. Two prompts are required; categories, date, job, and location are optional. An anonymous report stores no reporter identity, so it cannot be followed or traced.
+- Named reporters can read their own reports; Safety Managers (owner, admin, safety_manager roles, and the designated Safety Manager) read all of the organization's reports.
+- `acknowledge_safety_report` (New → Acknowledged, message required) and `close_safety_report` (summary required) are Safety Manager only. The reporter sees the acknowledgment and the closure summary.
+- Injury and damage incidents stay on job Safety Events, which carry the Part 107 reportability assessment.
 
 ## Dependencies
 

@@ -8,6 +8,7 @@ import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../auth/components/use-auth';
 import { SafetyReviewArea } from '../components/safety-review-area';
 import { SafetyAssuranceArea } from '../components/safety-assurance-area';
+import { SafetyReportsArea } from '../components/safety-reports-area';
 
 type Member = { id: string; full_name: string };
 const pillars = [
@@ -24,6 +25,7 @@ export function SmsPage() {
   const [selectedId, setSelectedId] = useState('');
   const [smsLanguage, setSmsLanguage] = useState({ stopWork: '', hazardReporting: '', justCulture: '', emergencyProcedures: '' });
   const [canManage, setCanManage] = useState(false);
+  const [canReview, setCanReview] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,15 +43,17 @@ export function SmsPage() {
       const { data: profile, error: profileError } = await supabase.from('profiles').select('organization_id').eq('id', session.user.id).single();
       if (profileError || !profile?.organization_id) { if (mounted) { setError(profileError?.message || 'Organization setup is required.'); setLoading(false); } return; }
       const organizationId = String(profile.organization_id);
-      const [organizationResult, membersResult, designationResult] = await Promise.all([
+      const [organizationResult, membersResult, designationResult, reviewerResult] = await Promise.all([
         supabase.from('organizations').select('owner_user_id, stop_work_authority_statement, hazard_reporting_statement, just_culture_statement, emergency_procedures_summary').eq('id', organizationId).single(),
         supabase.from('personnel').select('id, full_name').eq('organization_id', organizationId).eq('status', 'Active').order('full_name'),
-        supabase.from('organization_safety_designations').select('personnel_id').eq('organization_id', organizationId).maybeSingle()
+        supabase.from('organization_safety_designations').select('personnel_id').eq('organization_id', organizationId).maybeSingle(),
+        supabase.rpc('is_organization_safety_manager', { target_organization_id: organizationId })
       ]);
       const loadError = organizationResult.error || membersResult.error || designationResult.error;
       if (mounted) {
         setOrganizationId(organizationId);
         setCanManage(organizationResult.data?.owner_user_id === session.user.id);
+        setCanReview(reviewerResult.data === true);
         setSmsLanguage({
           stopWork: String(organizationResult.data?.stop_work_authority_statement || ''),
           hazardReporting: String(organizationResult.data?.hazard_reporting_statement || ''),
@@ -105,6 +109,7 @@ export function SmsPage() {
       <header><p className="text-sm font-medium uppercase tracking-wide text-brand-700">Safety Management System</p><h1 className="mt-1 text-2xl font-semibold text-brand-900">SMS Program</h1><p className="mt-2 text-sm text-slate-600">Manage the organization’s safety responsibilities and program across the four SMS pillars.</p></header>
       {error ? <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
       {message ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{message}</p> : null}
+      {organizationId ? <SafetyReportsArea organizationId={organizationId} canReview={canReview} /> : null}
       <SafetyReviewArea organizationId={organizationId} />
       <SafetyAssuranceArea organizationId={organizationId} />
       <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
