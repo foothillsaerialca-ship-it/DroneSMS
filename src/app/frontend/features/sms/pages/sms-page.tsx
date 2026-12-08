@@ -4,6 +4,7 @@
  * Known issues: see docs/documentation.md for audit findings that affect this module or its verification path.
  */
 import { type FormEvent, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../auth/components/use-auth';
 import { SafetyReviewArea } from '../components/safety-review-area';
@@ -106,12 +107,12 @@ export function SmsPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-      <header><p className="text-sm font-medium uppercase tracking-wide text-brand-700">Safety Management System</p><h1 className="mt-1 text-2xl font-semibold text-brand-900">SMS Program</h1><p className="mt-2 text-sm text-slate-600">Manage the organization’s safety responsibilities and program across the four SMS pillars.</p></header>
+      <header><p className="text-sm font-medium uppercase tracking-wide text-brand-700">Safety Management System</p><h1 className="mt-1 text-2xl font-semibold text-brand-900">SMS Program</h1><p className="mt-2 text-sm text-slate-600">Manage the organization’s safety responsibilities and program across the four SMS pillars.</p><nav className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="SMS registers"><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/actions">Corrective Actions</Link><Link className="min-h-11 rounded-lg border border-brand-700 px-3 py-2 font-semibold text-brand-700" to="/sms/moc">Management of Change</Link></nav></header>
       {error ? <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
       {message ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{message}</p> : null}
       {organizationId ? <SafetyReportsArea organizationId={organizationId} canReview={canReview} /> : null}
-      <SafetyReviewArea organizationId={organizationId} />
-      <SafetyAssuranceArea organizationId={organizationId} />
+      <SafetyReviewArea organizationId={organizationId} canReview={canReview} />
+      <SafetyAssuranceArea organizationId={organizationId} canReview={canReview} />
       <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <h2 className="text-lg font-semibold text-brand-900">Safety Manager Configuration</h2><p className="mt-1 text-sm text-slate-600">Designate an active organization member responsible for SMS review and safety oversight. Safety Manager review remains separate from RPIC acceptance; the same person cannot satisfy both roles on a JHA. A solo operator must add a second active organization member with a Personnel record.</p>
         {loading ? <p className="mt-4 text-sm text-slate-500">Loading Safety Manager...</p> : <form className="mt-4 space-y-3" onSubmit={saveDesignation}><label className="block text-sm font-medium text-slate-700">Safety Manager<select className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 text-base sm:py-2 sm:text-sm" value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!canManage || saving}><option value="">Select an active member</option>{members.map((member) => <option key={member.id} value={member.id}>{member.full_name} — Safety Manager</option>)}</select></label>{canManage ? <button className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={saving || !selectedId}>{saving ? 'Saving...' : 'Save Designation'}</button> : <p className="text-sm text-slate-500">Only the organization owner can change this designation.</p>}</form>}

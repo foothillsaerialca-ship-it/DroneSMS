@@ -6,7 +6,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase';
+import { contributingFactorOptions } from '../lib/corrective-actions';
 import { excerpt, formatSafetyReportNumber, openSafetyReportStatuses } from '../lib/safety-reports';
+import { CorrectiveActionsPanel } from './corrective-actions';
 
 type SafetyReport = {
   id: string;
@@ -25,6 +27,8 @@ type SafetyReport = {
   acknowledged_at: string | null;
   closure_summary: string | null;
   closed_at: string | null;
+  root_cause: string | null;
+  contributing_factors: string[];
   created_at: string;
   jobs: { name: string } | null;
 };
@@ -34,6 +38,8 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
   const [showClosed, setShowClosed] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [response, setResponse] = useState('');
+  const [rootCause, setRootCause] = useState('');
+  const [factors, setFactors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -42,7 +48,7 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
     if (!organizationId || !canReview) return;
     const { data, error: loadError } = await supabase
       .from('safety_reports')
-      .select('id,report_number,report_type,what_happened,what_we_should_know,hazard_categories,occurred_on,job_id,location_description,is_anonymous,reporter_user_id,status,acknowledgment_message,acknowledged_at,closure_summary,closed_at,created_at,jobs(name)')
+      .select('id,report_number,report_type,what_happened,what_we_should_know,hazard_categories,occurred_on,job_id,location_description,is_anonymous,reporter_user_id,status,acknowledgment_message,acknowledged_at,closure_summary,closed_at,root_cause,contributing_factors,created_at,jobs(name)')
       .eq('organization_id', organizationId)
       .order('created_at', { ascending: false })
       .limit(200);
@@ -62,6 +68,8 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
   function select(report: SafetyReport) {
     setSelectedId(report.id === selectedId ? '' : report.id);
     setResponse('');
+    setRootCause(report.root_cause || '');
+    setFactors(report.contributing_factors || []);
     setError(null);
     setMessage(null);
   }
@@ -78,6 +86,19 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
     if (actionError) return setError(actionError.message);
     setMessage(`${formatSafetyReportNumber(selected.report_number)} ${kind === 'acknowledge' ? 'acknowledged' : 'closed'}.`);
     setResponse('');
+    await load();
+  }
+
+  async function saveInvestigation() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    const { error: saveError } = await supabase.rpc('record_safety_report_investigation', {
+      target_report_id: selected.id, root_cause_value: rootCause.trim() || undefined, contributing_factors_value: factors,
+    });
+    setBusy(false);
+    if (saveError) return setError(saveError.message);
+    setMessage(`Investigation saved for ${formatSafetyReportNumber(selected.report_number)}.`);
     await load();
   }
 
@@ -124,6 +145,30 @@ export function SafetyReportsArea({ organizationId, canReview }: { organizationI
                     </dl>
                     {report.acknowledgment_message ? <p className="rounded bg-slate-50 p-2 text-slate-700"><b>Acknowledgment:</b> {report.acknowledgment_message}</p> : null}
                     {report.closure_summary ? <p className="rounded bg-slate-50 p-2 text-slate-700"><b>Closure summary:</b> {report.closure_summary}</p> : null}
+                    {report.status === 'Acknowledged' || report.status === 'Investigating' ? (
+                      <fieldset className="space-y-2 rounded-lg border border-slate-200 p-3">
+                        <legend className="px-1 font-semibold text-slate-800">Investigation</legend>
+                        <label className="block font-medium text-slate-700">
+                          Root cause
+                          <span className="block text-xs font-normal text-slate-500">Why did this happen? Look past the individual to the conditions that allowed it.</span>
+                          <textarea className="mt-1 min-h-16 w-full rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm" value={rootCause} onChange={(event) => setRootCause(event.target.value)} />
+                        </label>
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Contributing factors">
+                          {contributingFactorOptions.map((factor) => (
+                            <label key={factor} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700">
+                              <input type="checkbox" checked={factors.includes(factor)} onChange={() => setFactors(factors.includes(factor) ? factors.filter((item) => item !== factor) : [...factors, factor])} />
+                              {factor}
+                            </label>
+                          ))}
+                        </div>
+                        <button type="button" className="min-h-11 rounded-lg border border-brand-700 px-4 py-2 text-sm font-semibold text-brand-700" disabled={busy} onClick={() => void saveInvestigation()}>Save Investigation</button>
+                      </fieldset>
+                    ) : report.root_cause || report.contributing_factors.length ? (
+                      <p className="rounded bg-slate-50 p-2 text-slate-700"><b>Root cause:</b> {report.root_cause || 'Not recorded'}{report.contributing_factors.length ? ` · Contributing factors: ${report.contributing_factors.join(', ')}` : ''}</p>
+                    ) : null}
+                    {report.status !== 'New' ? (
+                      <CorrectiveActionsPanel sourceType="Safety Report" sourceRecordId={report.id} canReview={canReview} canAdd={report.status !== 'Closed'} onChanged={() => void load()} />
+                    ) : null}
                     {report.status !== 'Closed' ? (
                       <div className="space-y-2">
                         <label className="block font-medium text-slate-700">

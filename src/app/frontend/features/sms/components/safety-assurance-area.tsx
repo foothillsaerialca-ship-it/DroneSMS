@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
+import { CorrectiveActionsPanel } from "./corrective-actions";
 
 type AssuranceReview = {
   id: string;
@@ -28,8 +29,10 @@ type AssuranceReview = {
 
 export function SafetyAssuranceArea({
   organizationId,
+  canReview = false,
 }: {
   organizationId: string;
+  canReview?: boolean;
 }) {
   const [records, setRecords] = useState<AssuranceReview[]>([]),
     [selectedId, setSelectedId] = useState(""),
@@ -257,6 +260,13 @@ export function SafetyAssuranceArea({
               <dd>{selected.follow_up_areas.join(", ") || "None"}</dd>
             </div>
           </dl>
+          <div className="mt-4">
+            <CorrectiveActionsPanel
+              sourceType="Safety Assurance Review"
+              sourceRecordId={selected.id}
+              canReview={canReview}
+            />
+          </div>
           {selected.review_status === "Open" ? (
             <div className="mt-4 space-y-3">
               <label className="block text-sm font-medium">

@@ -40,6 +40,7 @@ Supabase returns query errors as plain objects, not `Error` instances. The stand
 | `features/auth/components/protected-route.test.tsx` | Waiting for auth initialization, deep links, sign-in redirect, sign-out, onboarding redirects, relinking an owned organization, delayed profile lookups, and lookup failures |
 | `features/jobs/pages/job-hazard-analysis-page.test.tsx` | Expanding and collapsing hazards, multiple expanded hazards, Expand All and Collapse All, auto-expanding new hazards, search filtering, keeping unsaved field and caption values, and keeping state on the right hazard while filtered |
 | `features/sms/pages/safety-report-page.test.tsx` | Required safety-report prompts, anonymous submission arguments and confirmation, and the reporter's own report list with the Safety Manager's acknowledgment |
+| `features/sms/pages/corrective-actions-page.test.tsx` | Corrective action register counts and filters, owner completion requiring evidence, no steps on others' actions for non-reviewers, and Safety Manager verification |
 | `features/equipment/pages/inline-editing.test.tsx` | Equipment and personnel form saves, personnel identity fields required by RLS, RLS no-row update feedback, and equipment follow-up failures after a successful insert |
 
 Each guarded behavior was checked by temporarily breaking it in a throwaway copy of the source and confirming that a test failed.
