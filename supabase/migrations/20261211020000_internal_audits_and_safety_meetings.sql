@@ -3,7 +3,8 @@
 -- Internal audits: a Safety Manager plans an audit of part of the SMS, records findings, and turns
 -- every nonconformity into a corrective action. Each finding is a nonconformity, an observation,
 -- or a good practice. An audit cannot be completed while any nonconformity has no open, complete,
--- or verified corrective action, so findings always reach the corrective-action register.
+-- or verified corrective action, so findings always reach the corrective-action register. Actions
+-- can still be raised after completion, so a cancelled action can be replaced.
 -- Corrective actions gain the source "Internal Audit", linked to the finding.
 --
 -- Safety meetings: any member who can work on jobs records a meeting (date, type, topics,
@@ -207,7 +208,7 @@ begin
   return result;
 end $$;
 
--- Turns a finding into a corrective action with the source "Internal Audit".
+-- Turns a finding into a corrective action with the source "Internal Audit". Allowed on open and completed audits.
 create or replace function public.raise_audit_finding_action(
   target_finding_id uuid,
   title_value text,
@@ -224,7 +225,13 @@ begin
   select * into finding from public.internal_audit_findings
   where id = target_finding_id and organization_id = public.current_user_organization_id();
   if finding.id is null then raise exception 'Audit finding not found.'; end if;
-  perform public.lock_open_internal_audit(finding.audit_id);
+  if not public.is_organization_safety_manager(finding.organization_id) then
+    raise exception 'Only a Safety Manager can manage internal audits.';
+  end if;
+  -- Completed audits still take actions, so a cancelled action can be replaced and a nonconformity is never left uncovered.
+  if exists (select 1 from public.internal_audits where id = finding.audit_id and status = 'Cancelled') then
+    raise exception 'This audit is cancelled.';
+  end if;
   if finding.finding_type = 'Good practice' then raise exception 'A good practice does not need a corrective action.'; end if;
   if nullif(btrim(coalesce(title_value, '')), '') is null then raise exception 'Describe the corrective action.'; end if;
   if owner_personnel_id_value is not null and not exists (

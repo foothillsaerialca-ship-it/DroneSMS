@@ -64,18 +64,25 @@ export type PerformanceRow = {
 };
 
 export type PerformanceSummary = {
-  overall: PerformanceRow & { reports: number };
+  /** exact holds unrounded rates, used to judge objectives; the row's own rates are rounded for display. */
+  overall: PerformanceRow & { reports: number; exact: { eventsPer100: number | null; nearMissesPer100: number | null; anomaliesPer100: number | null } };
   byAircraft: PerformanceRow[];
   byServiceType: PerformanceRow[];
-  correctiveActions: PerformanceData['corrective_actions'] & { onTimePercent: number | null };
+  correctiveActions: PerformanceData['corrective_actions'] & { onTimePercent: number | null; onTimeExact: number | null };
 };
 
 export type Period = { key: string; label: string; start: string; end: string };
 
-/** Events per 100 flight hours, to one decimal; null without flight hours. */
-export function ratePer100(count: number, flightHours: number): number | null {
+/** Events per 100 flight hours, unrounded; null without flight hours. */
+export function exactRatePer100(count: number, flightHours: number): number | null {
   if (!(flightHours > 0)) return null;
-  return Math.round((count / flightHours) * 1000) / 10;
+  return (count / flightHours) * 100;
+}
+
+/** Events per 100 flight hours, to one decimal for display; null without flight hours. */
+export function ratePer100(count: number, flightHours: number): number | null {
+  const rate = exactRatePer100(count, flightHours);
+  return rate === null ? null : Math.round(rate * 10) / 10;
 }
 
 function hours(minutes: number) {
@@ -141,23 +148,34 @@ export function summarizePerformance(data: PerformanceData): PerformanceSummary 
   }
 
   const ca = data.corrective_actions;
+  const onTimeExact = ca.due_in_period > 0 ? (ca.completed_on_time / ca.due_in_period) * 100 : null;
+  const exactHours = minutes / 60;
   return {
-    overall: { ...finishRow('overall', 'All operations', flights, minutes, anomalies, safetyEvents, nearMisses), reports },
+    overall: {
+      ...finishRow('overall', 'All operations', flights, minutes, anomalies, safetyEvents, nearMisses),
+      reports,
+      exact: {
+        eventsPer100: exactRatePer100(safetyEvents, exactHours),
+        nearMissesPer100: exactRatePer100(nearMisses, exactHours),
+        anomaliesPer100: exactRatePer100(anomalies, exactHours),
+      },
+    },
     byAircraft: rows(aircraft),
     byServiceType: rows(services),
-    correctiveActions: { ...ca, onTimePercent: ca.due_in_period > 0 ? Math.round((ca.completed_on_time / ca.due_in_period) * 100) : null },
+    // Display value rounds down, so 99.6% shows as 99.6% and never as 100%.
+    correctiveActions: { ...ca, onTimePercent: onTimeExact === null ? null : Math.floor(onTimeExact * 10) / 10, onTimeExact },
   };
 }
 
-/** The current value of an objective's indicator, or null when there is nothing to measure. */
+/** The current, unrounded value of an objective's indicator, or null when there is nothing to measure. */
 export function indicatorValue(indicator: string, summary: PerformanceSummary): number | null {
   switch (indicator) {
-    case 'Safety events per 100 flight hours': return summary.overall.eventsPer100;
-    case 'Near misses per 100 flight hours': return summary.overall.nearMissesPer100;
-    case 'Flight anomalies per 100 flight hours': return summary.overall.anomaliesPer100;
+    case 'Safety events per 100 flight hours': return summary.overall.exact.eventsPer100;
+    case 'Near misses per 100 flight hours': return summary.overall.exact.nearMissesPer100;
+    case 'Flight anomalies per 100 flight hours': return summary.overall.exact.anomaliesPer100;
     case 'Safety reports submitted': return summary.overall.reports;
     case 'Overdue corrective actions': return summary.correctiveActions.overdue_now;
-    case 'Corrective actions completed on time (%)': return summary.correctiveActions.onTimePercent;
+    case 'Corrective actions completed on time (%)': return summary.correctiveActions.onTimeExact;
     default: return null;
   }
 }
@@ -170,9 +188,11 @@ export function objectiveStatus(objective: Pick<SafetyObjective, 'comparison' | 
   return (objective.comparison === 'At least' ? value >= target : value <= target) ? 'Met' : 'Not met';
 }
 
+/** Display form of an indicator value. Rounding never crosses the 100% line, so a missed deadline never reads as 100%. */
 export function formatIndicatorValue(indicator: string, value: number | null) {
   if (value === null) return 'No data';
-  return indicator.endsWith('(%)') ? `${value}%` : String(value);
+  if (indicator.endsWith('(%)')) return `${Math.floor(value * 10) / 10}%`;
+  return String(Math.round(value * 100) / 100);
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

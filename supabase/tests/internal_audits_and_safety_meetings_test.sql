@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(18);
+select plan(19);
 
 insert into auth.users(id,email,aud,role) values
   ('1d000000-0000-0000-0000-000000000001','ia-owner-a@example.test','authenticated','authenticated'),
@@ -59,6 +59,9 @@ select is((select count(*)::int from public.corrective_action_activity a join pu
 select is((public.complete_internal_audit((select id from audit),'One nonconformity, one good practice.')).status, 'Complete', 'the audit completes once every nonconformity has an action');
 select throws_ok($$select public.record_audit_finding((select id from audit),'Observation','Emergency response','Late')$$,
   'P0001','This audit is already complete.','a complete audit takes no more findings');
+select public.cancel_corrective_action((select id from public.corrective_actions where audit_finding_id=(select id from finding)),'Wrong owner');
+select is((public.raise_audit_finding_action((select id from finding),'Schedule recurrent training (reassigned)','Training')).status,
+  'Open', 'a cancelled action on a completed audit can be replaced');
 select throws_ok($$select public.create_corrective_action('Internal Audit','x','Training')$$,
   'P0001','Choose where this corrective action came from.','audit actions are raised only from a finding');
 select throws_ok($$update public.internal_audits set status='Planned'$$, '42501', null, 'audits cannot be changed directly');

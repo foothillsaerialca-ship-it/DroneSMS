@@ -83,6 +83,17 @@ test('objectives are met, not met, or have no data', () => {
   assert.equal(defaultComparison('Safety reports submitted'), 'At least');
 });
 
+test('objectives are judged on unrounded values', () => {
+  const nearly = summarizePerformance({ ...data, corrective_actions: { due_in_period: 250, completed_on_time: 249, overdue_now: 0 } });
+  assert.equal(nearly.correctiveActions.onTimePercent, 99.6);
+  assert.equal(objectiveStatus({ comparison: 'At least', target_value: 100 }, indicatorValue('Corrective actions completed on time (%)', nearly)), 'Not met');
+  assert.equal(formatIndicatorValue('Corrective actions completed on time (%)', 99.96), '99.9%');
+  // 2 events in 6 flight hours is 33.33 per 100 hours: displayed as 33.3, but above a 33.3 target.
+  const rates = summarizePerformance(data);
+  assert.equal(rates.overall.eventsPer100, 33.3);
+  assert.equal(objectiveStatus({ comparison: 'At most', target_value: 33.3 }, indicatorValue('Safety events per 100 flight hours', rates)), 'Not met');
+});
+
 test('quarters and reporting periods', () => {
   assert.deepEqual(quarterOf('2026-12-08'), { key: '2026-Q4', label: 'Q4 2026', start: '2026-10-01', end: '2026-12-31' });
   assert.equal(quarterOf('2028-02-10').end, '2028-03-31');

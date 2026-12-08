@@ -111,7 +111,7 @@ function AuditDetail({ audit, people, canManage, onChanged }: { audit: InternalA
               <p><span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${findingTone[entry.finding_type]}`}>{entry.finding_type}</span><span className="text-slate-500">{entry.area}</span></p>
               <p className="text-slate-800">{entry.description}</p>
               {entry.finding_type !== 'Good practice' ? (
-                <CorrectiveActionsPanel sourceType="Internal Audit" sourceRecordId={entry.id} canReview={canManage} canAdd={open} onChanged={() => void load()} />
+                <CorrectiveActionsPanel sourceType="Internal Audit" sourceRecordId={entry.id} canReview={canManage} canAdd={audit.status !== 'Cancelled'} onChanged={() => void load()} />
               ) : null}
             </li>
           ))}
