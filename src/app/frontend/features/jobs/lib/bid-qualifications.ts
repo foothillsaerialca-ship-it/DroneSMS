@@ -306,7 +306,7 @@ function authorizationSection(data: BidQualificationData): QualificationPdfSecti
     subtitle: 'Current authorizations covering the proposed crew and aircraft. Site-specific airspace authorizations are obtained before flight.',
     blocks: rows.length
       ? [{ kind: 'table', rows: [['Type / Number', 'Title', 'Valid', 'Covers'], ...rows], widths: [115, 140, 100, 132] }]
-      : [{ kind: 'paragraph', text: 'No waivers or authorizations are required for the proposed work as scoped. Any airspace authorization needed for the site is obtained before flight.' }],
+      : [{ kind: 'paragraph', text: 'No current waiver or authorization covering the proposed crew and aircraft is on record. Any waiver or airspace authorization the work requires is obtained before flight.' }],
   };
 }
 

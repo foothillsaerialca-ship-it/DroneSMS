@@ -84,6 +84,10 @@ test('warnings name what is missing, expired, or due', () => {
     'State DOT is not named as additional insured; the proposal says an endorsement is available on award.',
   ]);
   assert.deepEqual(qualificationWarnings('authorizations', gaps), ['No current waiver or authorization covers the proposed crew and aircraft.']);
+  const [noAuthorizations] = buildQualificationSections(['authorizations'], gaps);
+  const noAuthorizationsText = noAuthorizations.blocks[0].kind === 'paragraph' ? noAuthorizations.blocks[0].text : '';
+  assert.match(noAuthorizationsText, /No current waiver or authorization covering the proposed crew and aircraft is on record/);
+  assert.doesNotMatch(noAuthorizationsText, /not required|are required/, 'an empty register does not mean none are required');
   assert.deepEqual(qualificationWarnings('pilot_certificates', data({ crew: [] })), ['No crew is selected on this proposal.']);
   assert.deepEqual(qualificationWarnings('insurance', data({ policies: [{ ...policy, expires_on: '2026-12-01' }] })), ['No insurance policy is in force today.']);
 });
