@@ -22,7 +22,7 @@ export function SmsPage() {
   const [organizationId, setOrganizationId] = useState('');
   const [members, setMembers] = useState<Member[]>([]);
   const [selectedId, setSelectedId] = useState('');
-  const [smsLanguage, setSmsLanguage] = useState({ stopWork: '', hazardReporting: '', emergencyProcedures: '' });
+  const [smsLanguage, setSmsLanguage] = useState({ stopWork: '', hazardReporting: '', justCulture: '', emergencyProcedures: '' });
   const [canManage, setCanManage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,7 +42,7 @@ export function SmsPage() {
       if (profileError || !profile?.organization_id) { if (mounted) { setError(profileError?.message || 'Organization setup is required.'); setLoading(false); } return; }
       const organizationId = String(profile.organization_id);
       const [organizationResult, membersResult, designationResult] = await Promise.all([
-        supabase.from('organizations').select('owner_user_id, stop_work_authority_statement, hazard_reporting_statement, emergency_procedures_summary').eq('id', organizationId).single(),
+        supabase.from('organizations').select('owner_user_id, stop_work_authority_statement, hazard_reporting_statement, just_culture_statement, emergency_procedures_summary').eq('id', organizationId).single(),
         supabase.from('personnel').select('id, full_name').eq('organization_id', organizationId).eq('status', 'Active').order('full_name'),
         supabase.from('organization_safety_designations').select('personnel_id').eq('organization_id', organizationId).maybeSingle()
       ]);
@@ -53,6 +53,7 @@ export function SmsPage() {
         setSmsLanguage({
           stopWork: String(organizationResult.data?.stop_work_authority_statement || ''),
           hazardReporting: String(organizationResult.data?.hazard_reporting_statement || ''),
+          justCulture: String(organizationResult.data?.just_culture_statement || ''),
           emergencyProcedures: String(organizationResult.data?.emergency_procedures_summary || '')
         });
         setMembers((membersResult.data || []) as Member[]);
@@ -90,6 +91,7 @@ export function SmsPage() {
     const { error } = await supabase.from('organizations').update({
       stop_work_authority_statement: smsLanguage.stopWork.trim() || null,
       hazard_reporting_statement: smsLanguage.hazardReporting.trim() || null,
+      just_culture_statement: smsLanguage.justCulture.trim() || null,
       emergency_procedures_summary: smsLanguage.emergencyProcedures.trim() || null,
       updated_at: new Date().toISOString()
     }).eq('id', organizationId);
@@ -114,6 +116,7 @@ export function SmsPage() {
         <form className="mt-4 space-y-4" onSubmit={saveProgramLanguage}>{[
           ['stopWork', 'Stop-Work Authority Statement'],
           ['hazardReporting', 'Hazard Reporting Statement'],
+          ['justCulture', 'Just Culture Statement'],
           ['emergencyProcedures', 'Emergency Procedures Summary']
         ].map(([key, label]) => <label key={key} className="block text-sm font-medium text-slate-700">{label}<textarea className="mt-1 min-h-28 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100 disabled:bg-slate-100" value={smsLanguage[key as keyof typeof smsLanguage]} onChange={(event) => setSmsLanguage((current) => ({ ...current, [key]: event.target.value }))} disabled={!canManage || saving} /></label>)}
           {canManage ? <button className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={saving}>{saving ? 'Saving...' : 'Save SMS Language'}</button> : <p className="text-sm text-slate-500">Only the organization owner can edit SMS program language.</p>}

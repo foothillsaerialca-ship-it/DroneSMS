@@ -27,7 +27,15 @@ export const checklistSections = [
     // Keep the legacy storage key for compatibility; final operation approval now lives in Ready to Operate.
     { key: 'final_rpic_approval', label: 'RPIC preflight review' },
   ]},
+  { title: 'Safety Equipment', items: [
+    { key: 'first_aid_kit_on_site', label: 'First aid kit on site' },
+    { key: 'fire_extinguisher_on_site', label: 'Fire extinguisher on site' },
+    { key: 'required_ppe_worn', label: 'Required PPE worn by crew' },
+  ]},
 ] as const;
+
+/** Items added after launch; checklists completed before them do not record a state. */
+export const safetyEquipmentKeys = ['first_aid_kit_on_site', 'fire_extinguisher_on_site', 'required_ppe_worn'] as const;
 
 export type ChecklistKey = (typeof checklistSections)[number]['items'][number]['key'];
 export type ChecklistItem = { key: ChecklistKey; label: string };
@@ -83,5 +91,8 @@ export function formatChecklistState(value: unknown, legacyValue?: boolean | nul
 export function buildPreflightPacketRows(preflight: Record<string, unknown>) {
   const stored = preflight.checklist_states;
   const states = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored as Record<string, unknown> : {};
-  return checklistItems.map(({ key, label }) => [label, formatChecklistState(states[key], preflight[key] === true)]);
+  return checklistItems.map(({ key, label }) => {
+    const predatesItem = preflight.status === 'Complete' && !(key in states) && (safetyEquipmentKeys as readonly string[]).includes(key);
+    return [label, predatesItem ? 'Not recorded (checklist predates this item)' : formatChecklistState(states[key], preflight[key] === true)];
+  });
 }

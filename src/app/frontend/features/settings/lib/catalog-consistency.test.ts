@@ -5,6 +5,7 @@ import { fallbackHazardLibrary } from "../../safety/lib/preliminary-hazard-libra
 import {
   DEFAULT_EMERGENCY_PROCEDURES_SUMMARY,
   DEFAULT_HAZARD_REPORTING_STATEMENT,
+  DEFAULT_JUST_CULTURE_STATEMENT,
   DEFAULT_SERVICE_COMMITMENT,
   DEFAULT_STOP_WORK_AUTHORITY_STATEMENT,
 } from "./default-content.ts";
@@ -30,6 +31,19 @@ test("canonical application defaults remain aligned with the immutable baseline 
   ]) {
     assert.ok(baselineMigration.includes(sqlLiteral(value)));
   }
+});
+
+const quickWinsMigration = readFileSync(
+  new URL(
+    "../../../../../../supabase/migrations/20261208010000_phase1_quick_wins.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+
+test("the Just Culture default matches the column default and backfill", () => {
+  const literal = `'${sqlLiteral(DEFAULT_JUST_CULTURE_STATEMENT)}'`;
+  assert.equal(quickWinsMigration.split(literal).length - 1, 2);
 });
 
 test("every checked-in fallback hazard remains represented in the database seed", () => {
