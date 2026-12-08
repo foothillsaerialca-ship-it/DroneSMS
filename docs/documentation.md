@@ -313,6 +313,10 @@ Adds the internal audit program and safety meeting records.
 - Corrective actions gain the source `Internal Audit` and `audit_finding_id`. `raise_audit_finding_action` creates one from a nonconformity or observation, on an open or completed audit, so a cancelled action can be replaced. An audit cannot be completed while any nonconformity has no corrective action that is not cancelled. The page reminds when the yearly audit is due, a year after the last completed one.
 - `safety_meetings` and `safety_meeting_attendees` record date, type (regular safety meeting, job safety briefing, post-event review, training session), topics, notes, who led it, optional job, and attendees from the organization's personnel. Owners, admins, Safety Managers, and operators record them (`record_safety_meeting`); the recorder or a Safety Manager voids one with a reason (`void_safety_meeting`). `organizations.safety_meeting_interval_days` (set by `set_safety_meeting_interval`) drives the "next regular meeting due" reminder.
 
+### `20261212010000_organization_owner_can_read_new_organization.sql`
+
+Fixes company onboarding on a new account. Onboarding inserts the organization and reads back its id in the same statement; Postgres checks the returned row against the select policy before the after-insert trigger adds the owner's membership, so "Members can view their organizations" refused it ("new row violates row-level security policy"). The policy now also lets the owner (`owner_user_id = auth.uid()`) read the organization. Members still see only their own organizations. Covered by `supabase/tests/organization_onboarding_test.sql`.
+
 ### Form question review (Phase 4)
 
 The UC gap analysis found that inconsistent questions across forms made safety data hard to combine. DroneSMS forms were reviewed for the same question asked with different answers:
