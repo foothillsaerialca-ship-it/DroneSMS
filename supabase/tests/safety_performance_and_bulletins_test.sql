@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(25);
+select plan(27);
 
 insert into auth.users(id,email,aud,role) values
   ('1c000000-0000-0000-0000-000000000001','sp-owner-a@example.test','authenticated','authenticated'),
@@ -51,6 +51,10 @@ insert into public.corrective_actions(id,organization_id,source_type,safety_repo
    'Brief Jane about the Smith barn','Training','Open','1c000000-0000-0000-0000-000000000001'),
   ('7c000000-0000-0000-0000-000000000002','2c000000-0000-0000-0000-000000000001','Safety Report','6c000000-0000-0000-0000-000000000001',
    'Add an obstacle walk to site surveys','Procedure or checklist change','Open','1c000000-0000-0000-0000-000000000001');
+insert into public.corrective_actions(organization_id,source_type,title,action_type,status,due_date,completion_notes,completed_at,created_by) values
+  ('2c000000-0000-0000-0000-000000000001','Other','Done early','Training','Complete',current_date + 10,'Done',now(),'1c000000-0000-0000-0000-000000000001'),
+  ('2c000000-0000-0000-0000-000000000001','Other','Due later','Training','Open',current_date + 20,null,null,'1c000000-0000-0000-0000-000000000001'),
+  ('2c000000-0000-0000-0000-000000000001','Other','Missed','Training','Open',current_date - 1,null,null,'1c000000-0000-0000-0000-000000000001');
 
 select throws_ok(
   $$insert into public.job_safety_events(organization_id,job_id,created_by,category,description,outcome,occurred_at,
@@ -78,6 +82,12 @@ select is((select (data -> 'flights' -> 0 ->> 'anomalies')::int from perf), 1, '
 select is((select (data -> 'jobs' -> 0 ->> 'safety_events')::int from perf), 1, 'safety events are counted per job');
 select is((select (data -> 'unlinked' ->> 'near_misses')::int from perf), 1, 'near misses without a job are counted');
 select ok((select data::text not like '%Smith barn%' from perf), 'performance data contains no report text');
+select is((select (data -> 'corrective_actions' ->> 'due_in_period')::int
+    from (select public.safety_performance_data(current_date - 30, current_date + 30) as data) d), 2,
+  'deadlines still ahead count only once the action is done');
+select is((select (data -> 'corrective_actions' ->> 'completed_on_time')::int
+    from (select public.safety_performance_data(current_date - 30, current_date + 30) as data) d), 1,
+  'an action finished before its deadline is on time');
 select is((select (public.safety_performance_data(current_date - 30, current_date) -> 'unlinked' ->> 'reports')::int), 2,
   'reports submitted count by submission date, even when the occurrence was earlier');
 select throws_ok($$select public.safety_bulletin_draft(date_trunc('quarter', current_date)::date)$$,

@@ -200,7 +200,12 @@ begin
     ),
     'corrective_actions', (
       select jsonb_build_object(
-        'due_in_period', count(*) filter (where due_date between period_start and period_end and status <> 'Cancelled'),
+        -- A deadline counts once it has passed or the action is done, so work still due later in the
+        -- period does not lower the on-time percentage before anyone could have missed it.
+        'due_in_period', count(*) filter (
+          where due_date between period_start and period_end and status <> 'Cancelled'
+            and (due_date < current_date or status in ('Complete', 'Verified'))
+        ),
         'completed_on_time', count(*) filter (
           where due_date between period_start and period_end and status in ('Complete', 'Verified')
             and completed_at::date <= due_date
