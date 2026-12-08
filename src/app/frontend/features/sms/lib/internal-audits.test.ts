@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { addDays, auditCadence, formatAuditNumber, isAuditOpen, unresolvedNonconformities } from './internal-audits.ts';
 import { blankMeeting, meetingSchedule, validateMeeting } from './safety-meetings.ts';
-import { defaultBulletinTitle, hazardCategoryCounts, publishBulletinArgs, type BulletinDraft } from './safety-bulletins.ts';
+import { bulletinProblem, defaultBulletinTitle, hazardCategoryCounts, publishBulletinArgs, type BulletinDraft } from './safety-bulletins.ts';
 
 const today = '2026-12-08';
 
@@ -66,4 +66,8 @@ test('publishing sends only the reviewed, included items and changed rewrites', 
   assert.deepEqual(args.included_action_ids, []);
   assert.deepEqual(hazardCategoryCounts(draft.lessons)[0], { category: 'Site or obstacles', count: 2 });
   assert.equal(defaultBulletinTitle('Q4 2026'), 'Safety Bulletin — Q4 2026');
+  const cleared = { excludedReports: [], excludedActions: [], rewrites: { r3: '  ' } };
+  assert.equal(bulletinProblem(draft, cleared), 'Lesson 3 is empty. Rewrite it or leave it out.');
+  assert.deepEqual(publishBulletinArgs('2026-10-01', 'Q4', '', draft, cleared).lesson_overrides, { r3: '' });
+  assert.equal(bulletinProblem(draft, { ...cleared, excludedReports: ['r3'] }), null);
 });

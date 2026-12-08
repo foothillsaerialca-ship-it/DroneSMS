@@ -141,8 +141,8 @@ begin
 end $$;
 
 -- Counts behind the safety performance indicators for [period_start, period_end], for any member.
--- Flights count by takeoff date, events by occurrence date, reports by occurrence (or submission)
--- date. Dates are UTC calendar dates.
+-- Flights count by takeoff date, events and near misses by occurrence date, and reports submitted
+-- by submission date. Dates are UTC calendar dates.
 create or replace function public.safety_performance_data(period_start date, period_end date)
 returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $$
@@ -169,9 +169,15 @@ begin
     where organization_id = org and coalesce(occurred_at, created_at::date) between period_start and period_end
     group by job_id
   ), reports as (
-    select job_id, count(*)::int as reports, count(*) filter (where report_type = 'Near Miss')::int as near_misses
+    -- Reports submitted count by submission date; near misses count by when they happened, to match flight hours.
+    select job_id,
+      count(*) filter (where created_at::date between period_start and period_end)::int as reports,
+      count(*) filter (where report_type = 'Near Miss' and coalesce(occurred_on, created_at::date) between period_start and period_end)::int as near_misses
     from public.safety_reports
-    where organization_id = org and coalesce(occurred_on, created_at::date) between period_start and period_end
+    where organization_id = org and (
+      created_at::date between period_start and period_end
+      or coalesce(occurred_on, created_at::date) between period_start and period_end
+    )
     group by job_id
   ), job_rows as (
     select j.id as job_id, j.service_type,
@@ -233,7 +239,7 @@ begin
       'flights', (select count(*) from public.job_flights where organization_id = org and voided_at is null and takeoff_at::date between target_period_start and period_end),
       'flight_hours', (select round(coalesce(sum(duration_minutes), 0) / 60.0, 1) from public.job_flights where organization_id = org and voided_at is null and takeoff_at::date between target_period_start and period_end),
       'safety_events', (select count(*) from public.job_safety_events where organization_id = org and coalesce(occurred_at, created_at::date) between target_period_start and period_end),
-      'reports', (select count(*) from public.safety_reports where organization_id = org and coalesce(occurred_on, created_at::date) between target_period_start and period_end),
+      'reports', (select count(*) from public.safety_reports where organization_id = org and created_at::date between target_period_start and period_end),
       'near_misses', (select count(*) from public.safety_reports where organization_id = org and report_type = 'Near Miss' and coalesce(occurred_on, created_at::date) between target_period_start and period_end),
       'reports_closed', (select count(*) from public.safety_reports where organization_id = org and status = 'Closed' and closed_at::date between target_period_start and period_end),
       'actions_completed', (select count(*) from public.corrective_actions where organization_id = org and status in ('Complete', 'Verified') and completed_at::date between target_period_start and period_end)
@@ -296,6 +302,13 @@ begin
     where organization_id = org and period_start = target_period_start and withdrawn_at is null
   ) then
     raise exception 'A bulletin is already published for this quarter. Withdraw it before publishing again.';
+  end if;
+
+  if exists (
+    select 1 from jsonb_each_text(coalesce(lesson_overrides, '{}'::jsonb)) o
+    where o.key = any(coalesce(included_report_ids, '{}')::text[]) and btrim(coalesce(o.value, '')) = ''
+  ) then
+    raise exception 'A published lesson cannot be empty. Rewrite it or leave it out.';
   end if;
 
   select coalesce(jsonb_agg(

@@ -53,6 +53,8 @@ describe('Safety Bulletins page', () => {
     const form = await screen.findByRole('form', { name: 'Bulletin draft' });
     const lesson = within(form).getByRole('textbox', { name: 'Lesson 1' });
     await user.clear(lesson);
+    await user.click(within(form).getByRole('button', { name: 'Publish Bulletin' }));
+    expect(within(form).getByRole('alert')).toHaveTextContent('Lesson 1 is empty. Rewrite it or leave it out.');
     await user.type(lesson, 'Walk the site before launch.');
     await user.click(within(form).getByRole('checkbox', { name: /Include lesson 2/ }));
     await user.click(within(form).getByRole('button', { name: 'Publish Bulletin' }));

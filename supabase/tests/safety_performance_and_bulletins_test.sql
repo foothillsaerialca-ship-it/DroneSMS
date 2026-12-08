@@ -3,7 +3,7 @@
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(21);
+select plan(23);
 
 insert into auth.users(id,email,aud,role) values
   ('1c000000-0000-0000-0000-000000000001','sp-owner-a@example.test','authenticated','authenticated'),
@@ -39,7 +39,10 @@ insert into public.safety_reports(id,organization_id,report_type,what_happened,w
   ('6c000000-0000-0000-0000-000000000001','2c000000-0000-0000-0000-000000000001','Near Miss','Jane nearly hit the Smith barn','Check obstacles',
    null,true,null,'Closed','Thanks',now(),'Walk the site for obstacles before every launch.',now(),array['Planning or site assessment']),
   ('6c000000-0000-0000-0000-000000000002','2c000000-0000-0000-0000-000000000001','Hazard','Loose gravel at the pad','Bring a mat',
-   '3c000000-0000-0000-0000-000000000001',false,'1c000000-0000-0000-0000-000000000002','Closed','Thanks',now(),'Use a landing mat on gravel.',now(),'{}');
+   '3c000000-0000-0000-0000-000000000001',false,'1c000000-0000-0000-0000-000000000002','Closed','Thanks',now(),'Use a landing mat on gravel.',now(),'{}'),
+  ('6c000000-0000-0000-0000-000000000003','2c000000-0000-0000-0000-000000000001','Hazard','Old tree near the pad','Trim it',
+   null,false,'1c000000-0000-0000-0000-000000000002','New',null,null,null,null,'{}');
+update public.safety_reports set occurred_on = current_date - 400 where id = '6c000000-0000-0000-0000-000000000003';
 insert into public.corrective_actions(organization_id,source_type,title,action_type,status,completion_notes,completed_at,created_by) values
   ('2c000000-0000-0000-0000-000000000001','Other','Add obstacle walk to the preflight checklist','Procedure or checklist change','Complete','Done',now(),
    '1c000000-0000-0000-0000-000000000001');
@@ -70,6 +73,8 @@ select is((select (data -> 'flights' -> 0 ->> 'anomalies')::int from perf), 1, '
 select is((select (data -> 'jobs' -> 0 ->> 'safety_events')::int from perf), 1, 'safety events are counted per job');
 select is((select (data -> 'unlinked' ->> 'near_misses')::int from perf), 1, 'near misses without a job are counted');
 select ok((select data::text not like '%Smith barn%' from perf), 'performance data contains no report text');
+select is((select (public.safety_performance_data(current_date - 30, current_date) -> 'unlinked' ->> 'reports')::int), 2,
+  'reports submitted count by submission date, even when the occurrence was earlier');
 select throws_ok($$select public.safety_bulletin_draft(date_trunc('quarter', current_date)::date)$$,
   'P0001','Only a Safety Manager can prepare a safety bulletin.','an operator cannot prepare a bulletin');
 
@@ -103,6 +108,11 @@ select throws_ok(
   'P0001','A bulletin is already published for this quarter. Withdraw it before publishing again.','one bulletin per quarter'
 );
 select public.withdraw_safety_bulletin((select id from bulletin), 'Wrong lesson');
+select throws_ok(
+  $$select public.publish_safety_bulletin(date_trunc('quarter', current_date)::date, 'Empty', null,
+    array['6c000000-0000-0000-0000-000000000002']::uuid[], '{}'::uuid[], jsonb_build_object('6c000000-0000-0000-0000-000000000002', '  '))$$,
+  'P0001','A published lesson cannot be empty. Rewrite it or leave it out.','a cleared lesson is never replaced by the original text'
+);
 select is((select jsonb_array_length(content -> 'lessons') from public.publish_safety_bulletin(date_trunc('quarter', current_date)::date, 'Corrected', 'Second try')), 0,
   'a withdrawn bulletin can be replaced, and lessons nobody chose are left out');
 select is((select jsonb_array_length(content -> 'improvements') from public.safety_bulletins where title = 'Corrected'), 0,

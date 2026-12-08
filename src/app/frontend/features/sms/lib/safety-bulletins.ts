@@ -35,8 +35,10 @@ export function publishBulletinArgs(periodStart: string, title: string, introduc
     const id = lesson.report_id;
     if (!id || choices.excludedReports.includes(id)) continue;
     includedReports.push(id);
-    const rewrite = choices.rewrites[id]?.trim();
-    if (rewrite && rewrite !== lesson.lesson.trim()) overrides[id] = rewrite;
+    if (!(id in choices.rewrites)) continue;
+    // A cleared lesson is sent as empty so the database refuses it; it never falls back to the original text.
+    const rewrite = choices.rewrites[id].trim();
+    if (rewrite !== lesson.lesson.trim()) overrides[id] = rewrite;
   }
   const includedActions = draft.improvements
     .map((item) => item.action_id)
@@ -49,6 +51,13 @@ export function publishBulletinArgs(periodStart: string, title: string, introduc
     included_action_ids: includedActions,
     lesson_overrides: overrides,
   };
+}
+
+/** A problem that stops publishing: an included lesson whose text was cleared. Null when the draft can be published. */
+export function bulletinProblem(draft: BulletinDraft, choices: BulletinChoices): string | null {
+  const index = draft.lessons.findIndex((lesson) => lesson.report_id && !choices.excludedReports.includes(lesson.report_id)
+    && lesson.report_id in choices.rewrites && !choices.rewrites[lesson.report_id].trim());
+  return index === -1 ? null : `Lesson ${index + 1} is empty. Rewrite it or leave it out.`;
 }
 
 /** Hazard categories across the bulletin's lessons, most frequent first. */

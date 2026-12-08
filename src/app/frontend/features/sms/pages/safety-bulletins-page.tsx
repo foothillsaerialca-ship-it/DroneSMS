@@ -15,6 +15,7 @@ import {
   type BulletinChoices,
   type BulletinContent,
   type BulletinDraft,
+  bulletinProblem,
   defaultBulletinTitle,
   hazardCategoryCounts,
   publishBulletinArgs,
@@ -117,6 +118,8 @@ export function SafetyBulletinsPage() {
     event.preventDefault();
     if (!draft) return;
     if (!title.trim()) return setFormError('Give the bulletin a title.');
+    const problem = bulletinProblem(draft, choices);
+    if (problem) return setFormError(problem);
     setBusy(true);
     setFormError(null);
     const { error: publishError } = await supabase.rpc('publish_safety_bulletin', publishBulletinArgs(quarterStart, title, introduction, draft, choices));
