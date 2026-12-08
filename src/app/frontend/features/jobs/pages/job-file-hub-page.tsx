@@ -14,6 +14,8 @@ import { closeoutRequiresReadiness, getOperationReadinessStatus, getReadinessBlo
 import { requiresPart107AtcAuthorization } from '@frontend/features/jobs/lib/part107-compliance';
 import { crewAcknowledgmentSendErrorMessage, crewAcknowledgmentsCurrent, crewBriefingStatus, currentCrewEvidence, manualFieldBriefingDisplayReason, manualFieldBriefingReasons, requiredCrewAssignments, validateManualFieldBriefing, type CrewBriefingEvidence } from '@frontend/features/jobs/lib/crew-briefing';
 import { followUpAreas, validateSafetyAssurance, type SafetyAssuranceInput } from '@frontend/features/sms/lib/safety-assurance';
+import { normalizePostIncidentStates, postIncidentProgress, type PostIncidentStates } from '@frontend/features/jobs/lib/post-incident-checklist';
+import { PostIncidentChecklistFields, PostIncidentChecklistSummary } from '@frontend/features/jobs/components/post-incident-checklist';
 
 /**
  * Purpose: Defines the ordered operation result options used for UI choices and workflow decisions in job file hub page.
@@ -40,6 +42,7 @@ const crewRoleOptions = ['RPIC', 'Pilot', 'Visual Observer', 'Payload Operator',
  * Known limitation: Persisted values outside this structure may require legacy normalization before they can be selected or displayed.
  */
 const safetyEventCategories = ['Operational', 'Environmental', 'Equipment', 'Personnel', 'Public'];
+const safetyEventColumns = 'id, category, description, immediate_actions_taken, outcome, promote_to_hazard_library, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference, post_incident_checklist, post_incident_notes';
 /**
  * Purpose: Stores the shared safety event outcomes structure used by the job file hub page module.
  * Fallback/error behavior: Empty or missing collections use the owning workflow default; external persisted values are normalized by the consuming function where supported.
@@ -63,7 +66,8 @@ const initialSafetyEventFormState = {
   nonSuasPropertyDamageCostUsd: '',
   nonSuasPropertyTotalLoss: '',
   nonSuasPropertyFairMarketValueUsd: '',
-  promoteToHazardLibrary: false
+  promoteToHazardLibrary: false,
+  postIncidentChecklist: {} as PostIncidentStates
 };
 
 /**
@@ -159,6 +163,8 @@ type JobSafetyEvent = {
   faa_report_deadline: string | null;
   faa_reported_at: string | null;
   faa_report_reference: string | null;
+  post_incident_checklist: unknown;
+  post_incident_notes: string | null;
 };
 
 /**
@@ -454,7 +460,7 @@ export function JobFileHubPage() {
   async function loadSafetyEvents(currentJobId: string) {
     const { data, error: safetyEventsError } = await supabase
       .from('job_safety_events')
-      .select('id, category, description, immediate_actions_taken, outcome, promote_to_hazard_library, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference')
+      .select(safetyEventColumns)
       .eq('job_id', currentJobId)
       .order('created_at', { ascending: false });
 
@@ -537,7 +543,7 @@ export function JobFileHubPage() {
           .order('created_at', { ascending: true });
         const safetyEventsQuery = supabase
           .from('job_safety_events')
-          .select('id, category, description, immediate_actions_taken, outcome, promote_to_hazard_library, created_at, occurred_at, faa_report_deadline, faa_reported_at, faa_report_reference')
+          .select(safetyEventColumns)
           .eq('job_id', jobId)
           .order('created_at', { ascending: false });
         const jhaSummaryQuery = supabase
@@ -1037,6 +1043,7 @@ export function JobFileHubPage() {
         non_suas_property_total_loss: safetyEventFormData.nonSuasPropertyTotalLoss === 'Yes',
         non_suas_property_fair_market_value_usd: fairMarketValue,
         faa_reportability_assessed: true,
+        post_incident_checklist: safetyEventFormData.postIncidentChecklist,
       };
 
       const { data: userResult, error: userError } = await supabase.auth.getUser();
@@ -1808,6 +1815,12 @@ export function JobFileHubPage() {
               <p className="mt-1 text-sm text-slate-600">
                 Document unexpected hazards, near misses, lessons learned, and operational deviations encountered during this mission.
               </p>
+              {job ? (
+                <p className="mt-1 text-sm text-slate-600">
+                  Prefer to report a hazard or concern anonymously?{' '}
+                  <Link className="font-semibold text-brand-700 underline" to={`/sms/report?job=${job.id}`}>Send a quick safety report</Link>
+                </p>
+              ) : null}
               <span className="mt-3 inline-flex w-fit rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                 {safetyEvents.length} recorded
               </span>
@@ -1875,6 +1888,13 @@ export function JobFileHubPage() {
                       <span className="font-medium text-slate-700">Immediate actions:</span> {safetyEvent.immediate_actions_taken}
                     </p>
                   ) : null}
+                  <PostIncidentChecklistSummary
+                    key={`${safetyEvent.id}-${JSON.stringify(safetyEvent.post_incident_checklist)}-${safetyEvent.post_incident_notes ?? ''}`}
+                    eventId={safetyEvent.id}
+                    initialStates={normalizePostIncidentStates(safetyEvent.post_incident_checklist)}
+                    initialNotes={safetyEvent.post_incident_notes}
+                    onSaved={() => job ? loadSafetyEvents(job.id) : undefined}
+                  />
                 </div>
                 <p className="text-xs font-medium text-slate-500">Submitted records are preserved as historical evidence.</p>
               </div>
@@ -2004,6 +2024,20 @@ export function JobFileHubPage() {
                 />
               </label>
             </div>
+
+            <details className="mt-4 rounded-lg border border-slate-200 bg-white p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-800">
+                Post-incident checklist <span className="font-normal text-slate-500">({postIncidentProgress(safetyEventFormData.postIncidentChecklist).addressed} of {postIncidentProgress(safetyEventFormData.postIncidentChecklist).total} addressed — you can finish it after saving)</span>
+              </summary>
+              <div className="mt-3">
+                <PostIncidentChecklistFields
+                  states={safetyEventFormData.postIncidentChecklist}
+                  onChange={(states) => updateSafetyEventField('postIncidentChecklist', states)}
+                  disabled={isSavingSafetyEvent}
+                  idPrefix="new-event-checklist"
+                />
+              </div>
+            </details>
 
             <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Submitting creates a Safety Event Review in SMS. No hazard is created or proposed automatically.</p>
 

@@ -36,7 +36,10 @@ what to build next and why.
 
 ## Phases
 
-### Phase 1 — Reporting and learning loop (in progress)
+### Phase 1 — Reporting and learning loop (built 2026-12-08)
+
+Built on branch `claude/laughing-sagan-ntod0s`; it ships when the migrations through `20261208040000` are applied. Still open: the post-incident checklist and corrective actions are not yet printed in the job packet.
+
 
 - Quick safety report for near misses and hazards: mobile-friendly, two required prompts ("What happened?" and "What should we know?"), hazard category checkboxes, optional job link, optional anonymous submission.
 - Reporter feedback: the reporter can see the status of their own reports, and the Safety Manager records an acknowledgment.

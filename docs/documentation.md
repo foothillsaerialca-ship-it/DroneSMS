@@ -239,6 +239,15 @@ Adds investigations and corrective actions (CA-### numbers).
 - `close_safety_report` now refuses while any of the report's actions is not verified or cancelled.
 - Every member can read the organization's actions; all writes go through the functions.
 
+### `20261208040000_post_incident_checklist.sql`
+
+Adds a post-incident checklist to job Safety Events.
+
+- `post_incident_checklist` is JSON. Each item is `done` or `not_applicable`; a missing item is outstanding. The items are: scene made safe, injured people cared for, site secured, evidence preserved, photos taken, conditions recorded, witnesses recorded, and notifications made.
+- `post_incident_notes` holds free-text notes.
+- `valid_post_incident_checklist` checks the JSON on insert and update. Its keys must match `postIncidentChecklistItems`.
+- The checklist can be started when the event is recorded. It is finished later through `save_post_incident_checklist`, which needs the owner, admin, safety_manager, or operator role.
+
 ## Dependencies
 
 Declared ranges are in `package.json`; exact versions are locked in `package-lock.json`. At audit time the installed direct tree included React `18.3.1`, React Router `6.30.4`, Supabase JS `2.106.2`, Vite `7.3.5`, TypeScript `5.9.3`, Tailwind `3.4.19`, and ESLint `9.39.4`. Python is not part of the toolchain.
