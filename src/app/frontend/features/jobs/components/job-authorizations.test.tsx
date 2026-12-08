@@ -5,7 +5,7 @@
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { supabaseMock } from '../../../../../test/supabase-mock';
 import { renderWithRouter, signInCompletedUser } from '../../../../../test/render';
 import { localToday } from '../../compliance/lib/authorizations';
@@ -34,7 +34,7 @@ function seed({ linked = true, required = 'No', insured = true } = {}) {
   supabaseMock.setTable('insurance_additional_insureds', insured ? [{ id: 'i1', policy_id: 'pol1', client_name: 'SUTTER FARMS, LLC', endorsement_reference: 'CG 20 26', removed_at: null }] : []);
 }
 
-const mount = () => renderWithRouter('/jobs/job-1/hub', <JobAuthorizations jobId="job-1" clientName="Sutter Farms LLC" plannedDate={null} />);
+const mount = (onLinksChanged?: () => void) => renderWithRouter('/jobs/job-1/hub', <JobAuthorizations jobId="job-1" clientName="Sutter Farms LLC" plannedDate={null} onLinksChanged={onLinksChanged} />);
 
 describe('Job authorizations and insurance', () => {
   it('previews the Ready to Operate problems for a linked authorization', async () => {
@@ -50,7 +50,8 @@ describe('Job authorizations and insurance', () => {
 
   it('prompts when the JHA needs an authorization and links one from the register', async () => {
     seed({ linked: false, required: 'Yes', insured: false });
-    mount();
+    const onLinksChanged = vi.fn();
+    mount(onLinksChanged);
     const user = userEvent.setup();
     expect(await screen.findByText(/The JHA says additional authorization is required/)).toBeInTheDocument();
     expect(screen.getByText(/Sutter Farms LLC is not named as additional insured/)).toBeInTheDocument();
@@ -60,5 +61,6 @@ describe('Job authorizations and insurance', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Authorization to link' }), 'a2');
     await user.click(screen.getByRole('button', { name: 'Link' }));
     expect(supabaseMock.rpcCalls.find((call) => call.name === 'set_job_authorization')?.args).toEqual({ target_job_id: 'job-1', target_authorization_id: 'a2', linked: true });
+    expect(onLinksChanged).toHaveBeenCalledTimes(1);
   });
 });

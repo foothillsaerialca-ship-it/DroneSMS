@@ -122,12 +122,22 @@ function normalizeName(value: string | null | undefined) {
   return (value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-/** Active policies on a date, and whether the client is named as additional insured on any of them (case and punctuation ignored). */
+/** True when a record archived or removed at `endedAt` (a timestamp) was still current on `date` (YYYY-MM-DD, local). */
+function stillCurrentOn(endedAt: string | null, date: string) {
+  if (!endedAt) return true;
+  const ended = new Date(endedAt);
+  return Number.isNaN(ended.getTime()) ? false : localToday(ended) > date;
+}
+
+/**
+ * Policies in force on a date, and whether the client is named as additional insured on any of them (case and punctuation ignored).
+ * A policy archived, or a client removed, after that date still counts, so packets regenerated later keep the coverage the job had.
+ */
 export function insuranceForJob(policies: InsurancePolicy[], insureds: AdditionalInsured[], clientName: string | null | undefined, date: string) {
-  const active = policies.filter((policy) => !policy.archived_at && policy.effective_on <= date && policy.expires_on >= date);
+  const active = policies.filter((policy) => stillCurrentOn(policy.archived_at, date) && policy.effective_on <= date && policy.expires_on >= date);
   const client = normalizeName(clientName);
   const endorsements = client
-    ? insureds.filter((entry) => !entry.removed_at && normalizeName(entry.client_name) === client && active.some((policy) => policy.id === entry.policy_id))
+    ? insureds.filter((entry) => stillCurrentOn(entry.removed_at, date) && normalizeName(entry.client_name) === client && active.some((policy) => policy.id === entry.policy_id))
     : [];
   return { active, endorsements };
 }

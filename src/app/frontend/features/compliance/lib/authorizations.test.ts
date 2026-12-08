@@ -51,7 +51,11 @@ test('insuranceForJob matches the client name loosely and only on policies activ
   assert.equal(insuranceForJob([policy], insureds, 'caltrans district 3', today).endorsements.length, 1);
   assert.equal(insuranceForJob([policy], insureds, 'Caltrans District 4', today).endorsements.length, 0);
   assert.equal(insuranceForJob([policy], insureds, 'Caltrans District 3', '2027-01-02').active.length, 0);
-  assert.equal(insuranceForJob([{ ...policy, archived_at: 'x' }], insureds, 'Caltrans District 3', today).active.length, 0);
+  // Archived or removed on or before the job date: not counted. Archived or removed afterwards: still counted for that job.
+  assert.equal(insuranceForJob([{ ...policy, archived_at: '2026-12-09T12:00:00' }], insureds, 'Caltrans District 3', today).active.length, 0);
+  const later = insuranceForJob([{ ...policy, archived_at: '2026-12-20T12:00:00' }], [{ ...insureds[0], removed_at: '2026-12-15T12:00:00' }], 'Caltrans District 3', today);
+  assert.deepEqual([later.active.length, later.endorsements.length], [1, 1]);
+  assert.equal(insuranceForJob([policy], [{ ...insureds[0], removed_at: '2026-12-01T12:00:00' }], 'Caltrans District 3', today).endorsements.length, 0);
   assert.equal(formatMoney('1000000'), '$1,000,000');
   assert.equal(formatMoney(null), 'Not recorded');
 });

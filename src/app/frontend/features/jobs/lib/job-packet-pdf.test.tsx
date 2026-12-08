@@ -32,8 +32,9 @@ describe('Job packet PDF', () => {
     supabaseMock.setTable('job_safety_events', [{ job_id: 'job-1', category: 'Equipment', description: 'Lost link', immediate_actions_taken: 'RTH', outcome: 'Resolved', created_at: '2026-12-01T17:00:00Z', occurred_at: '2026-12-01T16:10:00Z', faa_report_deadline: null, faa_reported_at: null, faa_report_reference: null, post_incident_checklist: { scene_made_safe: 'done' }, post_incident_notes: null }]);
     supabaseMock.setTable('corrective_actions', [{ job_id: 'job-1', action_number: 4, title: 'Move ground station higher', status: 'Open', due_date: '2026-12-20', verified_at: null, cancelled_at: null }]);
     supabaseMock.setTable('job_authorizations', [{ job_id: 'job-1', operating_authorizations: { reference_number: '107W-001', authorization_type: 'Part 107 waiver', title: 'Over people', conditions: 'Category 2 only', effective_on: '2026-01-01', expires_on: '2027-01-01', revoked_at: null } }]);
-    supabaseMock.setTable('insurance_policies', [{ id: 'pol1', coverage_type: 'Aviation liability', carrier: 'Global Aerospace', policy_number: 'AV-9', per_occurrence_limit: 1000000, aggregate_limit: 2000000, effective_on: '2026-01-01', expires_on: '2026-12-31', notes: null, archived_at: null }]);
-    supabaseMock.setTable('insurance_additional_insureds', [{ id: 'i1', policy_id: 'pol1', client_name: 'Sutter Farms, LLC', endorsement_reference: 'CG 20 26', removed_at: null }]);
+    supabaseMock.setTable('insurance_policies', [{ id: 'pol1', coverage_type: 'Aviation liability', carrier: 'Global Aerospace', policy_number: 'AV-9', per_occurrence_limit: 1000000, aggregate_limit: 2000000, effective_on: '2026-01-01', expires_on: '2026-12-31', notes: null, archived_at: '2026-12-20T12:00:00Z' }]);
+    // Archived and removed after the job date: the packet still shows the coverage the job had.
+    supabaseMock.setTable('insurance_additional_insureds', [{ id: 'i1', policy_id: 'pol1', client_name: 'Sutter Farms, LLC', endorsement_reference: 'CG 20 26', removed_at: '2026-12-15T12:00:00Z' }]);
 
     let captured: Blob | null = null;
     vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => { captured = blob as Blob; return 'blob:packet'; });

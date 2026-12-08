@@ -1275,8 +1275,8 @@ async function loadComplianceForPacket(jobId: string, clientName: string | null,
   const jobDate = plannedDate ?? localToday();
   const [linkResult, policyResult, insuredResult, actionResult] = await Promise.all([
     supabase.from('job_authorizations').select('operating_authorizations(reference_number, authorization_type, title, conditions, effective_on, expires_on, revoked_at)').eq('job_id', jobId),
-    supabase.from('insurance_policies').select('id, coverage_type, carrier, policy_number, per_occurrence_limit, aggregate_limit, effective_on, expires_on, notes, archived_at').is('archived_at', null),
-    supabase.from('insurance_additional_insureds').select('id, policy_id, client_name, endorsement_reference, removed_at').is('removed_at', null),
+    supabase.from('insurance_policies').select('id, coverage_type, carrier, policy_number, per_occurrence_limit, aggregate_limit, effective_on, expires_on, notes, archived_at'),
+    supabase.from('insurance_additional_insureds').select('id, policy_id, client_name, endorsement_reference, removed_at'),
     supabase.from('corrective_actions').select('action_number, title, status, due_date, verified_at, cancelled_at').eq('job_id', jobId).order('action_number', { ascending: true }),
   ]);
   const authorizations = (linkResult.error ? [] : (linkResult.data ?? []) as unknown as { operating_authorizations: JobPacketAuthorization | null }[])

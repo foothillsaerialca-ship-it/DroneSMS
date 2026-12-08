@@ -23,7 +23,7 @@ type AuthorizationRow = Authorization & {
   operating_authorization_aircraft: { equipment_id: string }[];
 };
 
-export function JobAuthorizations({ jobId, clientName, plannedDate }: { jobId: string; clientName: string | null; plannedDate: string | null }) {
+export function JobAuthorizations({ jobId, clientName, plannedDate, onLinksChanged }: { jobId: string; clientName: string | null; plannedDate: string | null; onLinksChanged?: () => void }) {
   const [register, setRegister] = useState<AuthorizationRow[]>([]);
   const [linkedIds, setLinkedIds] = useState<string[]>([]);
   const [rpicId, setRpicId] = useState<string | null>(null);
@@ -44,8 +44,8 @@ export function JobAuthorizations({ jobId, clientName, plannedDate }: { jobId: s
       supabase.from('job_personnel').select('personnel_id,assigned_role').eq('job_id', jobId).eq('assigned_role', 'RPIC'),
       supabase.from('job_equipment').select('equipment_id,equipment(id,name,equipment_type)').eq('job_id', jobId),
       supabase.from('jha_assessments').select('additional_authorization_required').eq('job_id', jobId).maybeSingle(),
-      supabase.from('insurance_policies').select('id,coverage_type,carrier,policy_number,per_occurrence_limit,aggregate_limit,effective_on,expires_on,notes,archived_at').is('archived_at', null),
-      supabase.from('insurance_additional_insureds').select('id,policy_id,client_name,endorsement_reference,removed_at').is('removed_at', null),
+      supabase.from('insurance_policies').select('id,coverage_type,carrier,policy_number,per_occurrence_limit,aggregate_limit,effective_on,expires_on,notes,archived_at'),
+      supabase.from('insurance_additional_insureds').select('id,policy_id,client_name,endorsement_reference,removed_at'),
     ]);
     const loadError = registerResult.error || linkResult.error || crewResult.error || equipmentResult.error;
     if (loadError) return setError(loadError.message);
@@ -69,6 +69,8 @@ export function JobAuthorizations({ jobId, clientName, plannedDate }: { jobId: s
     setBusy(false);
     if (linkError) return setError(linkError.message);
     setChoice('');
+    // Linking or unlinking marks an approved Ready to Operate stale; let the page show that.
+    onLinksChanged?.();
     await load();
   }
 

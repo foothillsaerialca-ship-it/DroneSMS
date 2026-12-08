@@ -428,6 +428,12 @@ export function JobFileHubPage() {
    * Performs load assignments for the surrounding workflow.
    * Fallback/error behavior: Service, storage, browser, or authentication failures are returned or thrown to the caller for user-visible handling.
    */
+  /** Re-reads Ready to Operate after a change elsewhere on the page (such as linking an authorization) may have marked it stale. */
+  async function refreshOperationReadiness(currentJobId: string) {
+    const { data, error: readinessError } = await supabase.from('job_operation_readiness').select('approved_at, approval_stale, fitness_for_duty_confirmed, rpic_personnel_id').eq('job_id', currentJobId).maybeSingle();
+    if (!readinessError) setOperationReadiness(data as OperationReadinessRecord | null);
+  }
+
   async function loadAssignments(currentJobId: string) {
     const { data, error: assignmentsError } = await supabase
       .from('job_personnel')
@@ -1721,7 +1727,7 @@ export function JobFileHubPage() {
         </div>
       </section>
 
-      {job ? <JobAuthorizations jobId={job.id} clientName={job.client_name ?? null} plannedDate={job.planned_date} /> : null}
+      {job ? <JobAuthorizations jobId={job.id} clientName={job.client_name ?? null} plannedDate={job.planned_date} onLinksChanged={() => void refreshOperationReadiness(job.id)} /> : null}
 
       <section id="ready-to-operate" className="scroll-mt-4 rounded-xl border border-brand-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="ready-to-operate-heading">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
