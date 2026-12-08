@@ -317,6 +317,15 @@ Adds the internal audit program and safety meeting records.
 
 Fixes company onboarding on a new account. Onboarding inserts the organization and reads back its id in the same statement; Postgres checks the returned row against the select policy before the after-insert trigger adds the owner's membership, so "Members can view their organizations" refused it ("new row violates row-level security policy"). The policy now also lets the owner (`owner_user_id = auth.uid()`) read the organization. Members still see only their own organizations. Covered by `supabase/tests/organization_onboarding_test.sql`.
 
+### `20261212020000_part107_recurrent_default_expiry.sql`
+
+Part 107 recurrent training (14 CFR 107.65) lasts 24 calendar months, but completing it without typing an expiry left `expires_on` empty, so validating it never moved the person's recurrent-training due date. `public.part_107_recurrent_expiry(date)` returns the last day of the 24th calendar month after completion, and `complete_training` uses it when a Part 107 recurrent record is completed without an expiry. An expiry entered by hand is kept; other categories are unchanged. Records already completed or validated without an expiry get one, and validated ones move `personnel.part_107_expiration_date` forward when that is later. The pilot record page fills in the same date (`part107RecurrentExpiry` in `features/personnel/lib/training.ts`) when the completion date is entered, until the expiry is edited. Covered by `supabase/tests/part107_recurrent_expiry_test.sql`.
+
+### Walkthrough usability fixes
+
+- Safety reports: a refused action on an open report (such as closing it without a summary) now shows its message inside the report, next to the buttons, instead of at the top of the page.
+- Pilot record: when currency is lapsed, lapsed items are listed first and items that are only coming up are listed under "Coming up", so they do not read as lapsed.
+
 ### Form question review (Phase 4)
 
 The UC gap analysis found that inconsistent questions across forms made safety data hard to combine. DroneSMS forms were reviewed for the same question asked with different answers:

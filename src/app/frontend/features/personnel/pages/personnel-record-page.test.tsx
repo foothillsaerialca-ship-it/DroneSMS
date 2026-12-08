@@ -11,16 +11,17 @@ import { renderWithRouter, signInCompletedUser, testOrganizationId, testUserId }
 
 const record = { personnel_id: 'p1', aircraft_class: null, due_date: null, completed_on: null, completion_evidence: null, expires_on: null, validated_at: null, created_at: '2026-11-01T00:00:00Z' };
 
-function seed({ reviewer = false, self = false } = {}) {
+function seed({ reviewer = false, self = false, recurrentDue = '2099-01-01' } = {}) {
   signInCompletedUser();
   supabaseMock.respondRpc('is_organization_safety_manager', () => ({ data: reviewer, error: null }));
   supabaseMock.setTable('personnel', [{
     id: 'p1', organization_id: testOrganizationId, user_id: self ? testUserId : 'user-2', full_name: 'Pat Pilot', role: 'Remote Pilot in Command', status: 'Active',
-    part_107_certificate_number: '1234567', part_107_expiration_date: '2099-01-01', training_expiration_date: null, archived_at: null,
+    part_107_certificate_number: '1234567', part_107_expiration_date: recurrentDue, training_expiration_date: null, archived_at: null,
   }]);
   supabaseMock.setTable('training_records', [
     { ...record, id: 'r1', course_name: 'Agras T50 type training', training_category: 'Aircraft type', status: 'Completed', completed_on: '2026-11-20', completion_evidence: 'Signed by instructor' },
     { ...record, id: 'r2', course_name: 'CPR refresher', training_category: 'First aid / CPR', status: 'Assigned', due_date: '2099-02-01' },
+    { ...record, id: 'r3', course_name: 'FAA ALC-677', training_category: 'Part 107 recurrent', status: 'Assigned', due_date: '2099-03-01' },
   ]);
   supabaseMock.setTable('training_record_events', [
     { id: 'e1', training_record_id: 'r1', event: 'Assigned', note: null, created_at: '2026-11-01T00:00:00Z' },
@@ -112,5 +113,39 @@ describe('Pilot record page', () => {
     await user.click(screen.getByRole('button', { name: /Agras T50 type training/ }));
     expect(screen.queryByRole('button', { name: 'Validate' })).not.toBeInTheDocument();
     expect(screen.getByText('Another Safety Manager must validate your own training.')).toBeInTheDocument();
+  });
+
+  it('lists lapsed items first and items that are only coming up under their own heading', async () => {
+    seed({ recurrentDue: '2020-01-01' });
+    renderWithRouter('/personnel/p1');
+
+    const status = await screen.findByRole('article', { name: 'Currency status' });
+    const [lapsed, comingUp] = within(status).getAllByRole('list');
+    expect(within(status).getByRole('heading', { name: 'Coming up' })).toBeInTheDocument();
+    expect(within(lapsed).getAllByRole('listitem').map((item) => item.textContent)).not.toContain('Agras T50 type training: waiting for validation');
+    expect(within(comingUp).getByText('Agras T50 type training: waiting for validation')).toBeInTheDocument();
+  });
+
+  it('fills in the 24-month expiry when Part 107 recurrent training is completed, unless it was edited', async () => {
+    seed({ self: true });
+    renderWithRouter('/personnel/p1');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /FAA ALC-677/ }));
+    expect(screen.getByText(/24 calendar months after completion/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Completed on'), '2026-12-08');
+    expect(screen.getByLabelText(/Expires on/)).toHaveValue('2028-12-31');
+
+    await user.clear(screen.getByLabelText(/Expires on/));
+    await user.type(screen.getByLabelText(/Expires on/), '2028-06-30');
+    await user.clear(screen.getByLabelText('Completed on'));
+    await user.type(screen.getByLabelText('Completed on'), '2026-11-01');
+    expect(screen.getByLabelText(/Expires on/)).toHaveValue('2028-06-30');
+
+    await user.type(screen.getByRole('textbox', { name: 'Evidence' }), 'FAA certificate 1');
+    await user.click(screen.getByRole('button', { name: 'Mark Complete' }));
+    expect(supabaseMock.rpcCalls.find((call) => call.name === 'complete_training')?.args).toEqual({
+      target_record_id: 'r3', completed_on_value: '2026-11-01', evidence: 'FAA certificate 1', expires_on_value: '2028-06-30',
+    });
   });
 });

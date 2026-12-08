@@ -7,6 +7,7 @@ import {
   crewTrainingRows,
   currencyStatus,
   effectiveWindLimit,
+  part107RecurrentExpiry,
   qualificationTiers,
   trainingCategories,
   type TrainingRecord,
@@ -94,4 +95,12 @@ test('crewTrainingRows summarizes each crew member once with currency and qualif
     ['Pat (RPIC)', 'Current', 'Heavy multirotor: Qualified (max wind 20 mph)'],
     ['Val (Visual Observer)', 'Attention; CPR: due 2026-12-20', 'None on file'],
   ]);
+});
+
+test('Part 107 recurrent expiry is the last day of the 24th calendar month after completion', () => {
+  assert.equal(part107RecurrentExpiry('2026-12-08'), '2028-12-31');
+  assert.equal(part107RecurrentExpiry('2026-01-31'), '2028-01-31');
+  assert.equal(part107RecurrentExpiry('2026-02-01'), '2028-02-29');
+  const migration = readFileSync(new URL('../../../../../../supabase/migrations/20261212020000_part107_recurrent_default_expiry.sql', import.meta.url), 'utf8');
+  assert.match(migration, /date_trunc\('month', completed\) \+ interval '25 months' - interval '1 day'/);
 });
