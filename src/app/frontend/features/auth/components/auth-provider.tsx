@@ -89,6 +89,19 @@ async function lookUpPlatformAdmin(): Promise<boolean> {
 }
 
 /**
+ * Links the signed-in login to personnel records that carry the same confirmed email, so RPIC and Safety
+ * Manager sign-offs recognize the person.
+ * Fallback/error behavior: Best-effort; a failure leaves records unlinked and the sign-off steps explain how to fix it.
+ */
+async function linkMyPersonnelRecords(): Promise<void> {
+  try {
+    await supabase.rpc('link_my_personnel_records');
+  } catch {
+    // Linking is retried on the next sign-in or app load.
+  }
+}
+
+/**
  * Renders the auth provider interface and coordinates its user interactions.
  * Fallback/error behavior: Loading, empty, validation, and service-error states are delegated to the component UI and its page-level handlers.
  */
@@ -102,6 +115,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const profileRequestId = useRef(0);
   const [adminResult, setAdminResult] = useState<{ userId: string | null; isAdmin: boolean }>({ userId: null, isAdmin: false });
   const adminRequestId = useRef(0);
+  const linkedPersonnelForUserId = useRef<string | null>(null);
 
   const refreshProfileState = useCallback(async () => {
     const userId = session?.user?.id ?? null;
@@ -204,6 +218,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [status, refreshPlatformAdmin]);
 
   const { profileState, profileError } = getSessionProfileState(status, session?.user?.id ?? null, profileResult);
+
+  // Link once per user per app load, after onboarding so the organization membership exists.
+  useEffect(() => {
+    const userId = session?.user?.id ?? null;
+    if (status !== 'authenticated' || !userId || profileState !== 'complete') return;
+    if (linkedPersonnelForUserId.current === userId) return;
+    linkedPersonnelForUserId.current = userId;
+    void linkMyPersonnelRecords();
+  }, [status, session?.user?.id, profileState]);
 
   // Only a result resolved for the current user counts; until then the check is pending (null).
   const currentUserId = session?.user?.id ?? null;
