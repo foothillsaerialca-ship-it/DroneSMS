@@ -46,10 +46,19 @@ test("the Just Culture default matches the column default and backfill", () => {
   assert.equal(quickWinsMigration.split(literal).length - 1, 2);
 });
 
+const generalFlightHazardsMigration = readFileSync(
+  new URL(
+    "../../../../../../supabase/migrations/20261213223852_general_flight_hazards.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+
 test("every checked-in fallback hazard remains represented in the database seed", () => {
+  const hazardSeeds = baselineMigration + generalFlightHazardsMigration;
   for (const hazard of fallbackHazardLibrary) {
     assert.ok(
-      baselineMigration.includes(`'${sqlLiteral(hazard.hazard_name)}'`),
+      hazardSeeds.includes(`'${sqlLiteral(hazard.hazard_name)}'`),
       `Missing SQL seed for ${hazard.hazard_name}`,
     );
   }
