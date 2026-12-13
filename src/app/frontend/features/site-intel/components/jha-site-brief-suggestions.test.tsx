@@ -5,7 +5,7 @@
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSiteBrief } from '../../../../../../supabase/functions/site-intel/lib/brief.ts';
 import { parseSiteBriefRequest } from '../../../../../../supabase/functions/site-intel/lib/request.ts';
 import type { SiteBrief } from '../../../../../../supabase/functions/site-intel/lib/types.ts';
@@ -50,10 +50,21 @@ function jhaWrites() {
   return supabaseMock.writes().filter((call) => call.table === 'jha_assessments');
 }
 
+// The job is planned for 2026-12-04. Pin "now" the day before it so the date stays within what the site-intel function
+// accepts (past week to about a year ahead); otherwise a refresh correctly leaves out a long-past date and the
+// assertions below would depend on the day the suite runs. Only Date is faked; userEvent and waitFor keep real timers.
+const NOW = '2026-12-03T18:00:00.000Z';
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(NOW));
   signInCompletedUser();
   supabaseMock.setTable('jobs', [{ ...jhaJob, planned_date: '2026-12-04' }]);
   supabaseMock.setTable('jha_assessments', [savedAssessment]);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('JHA suggestions from the site brief', () => {
