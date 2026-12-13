@@ -54,8 +54,16 @@ const generalFlightHazardsMigration = readFileSync(
   "utf8",
 );
 
+const cleaningAndSiteHazardsMigration = readFileSync(
+  new URL(
+    "../../../../../../supabase/migrations/20261213225831_cleaning_and_site_hazards.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+
 test("every checked-in fallback hazard remains represented in the database seed", () => {
-  const hazardSeeds = baselineMigration + generalFlightHazardsMigration;
+  const hazardSeeds = baselineMigration + generalFlightHazardsMigration + cleaningAndSiteHazardsMigration;
   for (const hazard of fallbackHazardLibrary) {
     assert.ok(
       hazardSeeds.includes(`'${sqlLiteral(hazard.hazard_name)}'`),
