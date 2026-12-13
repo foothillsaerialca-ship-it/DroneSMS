@@ -56,7 +56,7 @@ const generalFlightHazardsMigration = readFileSync(
 
 const cleaningAndSiteHazardsMigration = readFileSync(
   new URL(
-    "../../../../../../supabase/migrations/20261213230000_cleaning_and_site_hazards.sql",
+    "../../../../../../supabase/migrations/20261213225831_cleaning_and_site_hazards.sql",
     import.meta.url,
   ),
   "utf8",
