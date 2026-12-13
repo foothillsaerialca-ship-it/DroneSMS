@@ -42,6 +42,10 @@ test('standard service types include only universal or their mapped hazards', ()
   }
   assert.equal(names('Cleaning Operations').has('Water Runoff'), true);
   assert.equal(names('Agricultural').has('Chemical Exposure'), true);
+  assert.equal(names('Cleaning Operations').has('Chemical Exposure'), true);
+  assert.equal(names('Cleaning Operations').has('High-Pressure Hose Rupture'), true);
+  assert.equal(names('Roof Inspection').has('High-Pressure Hose Rupture'), false);
+  assert.equal(names('Roof Inspection').has('Operator Fatigue'), true);
   assert.equal(names('Mapping/Surveying').has('Extended Flight Operations'), true);
 });
 
