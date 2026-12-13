@@ -55,11 +55,12 @@ grant select on mx to authenticated;
 
 select set_config('request.jwt.claims','{"sub":"1a000000-0000-0000-0000-000000000002","role":"authenticated"}',true);
 reset role;
--- Flights before the interval was set do not count; place them after it. Take off within seconds of the
--- interval so neither flight crosses midnight UTC, where it would count after the maintenance recorded below.
+-- Flights before the interval was set do not count. Take off at now(), the instant the interval was set in this
+-- transaction: the earliest takeoff that counts, and always on current_date, so it stays before the maintenance
+-- recorded for current_date + 1 below however close to midnight UTC the test runs.
 insert into public.job_flights(organization_id,job_id,pilot_personnel_id,aircraft_equipment_id,takeoff_at,landed_at,logged_by) values
-  ('2a000000-0000-0000-0000-000000000001','3a000000-0000-0000-0000-000000000001','4a000000-0000-0000-0000-000000000001','5a000000-0000-0000-0000-000000000001',now()+interval '1 second',now()+interval '40 minutes 1 second','1a000000-0000-0000-0000-000000000002'),
-  ('2a000000-0000-0000-0000-000000000001','3a000000-0000-0000-0000-000000000001','4a000000-0000-0000-0000-000000000001','5a000000-0000-0000-0000-000000000001',now()+interval '2 seconds',now()+interval '32 minutes 2 seconds','1a000000-0000-0000-0000-000000000002');
+  ('2a000000-0000-0000-0000-000000000001','3a000000-0000-0000-0000-000000000001','4a000000-0000-0000-0000-000000000001','5a000000-0000-0000-0000-000000000001',now(),now()+interval '40 minutes','1a000000-0000-0000-0000-000000000002'),
+  ('2a000000-0000-0000-0000-000000000001','3a000000-0000-0000-0000-000000000001','4a000000-0000-0000-0000-000000000001','5a000000-0000-0000-0000-000000000001',now(),now()+interval '32 minutes','1a000000-0000-0000-0000-000000000002');
 set local role authenticated;
 select is((select row(flights_since, flight_hours_since) from public.maintenance_interval_status where interval_id=(select interval_id from mx)),
   row(2, 1.2::numeric), 'usage since the interval was set adds up');
