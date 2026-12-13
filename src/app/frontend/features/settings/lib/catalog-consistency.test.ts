@@ -48,7 +48,7 @@ test("the Just Culture default matches the column default and backfill", () => {
 
 const generalFlightHazardsMigration = readFileSync(
   new URL(
-    "../../../../../../supabase/migrations/20261213020000_general_flight_hazards.sql",
+    "../../../../../../supabase/migrations/20261213223852_general_flight_hazards.sql",
     import.meta.url,
   ),
   "utf8",
