@@ -50,6 +50,22 @@ describe('Personnel login links', () => {
     await waitFor(() => expect(linkCalls()).toHaveLength(1));
   });
 
+  it('finishes linking before pages load personnel, so a fresh link is not shown as unlinked', async () => {
+    let linkFinished = false;
+    const personnelLoadsBeforeLink: boolean[] = [];
+    supabaseMock.respondRpc('link_my_personnel_records', () =>
+      new Promise((resolve) => setTimeout(() => { linkFinished = true; resolve({ data: 1, error: null }); }, 50)));
+    supabaseMock.respond((call) => {
+      if (call.table === 'personnel' && call.operation === 'select') personnelLoadsBeforeLink.push(!linkFinished);
+      return undefined;
+    });
+
+    renderWithRouter('/personnel');
+    await screen.findByText('Linked Pilot');
+    expect(personnelLoadsBeforeLink.length).toBeGreaterThan(0);
+    expect(personnelLoadsBeforeLink.every((loadedEarly) => !loadedEarly)).toBe(true);
+  });
+
   it('shows which records are linked to a login', async () => {
     renderWithRouter('/personnel');
     await screen.findByText('Linked Pilot');

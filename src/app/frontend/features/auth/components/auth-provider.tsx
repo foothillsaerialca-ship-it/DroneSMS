@@ -115,7 +115,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const profileRequestId = useRef(0);
   const [adminResult, setAdminResult] = useState<{ userId: string | null; isAdmin: boolean }>({ userId: null, isAdmin: false });
   const adminRequestId = useRef(0);
-  const linkedPersonnelForUserId = useRef<string | null>(null);
 
   const refreshProfileState = useCallback(async () => {
     const userId = session?.user?.id ?? null;
@@ -130,7 +129,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     let result: ProfileResult;
     try {
-      result = { userId, state: await lookUpProfileState(userId), error: null };
+      const state = await lookUpProfileState(userId);
+      // Link before pages mount, so job and JHA pages never cache a record as unlinked that is about to link.
+      if (state === 'complete') await linkMyPersonnelRecords();
+      result = { userId, state, error: null };
     } catch (error) {
       result = { userId, state: 'error', error: getErrorMessage(error) };
     }
@@ -218,15 +220,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [status, refreshPlatformAdmin]);
 
   const { profileState, profileError } = getSessionProfileState(status, session?.user?.id ?? null, profileResult);
-
-  // Link once per user per app load, after onboarding so the organization membership exists.
-  useEffect(() => {
-    const userId = session?.user?.id ?? null;
-    if (status !== 'authenticated' || !userId || profileState !== 'complete') return;
-    if (linkedPersonnelForUserId.current === userId) return;
-    linkedPersonnelForUserId.current = userId;
-    void linkMyPersonnelRecords();
-  }, [status, session?.user?.id, profileState]);
 
   // Only a result resolved for the current user counts; until then the check is pending (null).
   const currentUserId = session?.user?.id ?? null;
