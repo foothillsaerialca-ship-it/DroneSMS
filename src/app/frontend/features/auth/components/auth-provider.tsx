@@ -89,6 +89,19 @@ async function lookUpPlatformAdmin(): Promise<boolean> {
 }
 
 /**
+ * Links the signed-in login to personnel records that carry the same confirmed email, so RPIC and Safety
+ * Manager sign-offs recognize the person.
+ * Fallback/error behavior: Best-effort; a failure leaves records unlinked and the sign-off steps explain how to fix it.
+ */
+async function linkMyPersonnelRecords(): Promise<void> {
+  try {
+    await supabase.rpc('link_my_personnel_records');
+  } catch {
+    // Linking is retried on the next sign-in or app load.
+  }
+}
+
+/**
  * Renders the auth provider interface and coordinates its user interactions.
  * Fallback/error behavior: Loading, empty, validation, and service-error states are delegated to the component UI and its page-level handlers.
  */
@@ -116,7 +129,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     let result: ProfileResult;
     try {
-      result = { userId, state: await lookUpProfileState(userId), error: null };
+      const state = await lookUpProfileState(userId);
+      // Link before pages mount, so job and JHA pages never cache a record as unlinked that is about to link.
+      if (state === 'complete') await linkMyPersonnelRecords();
+      result = { userId, state, error: null };
     } catch (error) {
       result = { userId, state: 'error', error: getErrorMessage(error) };
     }
