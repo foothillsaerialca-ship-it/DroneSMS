@@ -586,7 +586,7 @@ export function PersonnelPage() {
               />
             </label>
             <p id="personnel-email-hint" className="mt-1 text-xs text-slate-600">
-              Use the email this person signs in with. Their login links to this record when they sign in, which RPIC and Safety Manager sign-offs require.
+              Use the email this person signs in with. Their login links to this record when they sign in, which RPIC and Safety Manager sign-offs require. Only an owner or admin can change it later, or the person on their own linked record.
             </p>
           </div>
 

@@ -1,9 +1,9 @@
 -- File purpose: Verifies that personnel records link to the login with the same confirmed email, that a changed
--- email removes the link, and that RPIC and Safety Manager sign-offs refuse records with no linked login.
+-- email removes the link, that only owners, admins and the linked person can change a record's email, and that RPIC and Safety Manager sign-offs refuse records with no linked login.
 -- Fallback/error behavior: runs in a transaction that is rolled back; pgTAP reports each failed expectation.
 -- Known issues: none.
 begin;
-select plan(16);
+select plan(20);
 
 insert into auth.users(id,email,aud,role,email_confirmed_at) values
   ('1c000000-0000-0000-0000-000000000001','link-owner@example.test','authenticated','authenticated',now()),
@@ -55,6 +55,22 @@ select is(public.link_my_personnel_records(), 0, 'linking again changes nothing'
 select set_config('request.jwt.claims','{"sub":"1c000000-0000-0000-0000-000000000004","role":"authenticated"}',true);
 select is(public.link_my_personnel_records(), 0, 'two records with the same email are left for the owner to resolve');
 
+-- Email changes decide which login a record links to, so operators cannot make them on other people's records.
+select throws_ok(
+  $$update public.personnel set email='link-dup@example.test' where id='4c000000-0000-0000-0000-000000000001'$$,
+  'P0001','Only an owner or admin can change this person''s email. People can change the email on their own linked record.',
+  'an operator cannot move another person''s linked record to their own email'
+);
+select throws_ok(
+  $$update public.personnel set email='link-dup@example.test' where id='4c000000-0000-0000-0000-000000000002'$$,
+  'P0001','Only an owner or admin can change this person''s email. People can change the email on their own linked record.',
+  'an operator cannot change the email on an unlinked record'
+);
+select lives_ok(
+  $$update public.personnel set phone='555-0100', email=' LINK-SM@example.test' where id='4c000000-0000-0000-0000-000000000002'$$,
+  'an operator can still edit other fields, and re-saving the same email is not a change'
+);
+
 select set_config('request.jwt.claims','{"sub":"1c000000-0000-0000-0000-000000000001","role":"authenticated"}',true);
 select throws_ok(
   $$update public.personnel set user_id='1c000000-0000-0000-0000-000000000001' where id='4c000000-0000-0000-0000-000000000002'$$,
@@ -80,10 +96,14 @@ select throws_ok($$select public.review_operational_jha_as_safety_manager('3c000
   'P0001','Sam Safety is not linked to a login yet. They need to sign in with the email on their personnel record before reviewing.',
   'an unlinked Safety Manager record refuses the review');
 
+select lives_ok($$update public.personnel set email='sam.safety@example.test' where id='4c000000-0000-0000-0000-000000000002'$$,
+  'an owner can change the email on someone else''s record');
+select set_config('request.jwt.claims','{"sub":"1c000000-0000-0000-0000-000000000002","role":"authenticated"}',true);
 update public.personnel set email='new-pilot@example.test' where id='4c000000-0000-0000-0000-000000000001';
+select set_config('request.jwt.claims','{"sub":"1c000000-0000-0000-0000-000000000001","role":"authenticated"}',true);
 reset role;
 select is((select user_id from public.personnel where id='4c000000-0000-0000-0000-000000000001'), null::uuid,
-  'changing a linked record''s email removes the link');
+  'a person changing the email on their own linked record removes the link');
 set local role authenticated;
 select throws_ok($$select public.accept_operational_jha_as_rpic('3c000000-0000-0000-0000-000000000001')$$,
   'P0001','Pat Pilot is not linked to a login yet. They need to sign in with the email on their personnel record before accepting.',
