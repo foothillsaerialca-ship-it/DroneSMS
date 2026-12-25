@@ -3,6 +3,7 @@
  * Fallback/error behavior: optional data uses module-defined defaults; service and browser failures are surfaced to callers or page error state.
  * Known issues: see docs/documentation.md for audit findings that affect this module or its verification path.
  */
+import { UnlinkedLoginNotice } from '@frontend/features/personnel/components/unlinked-login-notice';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { supabase } from '@frontend/lib/supabase';
@@ -1627,7 +1628,7 @@ export function JobFileHubPage() {
       </div>
 
       <section id="crew-briefing" className="scroll-mt-4 rounded-xl border border-brand-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="crew-briefing-heading">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><h2 id="crew-briefing-heading" className="text-lg font-semibold text-brand-900">Crew Briefing / Crew Acknowledgment</h2><p className="mt-1 text-sm text-slate-600">After the RPIC conducts the full in-person operation briefing, send each assigned non-RPIC crew member a request to review and acknowledge it.</p></div><button type="button" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={!jhaSummary || briefingActionId !== null || requiredCrewAssignments(assignments).length === 0 || currentUserId !== assignedRpic?.user_id} onClick={() => void (async () => { for (const assignment of requiredCrewAssignments(assignments)) await sendCrewAcknowledgment(assignment.id); })()}>Send Crew Acknowledgments</button></div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><h2 id="crew-briefing-heading" className="text-lg font-semibold text-brand-900">Crew Briefing / Crew Acknowledgment</h2><p className="mt-1 text-sm text-slate-600">After the RPIC conducts the full in-person operation briefing, send each assigned non-RPIC crew member a request to review and acknowledge it.</p><UnlinkedLoginNotice person={assignedRpic} /></div><button type="button" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={!jhaSummary || briefingActionId !== null || requiredCrewAssignments(assignments).length === 0 || currentUserId !== assignedRpic?.user_id} onClick={() => void (async () => { for (const assignment of requiredCrewAssignments(assignments)) await sendCrewAcknowledgment(assignment.id); })()}>Send Crew Acknowledgments</button></div>
         <div className="mt-4 space-y-3">
           {assignments.filter((assignment) => assignment.assigned_role === 'RPIC' || requiredCrewAssignments([assignment]).length).map((assignment) => {
             const status = crewBriefingStatus(assignment, crewEvidence, briefingVersion);
@@ -1774,7 +1775,8 @@ export function JobFileHubPage() {
                       <button type="button" className="min-h-11 rounded-lg border border-brand-700 bg-white px-4 py-2 text-sm font-semibold text-brand-700 disabled:border-slate-300 disabled:text-slate-400" disabled={overrideSavingKey !== null || (overrideReasons[key] ?? '').trim().length < 10} onClick={() => void recordReadinessOverride(issue)}>{overrideSavingKey === key ? 'Recording...' : 'Record Override'}</button>
                     </div>
                   ) : (
-                    <p className="mt-1 text-xs text-slate-600">{safetyManager ? `Only the designated Safety Manager (${safetyManager.full_name}) can record this override while signed in.` : 'Designate a Safety Manager in SMS to record overrides.'}</p>
+                    <><p className="mt-1 text-xs text-slate-600">{safetyManager ? `Only the designated Safety Manager (${safetyManager.full_name}) can record this override while signed in.` : 'Designate a Safety Manager in SMS to record overrides.'}</p>
+                    <UnlinkedLoginNotice person={safetyManager} /></>
                   )}
                 </div>
               );
@@ -1784,6 +1786,7 @@ export function JobFileHubPage() {
         {assignedRpic && currentUserId !== assignedRpic.user_id ? <p className="mt-3 text-sm text-slate-600">Only assigned RPIC {assignedRpic.full_name} can complete this confirmation while signed in.</p> : null}
         {readinessError ? <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{readinessError}</p> : null}
         {readinessMessage ? <p className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700" role="status">{readinessMessage}</p> : null}
+        <UnlinkedLoginNotice person={assignedRpic} />
         <div className="mt-4 flex flex-wrap gap-2"><button type="button" className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:bg-slate-400" disabled={isSavingReadiness || readinessBlockingReasons.length > 0 || currentUserId !== assignedRpic?.user_id} onClick={() => void recordOperationReadiness(true)}>{isSavingReadiness ? 'Saving...' : 'Approve Ready to Operate'}</button><button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:text-slate-400" disabled={isSavingReadiness || !assignedRpic || currentUserId !== assignedRpic.user_id} onClick={() => void recordOperationReadiness(false)}>Save as Not Ready</button></div>
       </section>
 

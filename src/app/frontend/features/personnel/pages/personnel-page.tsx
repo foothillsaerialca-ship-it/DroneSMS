@@ -69,6 +69,8 @@ type Personnel = {
   notes: string | null;
   updated_at: string;
   archived_at: string | null;
+  /** The login this record is linked to; RPIC and Safety Manager sign-offs require one. */
+  user_id: string | null;
 };
 
 /**
@@ -294,7 +296,7 @@ export function PersonnelPage() {
     try {
       const { data, error: personnelError } = await supabase
         .from('personnel')
-        .select('id, full_name, role, email, phone, part_107_certificate_number, part_107_expiration_date, training_expiration_date, emergency_contact_name, emergency_contact_phone, status, professional_bio, certifications_summary, profile_photo_url, notes, updated_at, archived_at')
+        .select('id, full_name, role, email, phone, part_107_certificate_number, part_107_expiration_date, training_expiration_date, emergency_contact_name, emergency_contact_phone, status, professional_bio, certifications_summary, profile_photo_url, notes, updated_at, archived_at, user_id')
         .order('status', { ascending: true })
         .order('full_name', { ascending: true });
 
@@ -448,6 +450,11 @@ export function PersonnelPage() {
         });
 
         if (insertError) throw insertError;
+
+        // Someone adding themselves gets linked right away instead of at their next sign-in.
+        if (payload.email && payload.email.trim().toLowerCase() === userData.user.email?.trim().toLowerCase()) {
+          await supabase.rpc('link_my_personnel_records');
+        }
       }
 
       resetForm();
@@ -565,17 +572,23 @@ export function PersonnelPage() {
             </select>
           </label>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Email
-            <input
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 text-base outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100 sm:py-2 sm:text-sm"
-              type="email"
-              value={formData.email}
-              onChange={(event) => updateField('email', event.target.value)}
-              placeholder="pilot@company.com"
-              disabled={isSaving}
-            />
-          </label>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Email
+              <input
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-3 text-base outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-100 sm:py-2 sm:text-sm"
+                type="email"
+                value={formData.email}
+                onChange={(event) => updateField('email', event.target.value)}
+                placeholder="pilot@company.com"
+                disabled={isSaving}
+                aria-describedby="personnel-email-hint"
+              />
+            </label>
+            <p id="personnel-email-hint" className="mt-1 text-xs text-slate-600">
+              Use the email this person signs in with. Their login links to this record when they sign in, which RPIC and Safety Manager sign-offs require. Only an owner or admin can change it later, or the person on their own linked record.
+            </p>
+          </div>
 
           <label className="block text-sm font-medium text-slate-700">
             Phone
@@ -840,6 +853,11 @@ export function PersonnelPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold text-brand-900">{person.full_name}</h2>
                     <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${readiness.className}`}>{readiness.label}</span>
+                    {person.user_id ? (
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800" title="This record is linked to the person's login, so they can sign off as RPIC or Safety Manager.">Login linked</span>
+                    ) : (
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700" title="No login is linked yet. The person is linked when they sign in with the email on this record.">No login linked</span>
+                    )}
                     {(() => {
                       const currency = currencyStatus(person, trainingRecords.filter((record) => record.personnel_id === person.id));
                       const tone = { green: 'border-emerald-200 bg-emerald-50 text-emerald-800', yellow: 'border-amber-200 bg-amber-50 text-amber-900', red: 'border-red-200 bg-red-50 text-red-800' }[currency.level];
