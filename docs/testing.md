@@ -54,6 +54,7 @@ Supabase returns query errors as plain objects, not `Error` instances. The stand
 | `features/sms/pages/safety-bulletins-page.test.tsx` | Members reading a published bulletin; a Safety Manager rewriting and leaving out lessons before publishing |
 | `features/sms/pages/internal-audits-page.test.tsx` | The yearly audit reminder, completion blocked by a nonconformity without an action, raising an action from a finding, planning an audit, and recording a finding |
 | `features/sms/pages/safety-meetings-page.test.tsx` | An overdue regular meeting, recording a meeting with attendees, and voiding a record with a reason |
+| `features/settings/pages/settings-page.test.tsx` | Uploading, replacing, and removing the organization logo, and showing the database's error and deleting the uploaded file when saving the logo fails |
 | `features/equipment/pages/inline-editing.test.tsx` | Equipment and personnel form saves, personnel identity fields required by RLS, RLS no-row update feedback, and equipment follow-up failures after a successful insert |
 
 Each guarded behavior was checked by temporarily breaking it in a throwaway copy of the source and confirming that a test failed.
